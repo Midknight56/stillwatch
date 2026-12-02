@@ -20,7 +20,7 @@ Contact names, emergency email, quiet hours and waits are stored under `stillwat
 
 ## Test
 
-Run from the repo root in Ubuntu 24.04 under WSL. Set `SW_TEST_PYTHON` to a Python executable with Playwright installed. Set `SW_TEST_CHROME` if the hidden Chromium executable is outside the QNX browser cache. The test uses a temporary guest and a private connection. It tears down the guest after the run.
+Run from the repo root in Ubuntu 24.04 under WSL. Set `SW_TEST_PYTHON` to a Python executable with Playwright installed (the lead uses `python3 -m venv ~/.venvs/sw-t7 && ~/.venvs/sw-t7/bin/pip install playwright==1.61.0`, then `SW_TEST_PYTHON=~/.venvs/sw-t7/bin/python`). Set `SW_TEST_CHROME` if the hidden Chromium executable is outside the QNX browser cache. The test uses a temporary guest and a private connection. It tears down the guest after the run.
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
