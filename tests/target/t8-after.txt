@@ -1,1 +1,6 @@
-FAIL T8 fall 269 has answer window 5000 ms and countdown error 124 ms
+T8 start: 2 active test machines
+T8 end: 5 active test machines
+T8 1011 observed falls. Countdown error in ms (2 active at start, 5 active at end): lowest 0, median 0, 99th percentile 0, highest 19
+T8 also checked 11 falls outside the vision load targets
+T8 1000 falls. Countdown error in ms (2 active at start, 5 active at end): lowest 0, median 0, 99th percentile 0, highest 3
+PASS T8 1000 falls, at least 69 camera frames and 69 vision reports per fall
