@@ -38,12 +38,16 @@ done
 [ ! -s notify.log ]
 echo frame >trigger
 i=0
-while ! grep -q '^alert 2 FAMILY$' notify.log 2>/dev/null; do
+while ! grep -Eq '^alert [1-9][0-9]* FAMILY$' notify.log 2>/dev/null; do
     i=$((i+1)); [ "$i" -lt 40 ] || { cat monitor.log guard.log; exit 1; }; sleep 1
 done
 grep -x 'report 2 LYING' guard.log
-grep -x 'state 2 CHECKING' guard.log
-grep -x 'state 2 ALERT_FAMILY' guard.log
+# The guard numbers incidents itself; the same number must run from the question to the alert.
+incident=$(sed -n 's/^state \([1-9][0-9]*\) CHECKING$/\1/p' guard.log | head -n 1)
+[ -n "$incident" ] || { echo 'FAIL no CHECKING incident'; cat guard.log; exit 1; }
+grep -x "state $incident CHECKING" guard.log
+grep -x "state $incident ALERT_FAMILY" guard.log
+grep -x "alert $incident FAMILY" notify.log >/dev/null
 [ "$(wc -l <notify.log)" -eq 1 ]
 cat notify.log
 echo 'PASS two frames, one fall, one family alert'

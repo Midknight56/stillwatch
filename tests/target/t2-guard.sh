@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 : "${QNX_TARGET:?Source the QNX kit before running T2}"
-machine=${SW_TEST_MACHINE:-l2-sol-c-1}
-[[ "$machine" =~ ^l2-sol-c-[0-9]+$ ]] || exit 2
+machine=${SW_TEST_MACHINE:-sw-t2}
+[[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 exec 9>"/tmp/stillwatch-t2-${machine}.lock"
 flock -n 9 || { echo 'T2 machine name is in use'; exit 1; }
 if systemctl is-active --quiet "qvm-$machine"; then
