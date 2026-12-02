@@ -55,3 +55,22 @@ Close this disposable guest from its QEMU monitor with `quit`. With the serial c
 ## Deploy alone on the shared machine
 
 `./scripts/deploy.sh MACHINE` installs into a fresh `/tmp/stillwatch` on an already running named guest. It refuses to overwrite an existing install. Run `qvm sudo MACHINE sh /tmp/stillwatch/t0-guest.sh` to play the fixture, then `qvm down MACHINE`. Real pose and voice tests have separate package requirements in [the design](DESIGN.md).
+
+## Test machines (qvm)
+
+The tests start QNX test machines with `tools/qvm`, a script in this repo. It needs no root and no systemd: with
+neither it runs QEMU in the background by itself, and it runs without KVM if KVM is missing. On Ubuntu 24.04 (or WSL)
+install:
+
+```bash
+sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil
+```
+
+Set `QVM_IMG` to the QNX quick start image's output folder (it holds `ifs.bin` and `disk-qemu`). The default is
+`~/qsti/qemu/output`.
+
+```bash
+export QVM_IMG="$HOME/qsti/qemu/output"
+tools/qvm up test-1
+tools/qvm down test-1
+```
