@@ -1,0 +1,4 @@
+POSE full 640x480 frames=100 bodies=100 fps=57.224125 seconds=1.748
+PASS: body found and at least 5 frames per second
+POSE full 320x240 frames=100 bodies=100 fps=33.986971 seconds=2.942
+PASS: body found and at least 5 frames per second
