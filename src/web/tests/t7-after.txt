@@ -1,0 +1,6 @@
+PASS small phone shows the report and stick figure
+PASS old data, live changes, day timeline and prior alerts
+PASS button sent FINE with the displayed incident and cleared it
+PASS live alert, no image or setup route on the family listener
+PASS large phone, local zones, contacts, quiet hours, saved waits and history after restart
+PASS test machine is down

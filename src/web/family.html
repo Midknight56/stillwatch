@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright 2026 Adrian Ferguson -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Stillwatch | Family</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/family.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <p class="eyebrow">Family view</p>
+        <h1>Stillwatch</h1>
+      </div>
+      <p class="health" id="health" data-health="waiting" role="status">Connecting</p>
+    </header>
+    <p id="connection" class="notice" role="status" hidden></p>
+    <section class="panel live" aria-labelledby="live-heading">
+      <div class="live-copy">
+        <h2 class="eyebrow" id="live-heading">Home status</h2>
+        <p class="phase" id="phase" aria-live="polite">Waiting for status</p>
+        <p class="incident" id="incident" hidden></p>
+        <div class="facts">
+          <div><p class="eyebrow">Last posture</p><p id="posture">No pose yet</p></div>
+          <div id="object-details" hidden><p class="eyebrow">Object</p><p id="object"></p></div>
+        </div>
+        <p id="fall" hidden>Possible fall in the last pose.</p>
+        <button id="ok" class="primary" type="button" hidden>I'm OK</button>
+        <p class="feedback" id="answer-result" role="status"></p>
+      </div>
+      <figure>
+        <svg id="pose" class="diagram pose" viewBox="0 0 1000 1000" role="img" aria-label="Last stick figure">
+          <g id="pose-points"></g>
+        </svg>
+        <figcaption>Last stick figure</figcaption>
+      </figure>
+    </section>
+    <div class="history">
+      <section class="panel ledger" aria-labelledby="day-heading">
+        <div class="section-heading">
+          <h2 id="day-heading">Day timeline</h2>
+          <label>Day <input type="date" id="day"></label>
+        </div>
+        <ul id="timeline" class="entries"><li>Waiting for history.</li></ul>
+      </section>
+      <section class="panel ledger" aria-labelledby="alerts-heading">
+        <h2 id="alerts-heading">Alert history</h2>
+        <ul id="alerts" class="entries"><li>Waiting for history.</li></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
