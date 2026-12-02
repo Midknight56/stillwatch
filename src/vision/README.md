@@ -22,8 +22,8 @@ Run from this checkout in WSL. Render the clips with the simulation first. `SW_T
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-bash evidence/first-checks/E1-C5b/render_all.sh /tmp/stillwatch-empty --empty
-SW_T3_REFERENCES=/tmp/stillwatch-empty bash tests/target/t3-vision.sh
+bash evidence/first-checks/E1-C5b/render_all.sh clips/out/empty --empty
+bash tests/target/t3-vision.sh
 ```
 
 T3 sends the first standing frame, an empty frame and a broken picture through the private slot. It then runs each full clip through the same pose and report code inside the guest. Vision receives only images and room setup. The scorer checks the report fields, posture, object use, fall events and false alarms against the labels. Quiet bed and sofa examples also need the right support zone inside vision. The guest uses four CPUs. T0 exercises the separate scripted path.
@@ -31,7 +31,7 @@ T3 sends the first standing frame, an empty frame and a broken picture through t
 All 20 T3 clips are held out from rule tuning. Copy the 40 tuning videos to the ignored `clips/out/tune/` folder and run the same checks with the tuning labels.
 
 ```bash
-SW_T3_REFERENCES=/tmp/stillwatch-empty bash tests/target/t3-vision.sh --tune
+bash tests/target/t3-vision.sh --tune
 ```
 
 Set `SW_TUNE_DIAG=1` to print body points and reported states for tuning clips.

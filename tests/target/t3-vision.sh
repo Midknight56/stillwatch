@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 test -n "${QNX_TARGET:-}" || { echo 'Source the kit environment first'; exit 2; }
 
-guest=${SW_TEST_MACHINE:-l2-sol-d-1}
+guest=${SW_TEST_MACHINE:-sw-t3}
 [[ "$guest" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 exec 9>"/tmp/stillwatch-t3-$guest.lock"
 flock -n 9 || { echo 'T3 guest is in use'; exit 2; }
@@ -14,8 +14,8 @@ if systemctl is-active --quiet "qvm-$guest"; then
 fi
 
 tests=src/vision/tests
-videos=${SW_T3_VIDEOS:-$(realpath ../../stillwatch)/clips/out}
-references=${SW_T3_REFERENCES:-/tmp/l2-sol-d-c5b/empty}
+videos=${SW_T3_VIDEOS:-$PWD/clips/out}
+references=${SW_T3_REFERENCES:-$PWD/clips/out/empty}
 labels=clips
 mode=
 case "${1:-}" in
