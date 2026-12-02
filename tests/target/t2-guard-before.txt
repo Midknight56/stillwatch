@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/data/home/qnxuser/sw-t2/t2.py", line 118, in <module>
+    family = wait_for(wire.ALERT_FAMILY, capture + FRESH + QUIET + ANSWER)
+  File "/data/home/qnxuser/sw-t2/t2.py", line 78, in wait_for
+    raise AssertionError(f"expected {NAMES[phase]}, got {NAMES[current[7]]}")
+AssertionError: expected ALERT FAMILY, got NORMAL
