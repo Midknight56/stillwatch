@@ -9,7 +9,7 @@ import sys
 import time
 
 import sw_msgs as sw
-from t8_receipt import ANSWER_MS, FIELDS, MAX_VISION_GAP_MS, PER_GUEST
+from t8_receipt import ANSWER_MS, FIELDS, MAX_ATTEMPTS, MAX_VISION_GAP_MS, PER_GUEST, under_load
 
 
 def now_ms():
@@ -116,15 +116,23 @@ def main():
         with Path(sys.argv[1]).open("x", newline="", encoding="ascii") as receipt:
             writer = csv.writer(receipt, lineterminator="\n")
             writer.writerow(FIELDS)
-            for incident in range(1, PER_GUEST + 1):
+            loaded = 0
+            for incident in range(1, MAX_ATTEMPTS + 1):
                 window = measure(control, alerts, incident)
-                trial = (guest - 1) * PER_GUEST + incident
+                trial = (guest - 1) * MAX_ATTEMPTS + incident
                 row = trial, guest, incident, *window
                 writer.writerow(row)
                 receipt.flush()
                 print("T8 record " + ",".join(map(str, row)), flush=True)
-                if incident == 1 or incident % 50 == 0:
-                    print(f"T8 guest {guest} recorded {incident} of {PER_GUEST} falls", flush=True)
+                if under_load(*window[2:]):
+                    loaded += 1
+                    if loaded == 1 or loaded % 50 == 0:
+                        print(f"T8 guest {guest} recorded {loaded} of {PER_GUEST} falls under vision load",
+                              flush=True)
+                if loaded == PER_GUEST:
+                    break
+            else:
+                raise ValueError(f"guest {guest} recorded only {loaded} of {PER_GUEST} falls under vision load")
     finally:
         os.close(alerts)
         os.close(control)

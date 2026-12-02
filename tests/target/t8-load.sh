@@ -26,6 +26,7 @@ start=$(active_guests)
 printf 'T8 start: %s active test machines\n' "$start"
 python3 -B tests/target/t8-receipt.py --limits "$start"
 PYTHONPATH=src/common python3 -B tests/target/t8-hook-test.py
+python3 -B tests/target/t8-receipt-test.py
 
 # Four fresh guests keep the shipped five second wait for every incident.
 scripts/build.sh >/dev/null
