@@ -1,0 +1,8 @@
+PASS real JPEG and matching sequence in the private slot
+PASS 900 ordered Stillwatch captures at 15.00 frames per second
+PASS skipped busy slot, dropped full pipe notes and detected a replaced note
+PASS disconnected stream left the last slot untouched
+PASS rejected invalid parts and accepted a JPEG at the slot limit
+PASS synthetic stream recovered without resetting the capture sequence
+PASS scripted input still publishes a note without pixels
+Guest state after cleanup: inactive
