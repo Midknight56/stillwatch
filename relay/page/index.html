@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101d28">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <title>Stillwatch Family</title>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header><span class="mark" aria-hidden="true"></span> Stillwatch Family</header>
+    <section id="setup" aria-labelledby="setup-title">
+      <h1 id="setup-title">Join your home</h1>
+      <p>Enter the code shown on the home device.</p>
+      <form id="join">
+        <label>Your name <input name="name" autocomplete="given-name" maxlength="48" required></label>
+        <label>Join code <input name="code" autocomplete="off" autocapitalize="none" spellcheck="false"
+          maxlength="16" required></label>
+        <button id="join-button" disabled>Join this home</button>
+      </form>
+    </section>
+    <section id="waiting" aria-labelledby="waiting-title" hidden>
+      <h1 id="waiting-title">Ready for alerts</h1>
+      <p>Keep notifications on. The repeating ring plays while this page is open and sound is enabled.</p>
+      <button class="quiet" data-sound type="button" hidden>Enable sound</button>
+    </section>
+    <section id="warning" aria-labelledby="alert-title" hidden>
+      <p class="alert-label">Family alert</p>
+      <h1 id="alert-title" tabindex="-1">Mum may need help</h1>
+      <p id="alert-details">Tap when you can check on her.</p>
+      <button id="ack" type="button">I am on it</button>
+      <button class="quiet" data-sound type="button" hidden>Enable sound</button>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

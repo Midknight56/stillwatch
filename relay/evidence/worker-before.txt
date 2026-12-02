@@ -1,0 +1,157 @@
+
+> stillwatch-relay@0.1.0 test:worker
+> vitest run --testTimeout 30000 --hookTimeout 60000 test/relay.test.mjs
+
+
+ RUN  v5.1.2 /mnt/d/Projects/qnx-entries/_wt/stillwatch-1-G1/relay/worker
+
+ ❯ test/relay.test.mjs (6 tests | 6 failed) 40576ms
+   × accepts a signed alert and rejects changed bytes 99ms
+   × rejects old and future signatures 58ms
+   × only one of two concurrent joins can use a code 10ms
+   × only a phone in the alert home can answer, and the first answer stays 11ms
+   × the home cap allows request 100 and rejects request 101 with HTTP 429 15329ms
+   × the whole relay cap refuses the next request, even before parsing a body 11116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/relay.test.mjs > accepts a signed alert and rejects changed bytes
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/relay.test.mjs:10:24
+      8| test("accepts a signed alert and rejects changed bytes", async () => {
+      9|   const valid = await signed(relay, "/v1/alert", { data: { id: "signed…
+     10|   expect(valid.status).toBe(201);
+       |                        ^
+     11|   const changed = await signed(relay, "/v1/alert", {
+     12|     data: { id: "signed" }, tamper: '{"id":"tampered"}',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/relay.test.mjs > rejects old and future signatures
+AssertionError: expected 501 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 501
+
+ ❯ test/relay.test.mjs:21:90
+     19|   const now = Math.floor(Date.now() / 1000);
+     20|   for (const time of [now - 301, now + 301]) {
+     21|     expect((await signed(relay, "/v1/alert", { time, data: { id: "badt…
+       |                                                                                          ^
+     22|   }
+     23| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/relay.test.mjs > only one of two concurrent joins can use a code
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/relay.test.mjs:27:23
+     25| test("only one of two concurrent joins can use a code", async () => {
+     26|   const join = await signed(relay, "/v1/join", { data: {} });
+     27|   expect(join.status).toBe(201);
+       |                       ^
+     28|   const { code } = await join.json();
+     29|   const { subscription } = phone();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/relay.test.mjs > only a phone in the alert home can answer, and the first answer stays
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ join test/relay.test.mjs:38:26
+     36|   async function join(home, name, endpoint) {
+     37|     const reply = await signed(relay, "/v1/join", { home, data: {} });
+     38|     expect(reply.status).toBe(201);
+       |                          ^
+     39|     const { code } = await reply.json();
+     40|     const sub = await post(relay, "/v1/subscribe", { code, name, subsc…
+ ❯ test/relay.test.mjs:44:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/relay.test.mjs > the home cap allows request 100 and rejects request 101 with HTTP 429
+AssertionError: expected [] to have a length of 100 but got +0
+
+- Expected
++ Received
+
+- 100
++ 0
+
+ ❯ test/relay.test.mjs:66:56
+     64|     for (let i = 0; i < 96; i++) replies.push((await call()).status);
+     65|     replies.push(...(await Promise.all(Array.from({ length: 5 }, call)…
+     66|     expect(replies.filter((status) => status === 404)).toHaveLength(10…
+       |                                                        ^
+     67|     expect(replies.filter((status) => status === 429)).toHaveLength(1);
+     68|     const refused = await call();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/relay.test.mjs > the whole relay cap refuses the next request, even before parsing a body
+AssertionError: expected [ 501, 501, 501, 501, 501, 501, …(4) ] to deeply equal [ 401, 401, 401, 401, 401, 401, …(4) ]
+
+- Expected
++ Received
+
+  [
+-   401,
+-   401,
+-   401,
+-   401,
+-   401,
+-   401,
+-   401,
+-   401,
+-   401,
+-   401,
++   501,
++   501,
++   501,
++   501,
++   501,
++   501,
++   501,
++   501,
++   501,
++   501,
+  ]
+
+ ❯ test/relay.test.mjs:85:44
+     83|     for (let i = 0; i < 1000; i += 10) {
+     84|       const replies = await Promise.all(Array.from({ length: 10 }, cal…
+     85|       expect(replies.map((r) => r.status)).toEqual(Array(10).fill(401)…
+       |                                            ^
+     86|     }
+     87|     expect((await call()).status).toBe(429);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  11:02:42
+   Duration  41.70s (tests 99%)

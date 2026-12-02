@@ -1,0 +1,25 @@
+{
+  "name": "stillwatch-relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "local:init": "node tools/home.mjs init",
+    "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787 --persist-to ../.state/dev",
+    "test": "npm run test:worker && npm run test:page",
+    "test:worker": "vitest run --testTimeout 90000 --hookTimeout 60000 test/relay.test.mjs",
+    "test:page": "vitest run --testTimeout 90000 --hookTimeout 60000 test/page.test.mjs"
+  },
+  "devDependencies": {
+    "http_ece": "1.2.1",
+    "playwright": "1.65.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
+  },
+  "dependencies": {
+    "web-push": "3.6.7"
+  }
+}
