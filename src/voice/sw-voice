@@ -1,0 +1,255 @@
+#!/usr/bin/python3 -B
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Adrian Ferguson
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import wave
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent / "common"))
+import sw_msgs as wire
+
+SPEECH_DEVICE = "/dev/speech/alert"
+LOCAL_PLAY_LIMIT = 5  # The longest fixed clip fits with time for the player to close.
+QUESTIONS = (
+    "Are you okay or do you need help?",
+    "Can you tell me if you are fine or need help?",
+    "Do you feel fine or do you need help?",
+    "Are you all right or do you need help?",
+)
+
+
+def now_ms():
+    return time.monotonic_ns() // 1_000_000
+
+
+def time_left(deadline):
+    return max(0, deadline - now_ms()) / 1000
+
+
+def classify(transcript):
+    text = transcript.casefold().replace("’", "'")
+    if re.search(r"\bhelp\b", text):
+        return wire.HELP
+    words = re.findall(r"\w+", text.replace("'", ""))
+    if re.fullmatch(r"(?:i am |im )?(?:fine|okay|ok)(?: thank you| thanks)?", " ".join(words)):
+        return wire.FINE
+    return wire.NONE
+
+
+def send_sentence(path, sentence):
+    payload = sentence.encode("utf-8")
+    if not 0 < len(payload) <= 512 or any(byte in payload for byte in (b"\0", b"\r", b"\n")):
+        raise ValueError("Invalid speech sentence")
+    try:
+        fd = os.open(path, os.O_RDWR)
+    except OSError:
+        return False
+    try:
+        try:
+            written = os.write(fd, payload)
+        except OSError:
+            return False
+        if written == 0:
+            return False
+        # A write that was accepted might already be playing.
+        if written != len(payload):
+            print("Voice speech write was short", file=sys.stderr)
+            return True
+        try:
+            receipt = os.read(fd, 32)
+        except OSError:
+            receipt = b""
+        if re.fullmatch(rb"[0-9]{1,20}\n", receipt):
+            print(f"Voice speech receipt {int(receipt)}", flush=True)
+        else:
+            print("Voice speech receipt was invalid", file=sys.stderr)
+        return True
+    finally:
+        os.close(fd)
+
+
+def ask(question, audio, speech_path, player, deadline):
+    if speech_path is not None and send_sentence(speech_path, QUESTIONS[question]):
+        return
+    remaining = time_left(deadline)
+    if remaining:
+        try:
+            subprocess.run([player, "-q", "--period-size=768", "--buffer-size=3072",
+                            str(audio / f"question{question + 1}.wav")],
+                           timeout=min(remaining, LOCAL_PLAY_LIMIT), check=True)
+        except subprocess.TimeoutExpired:
+            print("Voice stopped waiting for the local question player", file=sys.stderr)
+        except (OSError, subprocess.CalledProcessError) as error:
+            print(f"Voice local question player: {error}", file=sys.stderr)
+
+
+def recorded_reply(path, model, recognizer, threads, deadline):
+    try:
+        with wave.open(str(path), "rb") as audio:
+            frames = audio.getnframes()
+            if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) != (1, 2, 16000):
+                return wire.NONE
+            if not 0 < frames <= 96000:
+                return wire.NONE
+            samples = audio.readframes(frames)
+            if len(samples) != frames * 2 or not any(samples):
+                return wire.NONE
+    except FileNotFoundError:
+        return None
+    except (OSError, EOFError, wave.Error):
+        return wire.NONE
+    with tempfile.TemporaryDirectory(prefix="sw-voice-") as work:
+        transcript = Path(work) / "reply"
+        try:
+            subprocess.run([recognizer, "-m", str(model), "-f", str(path), "-t", str(threads),
+                            "-l", "en", "-ng", "-otxt", "-of", str(transcript)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           timeout=time_left(deadline), check=True)
+            return classify(transcript.with_suffix(".txt").read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, subprocess.SubprocessError):
+            print("Voice could not read this reply", file=sys.stderr)
+            return wire.NONE
+
+
+class Guard:
+    def __init__(self, path):
+        self.path = path
+        self.count = 0
+
+    def read(self):
+        fd = os.open(self.path, os.O_RDONLY)
+        try:
+            raw = os.read(fd, wire.STATE_RECORD.size)
+        finally:
+            os.close(fd)
+        if len(raw) != wire.STATE_RECORD.size:
+            return None
+        size, kind, version, _, _, incident, deadline, state, _ = wire.STATE_RECORD.unpack(raw)
+        if (size, kind, version) != (len(raw), wire.STATE, wire.VERSION):
+            return None
+        return state, incident, deadline
+
+    def answer(self, incident, reply):
+        self.count = (self.count + 1) % (1 << 32)
+        record = wire.ANSWER_RECORD.pack(wire.ANSWER_RECORD.size, wire.ANSWER, wire.VERSION,
+                                         self.count, now_ms(), incident, reply)
+        fd = os.open(self.path, os.O_WRONLY)
+        try:
+            if os.write(fd, record) != len(record):
+                raise OSError("Short voice answer write")
+        finally:
+            os.close(fd)
+
+
+class Voice:
+    def __init__(self, question, reply, read, answer, *, now=now_ms,
+                 progress=(0, False), save=lambda incident, answered: None):
+        self.question, self.reply, self.read, self.answer = question, reply, read, answer
+        self.now = now
+        self.incident, self.answered = progress
+        self.save = save
+
+    def checking(self):
+        snapshot = self.read()
+        if snapshot is not None:
+            state, incident, deadline = snapshot
+            if state == wire.CHECKING and incident and deadline > self.now():
+                return incident, deadline
+        return None
+
+    def poll(self):
+        open_check = self.checking()
+        if open_check is None:
+            return
+        incident, deadline = open_check
+        if incident != self.incident:
+            self.save(incident, False)
+            self.incident, self.answered = incident, False
+            self.question(open_check)
+        if self.answered or deadline <= self.now():
+            return
+        reply = self.reply(incident, deadline)
+        if reply is None:
+            return
+        current = self.checking()
+        if current is not None and current[0] == incident:
+            self.answer(incident, reply)
+            self.answered = True
+            self.save(incident, True)
+
+
+class Progress:
+    def __init__(self, path):
+        self.path = path
+
+    def load(self):
+        try:
+            incident, answered = self.path.read_text(encoding="ascii").split()
+        except FileNotFoundError:
+            return 0, False
+        return int(incident), answered == "1"
+
+    def save(self, incident, answered):
+        with tempfile.NamedTemporaryFile(dir=self.path.parent, mode="w", delete=False) as file:
+            pending = Path(file.name)
+            try:
+                file.write(f"{incident} {int(answered)}\n")
+                file.flush()
+                os.fsync(file.fileno())
+                os.replace(pending, self.path)
+            finally:
+                pending.unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Stillwatch voice 0.1")
+    parser.add_argument("--guard-device", default=wire.DEVICE)
+    parser.add_argument("--speech-device", default=SPEECH_DEVICE)
+    parser.add_argument("--speech", choices=("auto", "files"), default="auto")
+    parser.add_argument("--audio-dir", type=Path, default=ROOT / "audio")
+    parser.add_argument("--reply-dir", type=Path, default=ROOT / "voice-replies")
+    parser.add_argument("--progress", type=Path, default=ROOT / "voice-progress")
+    parser.add_argument("--model", type=Path, default=ROOT / "ggml-tiny.en.bin")
+    parser.add_argument("--recognizer", default="whisper-cli")
+    parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--player", default="aplay")
+    args = parser.parse_args()
+    if args.threads < 1:
+        parser.error("--threads needs a positive count")
+
+    guard = Guard(args.guard_device)
+    progress = Progress(args.progress)
+
+    def question(check):
+        incident, deadline = check
+        speech_path = args.speech_device if args.speech == "auto" else None
+        ask((incident - 1) % len(QUESTIONS), args.audio_dir, speech_path, args.player, deadline)
+
+    def reply(incident, deadline):
+        return recorded_reply(args.reply_dir / f"{incident}.wav", args.model,
+                              args.recognizer, args.threads, deadline)
+
+    voice = Voice(question, reply, guard.read, guard.answer,
+                  progress=progress.load(), save=progress.save)
+    last_error = None
+    while True:
+        try:
+            voice.poll()
+            last_error = None
+        except OSError as error:
+            message = str(error)
+            if message != last_error:
+                print(f"Voice could not reach local input or output: {message}", file=sys.stderr)
+                last_error = message
+        time.sleep(0.1)
+
+
+if __name__ == "__main__":
+    main()

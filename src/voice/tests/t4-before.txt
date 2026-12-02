@@ -1,0 +1,13 @@
+F
+======================================================================
+FAIL: test_one_question_and_one_linked_reply_for_repeated_snapshots (__main__.IncidentTest.test_one_question_and_one_linked_reply_for_repeated_snapshots)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-F/src/voice/tests/test_voice.py", line 16, in test_one_question_and_one_linked_reply_for_repeated_snapshots
+    self.assertTrue(entry.is_file(), "CHECKING has no voice program to ask and reply")
+AssertionError: False is not true : CHECKING has no voice program to ask and reply
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)

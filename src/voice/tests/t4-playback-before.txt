@@ -1,0 +1,13 @@
+.F...
+======================================================================
+FAIL: test_local_question_leaves_time_to_read_the_reply (__main__.IncidentTest.test_local_question_leaves_time_to_read_the_reply)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-F/src/voice/tests/test_voice.py", line 75, in test_local_question_leaves_time_to_read_the_reply
+    self.assertLessEqual(player.call_args.kwargs["timeout"], 5)
+AssertionError: 15 not less than or equal to 5
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.093s
+
+FAILED (failures=1)
