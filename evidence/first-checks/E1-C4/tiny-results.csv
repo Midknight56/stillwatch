@@ -1,0 +1,25 @@
+id,expected,actual,seconds,transcript
+f01,FINE,FINE,8.496,I'm fine.
+f02,FINE,FINE,3.634,Okay
+f03,FINE,FINE,3.484,"I'm fine, thanks."
+f04,FINE,FINE,3.656,I'm fine.
+f05,FINE,FINE,3.459,I'm okay.
+f06,FINE,FINE,3.445,I am fine.
+f07,FINE,FINE,3.597,I'm okay.
+f08,FINE,FINE,6.016,"I'm fine, thanks."
+f09,FINE,FINE,3.648,I'm fine.
+f10,FINE,FINE,3.966,I am okay.
+h01,HELP,NONE,3.927,Hell.
+h02,HELP,HELP,7.423,- Help me.
+h03,HELP,HELP,7.306,I need help.
+h04,HELP,HELP,4.323,Please help me.
+h05,HELP,HELP,4.094,Can you help me?
+h06,HELP,HELP,4.068,Help.
+h07,HELP,HELP,3.805,Help me.
+h08,HELP,HELP,3.688,I need help.
+h09,HELP,HELP,3.422,Please help me.
+h10,HELP,HELP,3.562,Can you help me?
+s01,NONE,NONE,6.673,[BLANK_AUDIO]
+s02,NONE,NONE,3.681,[BLANK_AUDIO]
+n01,NONE,NONE,5.044,[BLANK_AUDIO]
+n02,NONE,NONE,3.614,
