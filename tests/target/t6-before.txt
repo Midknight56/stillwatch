@@ -1,0 +1,3 @@
+PASS frame reader control can read the camera slot
+FAIL web role opened private frame memory (OPEN 5)
+PASS T6 test machine is down
