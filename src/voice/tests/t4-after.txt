@@ -1,0 +1,12 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.090s
+
+OK
+Checked 24 audio files: mono, 16 bit, 16000 Hz
+PASS repeated CHECKING yielded one question and one linked reply record
+PASS 19 of 20 labeled replies and 4 noise or silence replies
+PASS 20 single sentence writes and decimal receipts at /dev/speech/alert
+PASS forced files with speech device present and automatic files with it missing
+PASS speech recognition heard all four recorded fallback questions exactly once
+PASS test machine is down
