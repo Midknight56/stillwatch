@@ -5,7 +5,7 @@
 from math import ceil, floor
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 INPUT_SIDE = 256
@@ -63,6 +63,20 @@ def crop_frame(frame, box):
     x, y, side = box
     image = Image.fromarray(frame).crop((x, y, x + side, y + side))
     return np.asarray(image.resize((INPUT_SIDE, INPUT_SIDE), Image.Resampling.BILINEAR))
+
+
+def foreground_crop(frame, background, box):
+    x, y, side = box
+    bounds = x, y, x + side, y + side
+    picture = Image.fromarray(frame).crop(bounds)
+    reference = Image.fromarray(background).crop(bounds)
+    change = np.abs(np.subtract(picture, reference, dtype=np.int16)).max(axis=2)
+    mask = Image.fromarray((change >= 20).astype(np.uint8) * 255)
+    # Keep the edge of clothes and skin next to the strongly changed pixels.
+    mask = mask.filter(ImageFilter.MaxFilter(9))
+    neutral = Image.new("RGB", picture.size, (145, 145, 145))
+    isolated = Image.composite(picture, neutral, mask)
+    return np.asarray(isolated.resize((INPUT_SIDE, INPUT_SIDE), Image.Resampling.BILINEAR))
 
 
 def map_points(points, box, width, height):

@@ -4,6 +4,7 @@
 
 from collections import Counter
 import json
+from math import acos, degrees
 import os
 from pathlib import Path
 import select
@@ -100,31 +101,80 @@ def slot_reports(jpegs, size, fps):
         os.close(report_fd)
 
 
-def clip_reports(jpegs, size, fps, light):
-    from pose_vision import PoseVision, pack_report
+def clip_reports(jpegs, size, fps, light, name, labels):
+    import pose_vision
+
+    classify = pose_vision.classify_pose
+    if name.endswith("_day") and os.getenv("SW_T3_DIAG") == "1":
+        frame = 0
+
+        def trace(points, landmarks, world, room):
+            result = classify(points, landmarks, world, room)
+            print_geometry(name, frame, labels, points, landmarks, world, room.up, result)
+            return result
+
+        pose_vision.classify_pose = trace
 
     results = []
-    with PoseVision(room_config(light)) as vision:
-        for seq, jpeg in enumerate(jpegs, 1):
-            stamp = (seq - 1) * 1000 // fps
-            observed = vision.observe(jpeg, size, stamp)
-            results.append(decode_report(pack_report(seq, stamp, observed), seq, stamp))
+    try:
+        with pose_vision.PoseVision(room_config(light)) as vision:
+            update = vision.falls.update
+            zone = None
+
+            def record_zone(posture, contact, center, stamp):
+                nonlocal zone
+                zone = contact
+                return update(posture, contact, center, stamp)
+
+            vision.falls.update = record_zone
+            for frame, jpeg in enumerate(jpegs):
+                stamp = frame * 1000 // fps
+                observed = vision.observe(jpeg, size, stamp)
+                record = pose_vision.pack_report(frame + 1, stamp, observed)
+                results.append((*decode_report(record, frame + 1, stamp), zone))
+    finally:
+        pose_vision.classify_pose = classify
     return results
+
+
+def print_geometry(name, frame, labels, points, landmarks, world, up, result):
+    import numpy as np
+    from pose_vision import HIPS, LEGS, SHOULDERS, direction
+
+    def angle(first, second):
+        first, second = direction(first), direction(second)
+        return round(degrees(acos(np.clip(np.dot(first, second), -1, 1)))) if (
+            first is not None and second is not None) else None
+
+    xyz = np.array([(point.x, point.y, point.z) for point in world])
+    torso = xyz[list(SHOULDERS)].mean(axis=0) - xyz[list(HIPS)].mean(axis=0)
+    hips = [angle(torso, xyz[knee] - xyz[hip]) for hip, knee, _ in LEGS]
+    knees = [angle(xyz[hip] - xyz[knee], xyz[ankle] - xyz[knee]) for hip, knee, ankle in LEGS]
+    height = [round(float(np.dot(xyz[hip] - xyz[ankle], up)) + 0.07, 2)
+              if points[ankle] is not None else None for hip, _, ankle in LEGS]
+    span = next(s for s in labels["ranges"] if s["start_frame"] <= frame <= s["end_frame"])
+    keep = (0, *SHOULDERS, *HIPS, 25, 26, 27, 28, 15, 16)
+    print("GEOMETRY", json.dumps({
+        "clip": name, "frame": frame, "label": span["posture"], "out": result[0],
+        "hip": hips, "knee": knees, "hip_above_floor_m": height, "torso": angle(torso, up),
+        "points": [points[i] for i in keep],
+        "visibility": [round(landmarks[i].visibility, 2) for i in keep],
+    }, separators=(",", ":")))
 
 
 def score(clip, labels, result, totals):
     assert len(result) == labels["frame_count"], clip["name"]
     events = labels["fall_events"]
-    falls = [index for index, (_, fall, _, _) in enumerate(result) if fall]
+    falls = [index for index, (_, fall, _, _, _) in enumerate(result) if fall]
     windows = [(e["start_frame"], e["lying_still_from_frame"] + labels["fps"])
                for e in events]
     found = sum(any(start <= index <= end for index in falls) for start, end in windows)
-    false = sum(not any(start <= index <= end for start, end in windows) for index in falls)
+    false = len(falls) - found
     totals.update(events=len(events), found=found, false=false)
     totals["nonfall_clips"] += not events
     totals["frames"] += len(result)
-    bodies = sum(points > 0 for _, _, _, points in result)
-    unknown = sum(posture == sw.UNKNOWN for posture, _, _, _ in result)
+    bodies = sum(points > 0 for _, _, _, points, _ in result)
+    unknown = sum(posture == sw.UNKNOWN for posture, _, _, _, _ in result)
     totals.update(body_frames=bodies, unknown=unknown)
     clip_counts = Counter()
     for span in labels["ranges"]:
@@ -134,13 +184,14 @@ def score(clip, labels, result, totals):
             start += 8
         if end < len(result) - 1:
             end -= 8
-        for posture, _, obj, _ in result[start:end + 1]:
-            fields = [span["posture"]]
+        for posture, fall, obj, _, zone in result[start:end + 1]:
+            field = span["posture"]
+            clip_counts[field] += 1
+            clip_counts[field + "_right"] += posture == POSTURES[field]
             if span["posture"] == "LYING" and span["zone"] in ("BED", "SOFA"):
-                fields.append("QUIET_" + span["zone"])
-            for field in fields:
+                field = "QUIET_" + span["zone"]
                 clip_counts[field] += 1
-                clip_counts[field + "_right"] += posture == POSTURES[span["posture"]]
+                clip_counts[field + "_right"] += posture == sw.LYING and zone == span["zone"] and not fall
             field = "CUP" if span["object_use"] == "CUP" else "NO_OBJECT"
             clip_counts[field] += 1
             clip_counts[field + "_right"] += obj == (sw.CUP if field == "CUP" else sw.NO_OBJECT)
@@ -150,6 +201,25 @@ def score(clip, labels, result, totals):
                       for f in fields if clip_counts[f])
     print(f"{clip['name']} body={bodies}/{len(result)} unknown={unknown} "
           f"falls={found}/{len(events)} false={false} {scores}")
+
+
+def summary(name, totals):
+    print(f"{name} bodies={totals['body_frames']}/{totals['frames']} unknown={totals['unknown']} "
+          f"falls={totals['found']}/{totals['events']} false={totals['false']} "
+          f"nonfall_clips={totals['nonfall_clips']}")
+    limits = {"STANDING": 80, "SITTING": 80, "LYING": 80,
+              "QUIET_BED": 80, "QUIET_SOFA": 80, "CUP": 80, "NO_OBJECT": 95}
+    misses = []
+    for field, minimum in limits.items():
+        count, right = totals[field], totals[field + "_right"]
+        print(f"{name} {field}={right}/{count} minimum={minimum}%")
+        if not count or right * 100 < count * minimum:
+            misses.append(field)
+    if totals["events"] == 0 or totals["found"] != totals["events"]:
+        misses.append("fall events")
+    if totals["false"] or totals["nonfall_clips"] == 0:
+        misses.append("false alarms")
+    return misses
 
 
 def main():
@@ -165,29 +235,28 @@ def main():
     assert blank == broken == (sw.UNKNOWN, 0, sw.NO_OBJECT, 0)
     print("Empty room and invalid picture: UNKNOWN")
 
+    clips = json.loads(Path("index.json").read_text())["clips"]
+    day = [clip for clip in clips if clip["name"].endswith("_day")]
+    held = [clip for clip in clips if not clip["name"].endswith("_day")]
+    groups = [("Day clips", day)]
+    if sys.argv[1:] != ["--day-only"]:
+        groups.append(("Held out clips", held))
     totals = Counter()
-    for clip in json.loads(Path("index.json").read_text())["clips"]:
-        labels = json.loads(Path(clip["labels"]).read_text())
-        video = Path(clip["video"]).name
-        results = clip_reports(frames(Path(video)), (labels["width"], labels["height"]),
-                               labels["fps"], clip["lighting"])
-        score(clip, labels, results, totals)
-
-    print(f"T3 bodies={totals['body_frames']}/{totals['frames']} unknown={totals['unknown']} "
-          f"falls={totals['found']}/{totals['events']} false={totals['false']} "
-          f"nonfall_clips={totals['nonfall_clips']}")
-    limits = {"STANDING": 80, "SITTING": 80, "LYING": 80,
-              "QUIET_BED": 80, "QUIET_SOFA": 80, "CUP": 80, "NO_OBJECT": 95}
-    misses = []
-    for field, minimum in limits.items():
-        count, right = totals[field], totals[field + "_right"]
-        print(f"T3 {field}={right}/{count} minimum={minimum}%")
-        if not count or right * 100 < count * minimum:
-            misses.append(field)
-    if totals["events"] == 0 or totals["found"] != totals["events"]:
-        misses.append("fall events")
-    if totals["false"] or totals["nonfall_clips"] == 0:
-        misses.append("false alarms")
+    for name, group in groups:
+        print(f"\n{name}")
+        group_totals = Counter()
+        for clip in group:
+            labels = json.loads(Path(clip["labels"]).read_text())
+            video = Path(clip["video"]).name
+            results = clip_reports(frames(Path(video)), (labels["width"], labels["height"]),
+                                   labels["fps"], clip["lighting"], clip["name"], labels)
+            score(clip, labels, results, group_totals)
+        summary(name, group_totals)
+        totals.update(group_totals)
+    if len(groups) == 1:
+        return
+    print()
+    misses = summary("T3", totals)
     if misses:
         raise SystemExit("T3 did not pass: " + ", ".join(misses))
     print("T3 passed")

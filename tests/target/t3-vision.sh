@@ -19,6 +19,8 @@ references=${SW_T3_REFERENCES:-/tmp/l2-sol-d-c5b/empty}
 remote=/tmp/t3-vision
 scratch=$(mktemp -d)
 attempted=0
+diag=${SW_T3_DIAG:-0}
+[[ "$diag" == 0 || "$diag" == 1 ]] || exit 2
 cleanup() {
     if [[ $attempted == 1 ]]; then qvm down "$guest"; fi
     rm -f -- "$scratch/replay"
@@ -34,4 +36,4 @@ qvm ssh "$guest" mkdir -p "$remote"
 qvm put "$guest" "$scratch/replay" src/common/sw_msgs.py src/vision/*.py "$tests"/*.py \
     "$tests/room.json" clips/index.json clips/*.labels.json "$videos"/*.avi \
     "$references/day.jpg" "$references/evening.jpg" "$remote"
-QVM_TIMEOUT=300 qvm sudo "$guest" "cd $remote && python3 -Bu t3_guest.py"
+QVM_TIMEOUT=300 qvm sudo "$guest" "cd $remote && SW_T3_DIAG=$diag python3 -Bu t3_guest.py"

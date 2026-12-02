@@ -10,9 +10,11 @@ Install the packaged pose model. Place `sw-vision.py`, `frame_slot.py`, `crops.p
 python3 -B sw-vision.py --config room-local.json
 ```
 
-Use `tests/room.json` as a setup example. Set `background` to a picture of the empty room in the same light, with the same size and camera position as the incoming frames. The path is relative to the setup file. Supply the angle of the camera in degrees below horizontal. Draw the floor and furniture as lists of polygons. Coordinates use 0 to 1 from the top left. Put a calibrated object point at the center of each visible object at rest. Vision looks for a color match near the wrist when the object leaves that point. This works with calibrated items and light.
+Use `tests/room.json` as a setup example. Set `background` to a picture of the empty room in the same light, with the same size and camera position as the incoming frames. The path is relative to the setup file. Supply the angle of the camera in degrees below horizontal. Draw the floor and the tops of furniture as lists of polygons. Coordinates use 0 to 1 from the top left. Measure the seat and bed heights in meters for `support_heights_m`.
 
-Vision uses the bed, sofa and chair zones to rule out a floor fall. These zones stay local. A floor event needs a recent upright pose, a move to a lying pose on the floor and at least 300 milliseconds of stillness. Unclear body positions return UNKNOWN. The scripted playback still takes the same single CSV path.
+Put an `objects` point at the center of each object at rest. Use an `object_surfaces` point on a clear nearby patch of the same support surface. Vision checks what appears where the object was and looks for its color near a hand or, for a cup, near the face.
+
+Vision checks hip height and leg bend near seats. It also checks how the torso lies across the bed or sofa. A floor event needs a recent upright pose or a drop from a chair, a lying pose on the floor, and at least 300 milliseconds of stillness. If the first pose is unclear, the model tries the crop with room clutter masked out. If the pose stays unclear, the report says UNKNOWN. Scripted playback still takes the same single CSV path.
 
 ## T3
 
@@ -24,4 +26,6 @@ bash evidence/first-checks/E1-C5b/render_all.sh /tmp/stillwatch-empty --empty
 SW_T3_REFERENCES=/tmp/stillwatch-empty bash tests/target/t3-vision.sh
 ```
 
-T3 sends the first standing frame, an empty frame and a broken picture through the private slot. It then runs each full clip through the same pose and report code inside the guest. Vision receives only images and room setup. The scorer checks the report fields, posture, object use, fall events and false alarms against the labels. The guest uses four CPUs. T0 exercises the separate scripted path.
+T3 sends the first standing frame, an empty frame and a broken picture through the private slot. It then runs each full clip through the same pose and report code inside the guest. Vision receives only images and room setup. The scorer checks the report fields, posture, object use, fall events and false alarms against the labels. Quiet bed and sofa examples also need the right support zone inside vision. The guest uses four CPUs. T0 exercises the separate scripted path.
+
+T3 lists day clips first. The other clips are held out from rule tuning. Set `SW_T3_DIAG=1` to print joint angles, estimated hip height and torso tilt for day frames.
