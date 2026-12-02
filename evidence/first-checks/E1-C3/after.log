@@ -1,0 +1,16 @@
+SECPOL_BLOB_TYPE_MAP: OK
+SECPOL_BLOB_PMR: OK
+SECPOL_BLOB_PMA_RULES: OK
+policy id:d6c500b9 (immutable)
+qnx.sec.jail_types: 0
+transition: vision
+probe: pid=1171489 euid=1000
+socket: open
+connect: reached 127.0.0.1:22
+probe: pid=1183777 euid=1000
+socket: errno=1 (Operation not permitted)
+connect: skipped because socket returned no descriptor
+PASS: vision received permission denied
+io_sock.81931          main_buffer     33  check_ability: client pid=1183777 rejected for ability=network/jailroot
+PASS: system log matched the vision process
+check exit=0
