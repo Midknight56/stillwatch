@@ -9,10 +9,11 @@ from pathlib import Path
 import random
 import re
 import signal
+import subprocess
 import sys
 import time
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import sw_msgs as wire
 
@@ -44,7 +45,7 @@ def now():
 
 
 def send(record):
-    fd = os.open(wire.DEVICE, os.O_WRONLY)
+    fd = wire.open_device(wire.DEVICE, os.O_WRONLY)
     try:
         assert os.write(fd, record) == len(record)
     finally:
@@ -52,7 +53,7 @@ def send(record):
 
 
 def snapshot():
-    fd = os.open(wire.DEVICE, os.O_RDONLY)
+    fd = wire.open_device(wire.DEVICE, os.O_RDONLY)
     try:
         return wire.STATE_RECORD.unpack(os.read(fd, wire.STATE_RECORD.size))
     finally:
@@ -136,6 +137,42 @@ def clear_alert():
         answer(current[5], wire.ACK)
 
 
+def shared_room():
+    origin = "http://127.0.0.1:8081"
+
+    def setup(data=None):
+        request = Request(origin + "/api/setup", data=data, headers={
+            "Origin": origin, "Content-Type": "application/json",
+        })
+        with urlopen(request, timeout=2) as response:
+            return json.load(response)
+
+    probes.wait_for(lambda: set(PARTS) <= processes().keys(), "release parts are not all active")
+    saved = probes.wait_for(setup, "release setup did not open")
+    saved["waits"]["answer"] = 7
+    assert setup(json.dumps(saved).encode()) == {"saved": True}
+    assert setup()["waits"]["answer"] == 7
+    mode = Path("/tmp/t6-mode").read_text().strip()
+    for role in ("guard", "notify"):
+        assert probes.role(mode, role, "7102:7102", "room-read") == 0, f"{role} could not read the room"
+        for action in ("room-write", "room-list", "room-create"):
+            assert probes.role(mode, role, "7102:7102", action) in probes.DENIED, f"{role} could {action}"
+    clear_alert()
+    old = processes()
+    report_time = wire.HEADER.unpack_from(snapshot()[-1])[4]
+    subprocess.run(["slmctl", "-n", probes.MONITOR, "restart sw-guard"], check=True, timeout=20)
+    probes.wait_for(lambda: replaced("guard", old["guard"]), "guard did not restart after setup save")
+    probes.wait_for(lambda: wire.HEADER.unpack_from(snapshot()[-1])[4] > report_time,
+                    "vision did not resume reporting after guard restart")
+    assert processes()["vision"] == old["vision"], "vision exited when its guard device reopened"
+    fall(999_999)
+    checked = probes.wait_for(lambda: phase(wire.CHECKING), "fall did not start a check")
+    wait = checked[6] - checked[4]
+    assert wait == 7000, f"release guard used {wait} ms after the setup page saved 7000 ms"
+    clear_alert()
+    print("PASS release guard used the seven second answer wait saved through web setup")
+
+
 def trial(port, part, index, sequence, randomizer, last):
     clear_alert()
     fall(sequence)
@@ -194,4 +231,7 @@ def run(port, repetitions):
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]), int(sys.argv[2]))
+    if Path("sw-web").is_file():
+        shared_room()
+    if int(sys.argv[2]):
+        run(int(sys.argv[1]), int(sys.argv[2]))

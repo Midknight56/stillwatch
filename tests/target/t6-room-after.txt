@@ -1,0 +1,3 @@
+PASS release setup page saved and reloaded a seven second answer wait
+PASS release guard used the seven second answer wait saved through web setup
+PASS T6 test machine is down

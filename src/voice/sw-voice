@@ -50,7 +50,7 @@ def send_sentence(path, sentence):
     if not 0 < len(payload) <= 512 or any(byte in payload for byte in (b"\0", b"\r", b"\n")):
         raise ValueError("Invalid speech sentence")
     try:
-        fd = os.open(path, os.O_RDWR)
+        fd = wire.open_device(path, os.O_RDWR, timeout=0.25)
     except OSError:
         return False
     try:
@@ -173,7 +173,7 @@ class Guard:
         self.count = 0
 
     def read(self):
-        fd = os.open(self.path, os.O_RDONLY)
+        fd = wire.open_device(self.path, os.O_RDONLY)
         try:
             raw = os.read(fd, wire.STATE_RECORD.size)
         finally:
@@ -189,7 +189,7 @@ class Guard:
         self.count = (self.count + 1) % (1 << 32)
         record = wire.ANSWER_RECORD.pack(wire.ANSWER_RECORD.size, wire.ANSWER, wire.VERSION,
                                          self.count, now_ms(), incident, reply)
-        fd = os.open(self.path, os.O_WRONLY)
+        fd = wire.open_device(self.path, os.O_WRONLY)
         try:
             if os.write(fd, record) != len(record):
                 raise OSError("Short voice answer write")
@@ -280,7 +280,7 @@ def main():
         incident, deadline = check
         speech_path = args.speech_device if args.speech == "auto" else None
         ask((incident - 1) % len(QUESTIONS), args.audio_dir, speech_path, args.player,
-            deadline, quiet=quiet_hours(ROOT / "room.json"))
+            deadline, quiet=quiet_hours(Path(os.environ.get("SW_ROOM") or ROOT / "room.json")))
 
     def reply(incident, deadline):
         return recorded_reply(args.reply_dir / f"{incident}.wav", args.model,

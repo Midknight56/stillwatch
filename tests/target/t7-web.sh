@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$root"
 : "${QNX_TARGET:?Source the QNX kit before running T7}"
 machine=${SW_TEST_MACHINE:-sw-t7}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
@@ -29,7 +30,7 @@ stop_tunnel() {
 }
 cleanup() {
     stop_tunnel
-    if (( started )); then qvm down "$machine" >/dev/null; fi
+    if (( started )); then "$root/tools/qvm" down "$machine" >/dev/null; fi
     rm -rf -- "$work"
 }
 trap cleanup EXIT
@@ -39,7 +40,7 @@ ssh-keygen -q -t ed25519 -N '' -f "$work/t7_key"
 
 while :; do
     started=1
-    if boot=$(qvm up "$machine" 2>&1); then break; fi
+    if boot=$("$root/tools/qvm" up "$machine" 2>&1); then break; fi
     case "$boot" in
         *'limit reached:'*|*'the Windows PC has only '*)
             started=0
@@ -59,7 +60,7 @@ while :; do
     sleep 60
 done
 
-ssh_port=$(qvm info "$machine" | sed -n 's/^ssh_port=\([0-9]*\) .*$/\1/p')
+ssh_port=$("$root/tools/qvm" info "$machine" | sed -n 's/^ssh_port=\([0-9]*\) .*$/\1/p')
 # Use an authenticated tunnel to the guest's loopback listeners.
 mapfile -t ports < <(python3 - <<'PY'
 import socket
@@ -71,9 +72,9 @@ PY
 )
 family_port=${ports[0]}
 setup_port=${ports[1]}
-qvm ssh "$machine" 'mkdir -m 700 sw-t7 && mkdir -p .ssh'
-qvm put "$machine" "$work/t7_key.pub" sw-t7/
-qvm ssh "$machine" 'umask 077 && cat sw-t7/t7_key.pub >> .ssh/authorized_keys && rm sw-t7/t7_key.pub'
+"$root/tools/qvm" ssh "$machine" 'mkdir -m 700 sw-t7 && mkdir -p .ssh'
+"$root/tools/qvm" put "$machine" "$work/t7_key.pub" sw-t7/
+"$root/tools/qvm" ssh "$machine" 'umask 077 && cat sw-t7/t7_key.pub >> .ssh/authorized_keys && rm sw-t7/t7_key.pub'
 ssh -nNT -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ExitOnForwardFailure=yes \
     -i "$work/t7_key" -p "$ssh_port" \
@@ -83,9 +84,9 @@ tunnel=$!
 
 shopt -s nullglob
 web_files=(src/web/*.py src/web/*.html src/web/*.css src/web/*.js)
-qvm put "$machine" "$work/sw-guard" "$work/sw-local" src/common/sw_msgs.py \
+"$root/tools/qvm" put "$machine" "$work/sw-guard" "$work/sw-local" src/common/sw_msgs.py \
     src/web/tests/t7_guest.py "${web_files[@]}" sw-t7/
-qvm sudo "$machine" "umask 077 && mkdir /tmp/stillwatch && cp sw-t7/* /tmp/stillwatch/ &&
+"$root/tools/qvm" sudo "$machine" "umask 077 && mkdir /tmp/stillwatch && cp sw-t7/* /tmp/stillwatch/ &&
     cd /tmp/stillwatch && python3 -B t7_guest.py start"
 # Wait for the SSH socket without making an HTTP request before the browser.
 for attempt in {1..30}; do
@@ -97,11 +98,11 @@ free_kb=$(powershell.exe -NoProfile -NonInteractive -Command '(Get-CimInstance W
 [[ "$free_kb" =~ ^[0-9]+$ ]] && (( free_kb >= 8 * 1024 * 1024 )) ||
     { echo 'T7 needs 8 GB of free Windows memory to open the browser'; exit 1; }
 if ! "$runner" -B src/web/tests/t7_browser.py "$machine" "$browser" "$family_port" "$setup_port"; then
-    qvm sudo "$machine" 'cd /tmp/stillwatch && if test -f web.out; then cat web.out; fi' >&2
+    "$root/tools/qvm" sudo "$machine" 'cd /tmp/stillwatch && if test -f web.out; then cat web.out; fi' >&2
     exit 1
 fi
 stop_tunnel
-qvm down "$machine" >/dev/null
+"$root/tools/qvm" down "$machine" >/dev/null
 if systemctl is-active --quiet "qvm-$machine"; then
     echo 'T7 test machine is still active' >&2
     exit 1

@@ -1,0 +1,2 @@
+T8 requires 1000 falls, a 5000 ms answer window, and 0 to 100 ms countdown error on every fall
+FAIL T8 missing vision load receipt (0 of 1000 incidents)

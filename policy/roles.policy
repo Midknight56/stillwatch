@@ -37,8 +37,8 @@ allow sw_monitor self:ability {
     signal:9,15
     wait
     schedule
-    xprocess_query:0,7101-7102
-    spawn_setuid:0,7101-7102
+    xprocess_query:0,7101-7103
+    spawn_setuid:0,7101-7103
     spawn_setgid:0,7101-7102
     settypeid:sw_camera,sw_vision,sw_guard,sw_notify,sw_voice,sw_web,sw_frame_watch
     channel_connect:slogger2_t,sw_guard
@@ -91,7 +91,7 @@ allow user_root_t self:ability {
     settypeid:sw_monitor,sw_camera,sw_vision,sw_guard,sw_notify,sw_voice,sw_web
     channel_connect:random_t,sw_monitor,sw_guard
     signal:9,15,23,25
-    spawn_setuid:7101-7102
+    spawn_setuid:7101-7103
     spawn_setgid:7101-7102
-    xprocess_query:7101-7102
+    xprocess_query:7101-7103
 };

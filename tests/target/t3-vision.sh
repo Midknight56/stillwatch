@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$root"
 test -n "${QNX_TARGET:-}" || { echo 'Source the kit environment first'; exit 2; }
 
 guest=${SW_TEST_MACHINE:-sw-t3}
@@ -34,7 +35,7 @@ diag=${SW_TUNE_DIAG:-0}
 [[ "$diag" == 0 || "$diag" == 1 ]] || exit 2
 scratch=$(mktemp -d)
 cleanup() {
-    if [[ $attempted == 1 ]]; then qvm down "$guest"; fi
+    if [[ $attempted == 1 ]]; then "$root/tools/qvm" down "$guest"; fi
     rm -f -- "$scratch/replay"
     rmdir -- "$scratch"
 }
@@ -42,16 +43,16 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 qcc -Vgcc_ntox86_64 -Wall -Wextra -Werror -Iinclude "$tests/replay.c" -o "$scratch/replay"
 attempted=1
-until result=$(qvm up "$guest" --cpus 4 --mem 4G 2>&1); do
+until result=$("$root/tools/qvm" up "$guest" --cpus 4 --mem 4G 2>&1); do
     if [[ "$result" != *"limit reached:"*"machines are up"* ]]; then
         printf '%s\n' "$result" >&2
         exit 1
     fi
     sleep 60
 done
-qvm sudo "$guest" apk add --quiet python3-mediapipe-cpu
-qvm ssh "$guest" mkdir -p "$remote"
-qvm put "$guest" "$scratch/replay" src/common/sw_msgs.py src/vision/*.py "$tests"/*.py \
+"$root/tools/qvm" sudo "$guest" apk add --quiet python3-mediapipe-cpu
+"$root/tools/qvm" ssh "$guest" mkdir -p "$remote"
+"$root/tools/qvm" put "$guest" "$scratch/replay" src/common/sw_msgs.py src/vision/*.py "$tests"/*.py \
     "$tests/room.json" "$labels/index.json" "$labels"/*.labels.json "$videos"/*.avi \
     "$references/day.jpg" "$references/evening.jpg" "$remote"
-QVM_TIMEOUT=900 qvm sudo "$guest" "cd $remote && SW_TUNE_DIAG=$diag python3 -Bu t3_guest.py $mode"
+QVM_TIMEOUT=900 "$root/tools/qvm" sudo "$guest" "cd $remote && SW_TUNE_DIAG=$diag python3 -Bu t3_guest.py $mode"

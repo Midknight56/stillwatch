@@ -21,15 +21,23 @@ test -f sw-vision.py
 
 mkdir -p run
 chmod 711 run
-for part in guard notify voice web; do
+for part in guard notify voice; do
     mkdir -p "run/$part"
     chown 7102:7102 "run/$part"
     chmod 700 "run/$part"
 done
+chmod 710 run/guard
+mkdir -p run/web
+chown 7103:7102 run/web
+chmod 710 run/web
 if [ ! -f run/web/room-local.json ]; then
     cp room-local.json run/web/room-local.json
-    chown 7102:7102 run/web/room-local.json
-    chmod 600 run/web/room-local.json
+fi
+chown 7103:7102 run/web/room-local.json
+chmod 640 run/web/room-local.json
+if [ -f run/guard/web-history.json ] && [ ! -f run/web/web-history.json ]; then
+    mv run/guard/web-history.json run/web/web-history.json
+    chown 7103:7102 run/web/web-history.json
 fi
 
 voice_output=
@@ -66,7 +74,7 @@ sed -e "s|@MODE@|$mode|g" -e "s|@CAMERA_URL@|$camera|" \
     -e "s|@GUARD_TYPE@|$(role_tag sw_guard 7102:7102)|" \
     -e "s|@NOTIFY_TYPE@|$(role_tag sw_notify 7102:7102)|" \
     -e "s|@VOICE_TYPE@|$(role_tag sw_voice 7102:7102)|" \
-    -e "s|@WEB_TYPE@|$(role_tag sw_web 7102:7102)|" \
+    -e "s|@WEB_TYPE@|$(role_tag sw_web 7103:7102)|" \
     -e "s|@WATCH_TYPE@|$(role_tag sw_frame_watch 0:0)|" \
     -e "s|@VOICE_OUTPUT@|$voice_output|" \
     -e "s|@WEB_MEMBER@|$web|" release.conf >"$config"

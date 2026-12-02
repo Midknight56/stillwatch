@@ -32,8 +32,8 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'se
 
 
 class Service:
-    def __init__(self, data_dir, room, family_origin):
-        self.observer = Observer(data_dir)
+    def __init__(self, data_dir, room, family_origin, guard_log):
+        self.observer = Observer(data_dir, guard_log)
         self.room = room
         self.family_origin = family_origin
         self.setup_lock = threading.Lock()
@@ -166,6 +166,7 @@ def main():
     directory = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=directory, help="Guard log and web history directory")
+    parser.add_argument("--guard-log", type=Path, help="Read guard events from this path")
     parser.add_argument("--room", type=Path, help="Existing private room file. Defaults to room.json in the data directory.")
     parser.add_argument("--port", type=int, default=8080, help="Family loopback port")
     parser.add_argument("--setup-port", type=int, default=8081, help="Setup loopback port")
@@ -178,7 +179,8 @@ def main():
             parser.error("The family origin must be one HTTPS origin")
 
     os.umask(0o077)
-    service = Service(args.data_dir, args.room or args.data_dir / "room.json", args.family_origin)
+    service = Service(args.data_dir, args.room or args.data_dir / "room.json", args.family_origin,
+                      args.guard_log)
     with ThreadingHTTPServer(("127.0.0.1", args.port), partial(ViewHandler, "family", service)) as family:
         with ThreadingHTTPServer(("127.0.0.1", args.setup_port), partial(ViewHandler, "setup", service)) as setup:
             stop = threading.Event()

@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$root"
 
 machine=${SW_TEST_MACHINE:-sw-t5}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
@@ -26,7 +27,7 @@ remote_pid=
 cleanup() {
     local result=$?
     if (( guest_owned )); then
-        qvm down "$machine" >/dev/null || result=1
+        "$root/tools/qvm" down "$machine" >/dev/null || result=1
         if systemctl is-active --quiet "qvm-$machine"; then
             echo 'FAIL T5 test machine is still active' >&2
             result=1
@@ -106,7 +107,7 @@ else
 fi
 while true; do
     guest_owned=1
-    if result=$(qvm up "$machine" --cpus 2 --mem 2G 2>&1); then
+    if result=$("$root/tools/qvm" up "$machine" --cpus 2 --mem 2G 2>&1); then
         break
     fi
     if [[ "$result" == *'limit reached:'* ]]; then
@@ -120,26 +121,26 @@ while true; do
     exit 1
 done
 
-qvm ssh "$machine" 'umask 077 && mkdir sw-t5'
-qvm put "$machine" "$work/sw-notify" "$work/sw-guard" "$work/.dev.vars" \
+"$root/tools/qvm" ssh "$machine" 'umask 077 && mkdir sw-t5'
+"$root/tools/qvm" put "$machine" "$work/sw-notify" "$work/sw-guard" "$work/.dev.vars" \
     "$suite/guest.py" src/common/sw_msgs.py sw-t5/
-QVM_TIMEOUT=155 qvm sudo "$machine" 'cd sw-t5 && chmod 700 sw-notify sw-guard &&
+QVM_TIMEOUT=155 "$root/tools/qvm" sudo "$machine" 'cd sw-t5 && chmod 700 sw-notify sw-guard &&
     umask 077 && mkdir -p /etc/stillwatch &&
     mv .dev.vars /etc/stillwatch/contacts.conf &&
     chmod 600 /etc/stillwatch/contacts.conf &&
     python3 -u -B guest.py' &
 remote_pid=$!
 for ((i=0; i<40; i++)); do
-    if qvm ssh "$machine" 'test -f sw-t5/guest-ready'; then break; fi
+    if "$root/tools/qvm" ssh "$machine" 'test -f sw-t5/guest-ready'; then break; fi
     kill -0 "$remote_pid" 2>/dev/null || { wait "$remote_pid"; exit 1; }
     sleep 1
 done
-qvm ssh "$machine" 'test -f sw-t5/guest-ready'
+"$root/tools/qvm" ssh "$machine" 'test -f sw-t5/guest-ready'
 touch "$work/guest-ready"
 phone_result=0
 wait "$relay_pid" || phone_result=$?
 relay_pid=
-qvm ssh "$machine" 'touch sw-t5/check-done'
+"$root/tools/qvm" ssh "$machine" 'touch sw-t5/check-done'
 wait "$remote_pid"
 remote_pid=
 exit "$phone_result"

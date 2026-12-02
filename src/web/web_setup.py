@@ -15,10 +15,11 @@ HOURS = ("start", "end")
 CLOCK = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]")
 
 
-def save_json(path, data):
+def save_json(path, data, mode=0o600):
     fd, name = tempfile.mkstemp(prefix=".stillwatch.", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as target:
+            os.fchmod(target.fileno(), mode)
             json.dump(data, target, ensure_ascii=True, separators=(",", ":"))
             target.write("\n")
             target.flush()
@@ -110,4 +111,4 @@ def store_setup(path, data):
     room = read_room(path)
     room["zones"] = data["zones"]
     room["stillwatch_web"] = {name: data[name] for name in ("contacts", "quiet_hours", "waits")}
-    save_json(path, room)
+    save_json(path, room, 0o640 if path.exists() and path.stat().st_mode & 0o040 else 0o600)

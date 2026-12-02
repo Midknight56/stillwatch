@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 """Stillwatch 0.1 local records. Field order and units are in include/sw_msgs.h."""
+import errno
+import os
 from struct import Struct
+import time
 
 VERSION = 1
 FRAME, REPORT, STATE, ALERT, ANSWER = range(1, 6)
@@ -26,3 +29,17 @@ REPORT_RECORD = Struct(_PREFIX + "4B66H")
 STATE_RECORD = Struct(_PREFIX + "QQB7x152s")
 ALERT_RECORD = Struct(_PREFIX + "QB7x")
 ANSWER_RECORD = Struct(_PREFIX + "QB7x")
+
+
+def open_device(path, flags, timeout=2):
+    end = time.monotonic() + timeout
+    while True:
+        try:
+            return os.open(path, flags)
+        except OSError as error:
+            if error.errno not in (errno.ENOENT, errno.ENODEV, errno.ENXIO):
+                raise
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                raise
+            time.sleep(min(0.05, remaining))

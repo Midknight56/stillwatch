@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$root"
 : "${QNX_TARGET:?Source the QNX kit before running T2}"
 machine=${SW_TEST_MACHINE:-sw-t2}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
@@ -16,7 +17,7 @@ fi
 work=$(mktemp -d /tmp/stillwatch-t2.XXXXXXXX)
 started=0
 cleanup() {
-    if (( started )); then qvm down "$machine"; fi
+    if (( started )); then "$root/tools/qvm" down "$machine"; fi
     rm -rf -- "$work"
 }
 trap cleanup EXIT
@@ -49,7 +50,7 @@ def now():
 
 
 def read(path, record, kind):
-    fd = os.open(path, os.O_RDONLY)
+    fd = wire.open_device(path, os.O_RDONLY)
     try:
         raw = os.read(fd, record.size)
     finally:
@@ -70,7 +71,7 @@ def alert():
 
 
 def send(payload, expected=None):
-    fd = os.open(wire.DEVICE, os.O_WRONLY)
+    fd = wire.open_device(wire.DEVICE, os.O_WRONLY)
     try:
         try:
             count = os.write(fd, payload)
@@ -240,7 +241,7 @@ with open("t2-guard.log", "ab") as log:
 PY
 
 started=1
-while ! boot=$(qvm up "$machine" --cpus 2 --mem 2G 2>&1); do
+while ! boot=$("$root/tools/qvm" up "$machine" --cpus 2 --mem 2G 2>&1); do
     if [[ "$boot" == *"already up"* ]]; then started=0; fi
     if [[ "$boot" != *"limit reached"* && "$boot" != *" free in WSL "* &&
           "$boot" != *"the Windows PC has only "* ]]; then
@@ -250,15 +251,15 @@ while ! boot=$(qvm up "$machine" --cpus 2 --mem 2G 2>&1); do
     echo 'Waiting for a free test machine slot'
     sleep 60
 done
-qvm ssh "$machine" 'mkdir -m 700 sw-t2'
-qvm put "$machine" "$work/sw-guard" "$work/sw-local" "$work/t2.py" src/common/sw_msgs.py sw-t2/
-qvm sudo "$machine" 'umask 077 && mkdir /tmp/stillwatch && cp sw-t2/* /tmp/stillwatch/ &&
+"$root/tools/qvm" ssh "$machine" 'mkdir -m 700 sw-t2'
+"$root/tools/qvm" put "$machine" "$work/sw-guard" "$work/sw-local" "$work/t2.py" src/common/sw_msgs.py sw-t2/
+"$root/tools/qvm" sudo "$machine" 'umask 077 && mkdir /tmp/stillwatch && cp sw-t2/* /tmp/stillwatch/ &&
     chmod 700 /tmp/stillwatch/sw-guard /tmp/stillwatch/sw-local'
-if ! QVM_TIMEOUT=150 qvm sudo "$machine" 'cd /tmp/stillwatch && python3 -u -B t2.py'; then
-    qvm sudo "$machine" 'cat /tmp/stillwatch/t2-guard.log' >&2
+if ! QVM_TIMEOUT=150 "$root/tools/qvm" sudo "$machine" 'cd /tmp/stillwatch && python3 -u -B t2.py'; then
+    "$root/tools/qvm" sudo "$machine" 'cat /tmp/stillwatch/t2-guard.log' >&2
     exit 1
 fi
-qvm down "$machine" >/dev/null
+"$root/tools/qvm" down "$machine" >/dev/null
 if systemctl is-active --quiet "qvm-$machine"; then
     echo 'T2 test machine is still active' >&2
     exit 1

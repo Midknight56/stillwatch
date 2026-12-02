@@ -1,0 +1,2 @@
+The receipt reader rejected a record with extra observations.
+FAIL T8 invalid or repeated incident at row 251

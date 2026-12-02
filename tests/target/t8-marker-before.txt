@@ -1,0 +1,3 @@
+T8 guest 3 recorder failed. missing fall check
+The marker was gone. The guard had opened only the prior 17 incidents.
+AssertionError: discarded report consumed the fall request

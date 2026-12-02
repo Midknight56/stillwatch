@@ -9,7 +9,7 @@ from urllib.request import ProxyHandler, build_opener
 from sw_msgs import (
     ALERT, ALERT_DEVICE, ALERT_RECORD, ANSWER, ANSWER_RECORD, CHECKING, CONTACT,
     DEVICE, FAMILY, HELP, LYING, MISSING_POINT, NO_ALERT, NO_OBJECT, REPORT,
-    REPORT_RECORD, STANDING, STATE, STATE_RECORD, VERSION,
+    REPORT_RECORD, STANDING, STATE, STATE_RECORD, VERSION, open_device,
 )
 
 CONTACTS = Path("/etc/stillwatch/contacts.conf")
@@ -35,7 +35,7 @@ def report(fd, seq, posture, fall):
 
 
 def read_record(path, schema, kind):
-    with open(path, "rb", buffering=0) as device:
+    with os.fdopen(open_device(path, os.O_RDONLY), "rb", buffering=0) as device:
         raw = device.read(schema.size)
     record = schema.unpack(raw)
     if record[:3] != (schema.size, kind, VERSION):
@@ -48,7 +48,7 @@ def alert(level, incident):
 
 
 def fall(seq):
-    with open(DEVICE, "wb", buffering=0) as control:
+    with os.fdopen(open_device(DEVICE, os.O_WRONLY), "wb", buffering=0) as control:
         report(control.fileno(), seq, STANDING, 0)
         report(control.fileno(), seq + 1, LYING, 1)
         state = read_record(DEVICE, STATE_RECORD, STATE)

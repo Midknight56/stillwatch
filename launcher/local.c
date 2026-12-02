@@ -15,7 +15,7 @@
 #include <unistd.h>
 #include "sw_msgs.h"
 
-enum { CAMERA_USER = 7101, SERVICE_USER = 7102, LOCK_SAMPLES = 20 };
+enum { CAMERA_USER = 7101, SERVICE_USER = 7102, WEB_USER = 7103, LOCK_SAMPLES = 20 };
 
 extern char **environ;
 
@@ -46,7 +46,8 @@ static int stock_user(const char *role, uid_t user)
             return -1;
         }
     }
-    if (setgroups(0, NULL) < 0 || setgid(user) < 0 || setuid(user) < 0) {
+    if (setgroups(0, NULL) < 0 || setgid(user == WEB_USER ? SERVICE_USER : user) < 0 ||
+        setuid(user) < 0) {
         perror("drop launch user");
         return -1;
     }
@@ -65,7 +66,16 @@ static int reset_frame(void)
 
 static int restart_camera(void)
 {
-    char *args[] = {"slmctl", "-n", "/dev/slm-stillwatch", "restart sw-camera", NULL};
+    const char *monitor = "/dev/slm-stillwatch";
+    const struct timespec delay = {0, 50000000};
+    for (int attempt = 0; access(monitor, F_OK) < 0; ++attempt) {
+        if (errno != ENOENT || attempt == 40) {
+            perror("wait for Stillwatch monitor");
+            return -1;
+        }
+        nanosleep(&delay, NULL);
+    }
+    char *args[] = {"slmctl", "-n", (char *)monitor, "restart sw-camera", NULL};
     pid_t child;
     int err = posix_spawnp(&child, args[0], NULL, NULL, args, environ);
     if (err) {
@@ -128,6 +138,9 @@ int main(int argc, char **argv)
         } else if (strcmp(role, "vision") == 0) {
             user = 0;
             local = 1;
+        } else if (strcmp(role, "web") == 0) {
+            user = WEB_USER;
+            local = 0;
         } else if (strcmp(role, "guard") == 0 || strcmp(role, "voice") == 0 ||
                    strcmp(role, "send") == 0) {
             user = SERVICE_USER;

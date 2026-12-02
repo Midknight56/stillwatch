@@ -25,7 +25,7 @@ def start_web():
 
 
 def device(path, mode, payload):
-    fd = os.open(path, mode)
+    fd = wire.open_device(path, mode)
     try:
         if mode == os.O_RDONLY:
             return os.read(fd, payload)
