@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Adrian Ferguson
+
+attribute sw_send;
+attribute sw_parts;
+type sw_monitor, sw_parts;
+type sw_camera, sw_parts;
+type sw_vision, sw_parts;
+type sw_guard, sw_parts;
+type sw_notify, sw_parts, sw_send;
+type sw_voice, sw_parts;
+type sw_web, sw_parts, sw_send;
+type sw_frame_watch, sw_parts;
+
+ability iofunc/read allow { root };
+ability iofunc/exec allow { root };
+ability iofunc/chown;
+
+# The named pipe service must reach the filesystem that holds the frame path.
+allow pipe_t devb_t:channel connect;
+allow pipe_t__run devb_t:channel connect;
+
+allow sw_parts self:ability {
+    nonroot
+    spawn
+    map_fixed
+    prot_exec
+    channel_connect:devb_t,random_t,pipe_t
+};
+
+allow sw_monitor self:ability {
+    pathspace
+    public_channel
+    confset:2,206-207
+    child_newapp
+    fork
+    signal:9,15
+    wait
+    schedule
+    xprocess_query:0,7101-7102
+    spawn_setuid:0,7101-7102
+    spawn_setgid:0,7101-7102
+    settypeid:sw_camera,sw_vision,sw_guard,sw_notify,sw_voice,sw_web,sw_frame_watch
+    channel_connect:slogger2_t,sw_guard
+};
+allow_attach sw_monitor /dev/slm-stillwatch;
+allow user_root_t sw_monitor:slm { query control };
+allow sw_frame_watch sw_monitor:slm control;
+
+allow sw_camera self:ability {
+    nonroot
+    network/jailroot
+    channel_connect:io_sock_t,pipe_t__run
+};
+
+allow sw_vision self:ability {
+    iofunc/read
+    channel_connect:sw_guard,pipe_t__run
+};
+
+allow sw_guard self:ability {
+    nonroot
+    pathspace
+    public_channel
+};
+allow_attach sw_guard {
+    /dev/stillwatch
+    /dev/stillwatch-alert
+};
+
+allow sw_send self:ability {
+    nonroot
+    network/jailroot
+    public_channel
+    channel_connect:io_sock_t,sw_guard
+};
+
+allow sw_voice self:ability {
+    nonroot
+    fork
+    channel_connect:sw_guard
+};
+
+allow sw_frame_watch self:ability {
+    channel_connect:sw_monitor
+};
+
+allow user_root_t self:ability {
+    iofunc/chown
+    public_channel
+    settypeid:sw_monitor,sw_camera,sw_vision,sw_guard,sw_notify,sw_voice,sw_web
+    channel_connect:random_t,sw_monitor,sw_guard
+    signal:9,15,23,25
+    spawn_setuid:7101-7102
+    spawn_setgid:7101-7102
+    xprocess_query:7101-7102
+};
