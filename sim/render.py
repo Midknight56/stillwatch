@@ -135,12 +135,20 @@ def draw(room, target):
     bpy.ops.render.render(write_still=True)
 
 
-def render_clip(clip, room, person, stage, preview):
+def render_clip(clip, room, person, stage, preview, take=None):
     room.lighting(clip.lighting)
     cover = stage / f"{clip.name}.jpg"
+
+    def pose_frame(pose, frame):
+        person.pose(pose)
+        place_objects(room, person, clip, frame)
+        if take and clip.cup:
+            start, end = (take.time(mark) for mark in (65, 94))
+            ramp = 10 / take.speed
+            room.cup.rotation_euler.y = -0.40 * max(0, min(1, (frame - start) / ramp, (end - frame) / ramp))
+
     if preview:
-        person.pose(sample(clip, clip.cover))
-        place_objects(room, person, clip, clip.cover)
+        pose_frame(sample(clip, clip.cover), clip.cover)
         draw(room, cover)
         visible = project(room, person)
         print(f"{clip.name}: {sum(joint[2] == 2 for joint in visible)} visible, "
@@ -157,8 +165,7 @@ def render_clip(clip, room, person, stage, preview):
             changing_prop = bool(clip.cup and clip.cup[0] <= frame <= clip.cup[1]) or bool(
                 clip.book and clip.book[0] <= frame <= clip.book[0] + 7)
             if previous != pose or changing_prop:
-                person.pose(pose)
-                place_objects(room, person, clip, frame)
+                pose_frame(pose, frame)
                 draw(room, frame_path)
                 jpeg = frame_path.read_bytes()
                 joints = project(room, person)
@@ -175,20 +182,38 @@ def render_clip(clip, room, person, stage, preview):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--preview", action="store_true", help="Render one sample frame per clip.")
+    parser.add_argument("--set", choices=("t3", "tune"), default="t3", help="Choose the clip set.")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     start = perf_counter()
     configure()
     room = Room()
     person = Person(HERE / "assets")
-    clips = list(catalogue())
     root = HERE.parent / "clips"
     out = root / "out"
-    out.mkdir(exist_ok=True)
+    if args.set == "tune":
+        from tune_motion import takes
+        from tune_room import TuneRoom
+
+        variants = list(takes())
+        clips = [take.clip for take in variants]
+        layout = TuneRoom(room)
+        root /= "tune"
+        out /= "tune"
+        video_directory = "../out/tune"
+    else:
+        clips = list(catalogue())
+        variants = [None] * len(clips)
+        video_directory = "out"
+    out.mkdir(parents=True, exist_ok=True)
+    if not args.preview:
+        root.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="render_", dir=out) as folder:
         stage = Path(folder)
         covers = []
-        for i, clip in enumerate(clips, 1):
-            covers.append(render_clip(clip, room, person, stage, args.preview))
+        for i, (clip, take) in enumerate(zip(clips, variants), 1):
+            if take:
+                layout.set_take(take)
+            covers.append(render_clip(clip, room, person, stage, args.preview, take))
             print(f"[{i}/{len(clips)}] {clip.name}", flush=True)
         sheet = stage / "contact-sheet.png"
         contact_sheet(covers, sheet)
@@ -202,7 +227,7 @@ def main():
             sheet.replace(root / "contact-sheet.png")
             index = {"version": "0.1", "joints": JOINTS, "clips": [
                 dict(name=clip.name, category=clip.category, action=clip.action, lighting=clip.lighting,
-                     video=f"out/{clip.name}.avi", labels=f"{clip.name}.labels.json", contact_frame=clip.cover)
+                     video=f"{video_directory}/{clip.name}.avi", labels=f"{clip.name}.labels.json", contact_frame=clip.cover)
                 for clip in clips
             ]}
             (stage / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8", newline="\n")
