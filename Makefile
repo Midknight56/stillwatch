@@ -8,10 +8,11 @@ HOST = build/host
 TARGET = build/qnx-x86_64
 HEADERS = include/sw_msgs.h src/common/clock.h src/common/settings.h src/guard/core/states.h
 
-.PHONY: all host qnx test
-all: host qnx
+.PHONY: all host qnx release test
+all: host release
 host: $(HOST)/test_foundation $(HOST)/wire_sample
 qnx: $(TARGET)/sw-camera $(TARGET)/sw-guard $(TARGET)/sw-notify $(TARGET)/sw-local
+release: qnx $(TARGET)/sw-web
 test: host
 	$(HOST)/test_foundation
 	cd tests/host/py && python3 -B -m unittest
@@ -32,5 +33,7 @@ $(TARGET)/sw-guard: src/guard/qnx/guard.c src/guard/core/states.c
 $(TARGET)/sw-local: launcher/local.c
 $(TARGET)/sw-notify: src/notify/notify.c
 $(TARGET)/sw-notify: LDLIBS = -lcurl -lcrypto
+$(TARGET)/sw-web: src/web/sw-web.py | $(TARGET)
+	install -m 755 $< $@
 $(TARGET)/sw-%: $(HEADERS) | $(TARGET)
 	$(QCC) -Vgcc_ntox86_64 $(INCLUDES) $(WARN) -D_QNX_SOURCE $(filter %.c,$^) $(LDLIBS) -o $@

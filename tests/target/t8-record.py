@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Adrian Ferguson
+"""Read actual guard alerts while the release runs on a rendered camera feed."""
+import csv
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+import sw_msgs as sw
+from t8_receipt import ANSWER_MS, FIELDS, MAX_VISION_GAP_MS, PER_GUEST, check_window
+
+
+def now_ms():
+    return time.monotonic_ns() // 1_000_000
+
+
+def snapshot(fd, record, kind):
+    values = record.unpack(os.read(fd, record.size))
+    if values[:3] != (record.size, kind, sw.VERSION):
+        raise ValueError("unexpected guard record")
+    return values
+
+
+def state(fd):
+    return snapshot(fd, sw.STATE_RECORD, sw.STATE)
+
+
+def send(fd, record):
+    if os.write(fd, record) != len(record):
+        raise OSError("short guard write")
+
+
+def wait_for(read, predicate, limit_ms, description):
+    while now_ms() <= limit_ms:
+        value = read()
+        if predicate(value):
+            return value
+        time.sleep(0.01)
+    raise ValueError(f"missing {description}")
+
+
+def standing(observation):
+    report = sw.REPORT_RECORD.unpack(observation[8])
+    return (observation[7] == sw.NORMAL and report[5] == sw.STANDING and
+            0 <= now_ms() - report[4] <= MAX_VISION_GAP_MS)
+
+
+def release_parts():
+    active = subprocess.check_output(["slmctl", "-n", "/dev/slm-stillwatch", "active -v"], text=True)
+    return {parts[0] for parts in map(str.split, active.splitlines())
+            if parts and parts[-1].isdigit()}
+
+
+def start_fall(fd):
+    wait_for(lambda: state(fd), standing, now_ms() + 3000, "live standing report")
+    stamp = now_ms()
+    request = Path("fall-request")
+    request.touch(exist_ok=False)
+    checking = wait_for(lambda: state(fd), lambda value: value[7] == sw.CHECKING,
+                        stamp + 3000, "fall check")
+    report = sw.REPORT_RECORD.unpack(checking[8])
+    if request.exists() or not stamp + ANSWER_MS <= checking[6] <= checking[4] + ANSWER_MS:
+        raise ValueError("the marked report did not arm the five second answer window")
+    if report[6] and checking[6] - checking[4] != ANSWER_MS:
+        raise ValueError("the fall check published the wrong answer window")
+    return checking
+
+
+def measure(control, alerts, incident):
+    checking = start_fall(control)
+    current, deadline = checking[5:7]
+    if current != incident:
+        raise ValueError(f"expected incident {incident}, saw {current}")
+
+    # Only read during the countdown. Live reports and the guard clock keep running.
+    time.sleep(max(0, (deadline - now_ms() - 10) / 1000))
+    alert = wait_for(lambda: snapshot(alerts, sw.ALERT_RECORD, sw.ALERT),
+                     lambda a: a[5:] == (incident, sw.FAMILY), deadline + 1000,
+                     f"family alert for incident {incident}")
+    family = state(control)
+    if family[5] != incident or family[7] != sw.ALERT_FAMILY:
+        raise ValueError(f"family state disagrees with the alert for incident {incident}")
+    pose = sw.REPORT_RECORD.unpack(family[8])
+    first_pose = sw.REPORT_RECORD.unpack(checking[8])
+    # Vision can skip frames under load. The camera sequence still counts the captures.
+    captures = (pose[3] - first_pose[3]) & 0xffffffff
+    # Each accepted vision report increments this count. The family alert adds one.
+    reports = ((family[3] - checking[3]) & 0xffffffff) - 1
+    gap = family[4] - pose[4]
+    answer = sw.ANSWER_RECORD.pack(sw.ANSWER_RECORD.size, sw.ANSWER, sw.VERSION, incident,
+                                   now_ms(), incident, sw.ACK)
+    send(control, answer)
+    if state(control)[5] != 0:
+        raise ValueError(f"acknowledgement did not clear incident {incident}")
+    return ANSWER_MS, alert[4] - deadline, captures, reports, gap
+
+
+def main():
+    guest = int(sys.argv[2])
+    expected = {"sw-camera", "sw-vision", "sw-guard", "sw-notify", "sw-voice", "sw-web"}
+    wait_for(release_parts, expected.issubset, now_ms() + 15_000, "six active release parts")
+    control = os.open(sw.DEVICE, os.O_RDWR)
+    alerts = os.open(sw.ALERT_DEVICE, os.O_RDONLY)
+    try:
+        wait_for(lambda: state(control), standing, now_ms() + 60_000, "release vision output")
+        print(f"PASS T8 guest {guest} runs all six parts. Rendered feed at 640 by 480 "
+              "and 15 frames per second.", flush=True)
+        with Path(sys.argv[1]).open("x", newline="", encoding="ascii") as receipt:
+            writer = csv.writer(receipt, lineterminator="\n")
+            writer.writerow(FIELDS)
+            for incident in range(1, PER_GUEST + 1):
+                window = measure(control, alerts, incident)
+                trial = (guest - 1) * PER_GUEST + incident
+                writer.writerow((trial, guest, incident, *window))
+                receipt.flush()
+                check_window(trial, *window)
+                if incident == 1 or incident % 50 == 0:
+                    print(f"T8 guest {guest} recorded {incident} of {PER_GUEST} falls", flush=True)
+    finally:
+        os.close(alerts)
+        os.close(control)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"FAIL T8 {error}")
