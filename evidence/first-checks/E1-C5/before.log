@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-fc-e1-c5/evidence/first-checks/E1-C5/test_probe.py", line 3, in <module>
+    from score import LANDMARKS, score_clip
+ModuleNotFoundError: No module named 'score'
