@@ -4,6 +4,7 @@
  */
 #ifndef SW_STATES_H
 #define SW_STATES_H
+#include <stdbool.h>
 #include "sw_msgs.h"
 
 enum sw_wait_ms { SW_FRESH_MS=2000, SW_QUIET_MS=10000, SW_ANSWER_MS=15000,
@@ -47,4 +48,24 @@ static const struct sw_transition sw_transitions[] = {
 /* Returns the matching row, or NULL when the event leaves the current state alone. */
 const struct sw_transition *sw_find_transition(enum sw_status state, enum sw_event event,
                                                enum sw_condition condition);
+
+struct sw_guard {
+    struct sw_state state;
+    struct sw_alert alert;
+    uint64_t last_incident; /* Restore with the snapshots to keep incident numbers unique. */
+};
+
+/* One caller supplies nondecreasing monotonic time. Schedule the next tick
+ * from state.deadline_ms. It is the freshness deadline in NORMAL and zero
+ * when no timer is needed. Late ticks leave a full window for new replies.
+ *
+ * The caller validates message formats. Each input processes due timers first.
+ * A report returns true when saved, even during an incident. Reports never
+ * change an active incident. An answer returns true when it changes the phase.
+ * An ACK at the instant contact is published leaves the contact alert open.
+ */
+void sw_guard_init(struct sw_guard *guard, uint64_t now_ms);
+void sw_guard_tick(struct sw_guard *guard, uint64_t now_ms);
+bool sw_guard_report(struct sw_guard *guard, const struct sw_report *report, uint64_t now_ms);
+bool sw_guard_answer(struct sw_guard *guard, const struct sw_answer *answer, uint64_t now_ms);
 #endif

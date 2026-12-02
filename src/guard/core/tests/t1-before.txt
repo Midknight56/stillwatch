@@ -1,0 +1,1 @@
+FAIL line 51: guard.state.state == SW_CHECKING
