@@ -1,0 +1,41 @@
+CREATE TABLE relay_quota (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  day INTEGER NOT NULL,
+  count INTEGER NOT NULL
+);
+
+CREATE TABLE homes (
+  id TEXT PRIMARY KEY,
+  slot INTEGER NOT NULL UNIQUE CHECK (slot BETWEEN 0 AND 99),
+  secret TEXT NOT NULL,
+  day INTEGER NOT NULL DEFAULT -1,
+  count INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE join_codes (
+  home TEXT PRIMARY KEY REFERENCES homes(id) ON DELETE CASCADE,
+  digest TEXT NOT NULL UNIQUE,
+  expires INTEGER NOT NULL
+);
+
+CREATE TABLE phones (
+  home TEXT NOT NULL REFERENCES homes(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  name TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  PRIMARY KEY (home, endpoint)
+);
+
+CREATE TABLE alerts (
+  home TEXT NOT NULL REFERENCES homes(id) ON DELETE CASCADE,
+  slot INTEGER NOT NULL CHECK (slot BETWEEN 0 AND 199),
+  id TEXT NOT NULL,
+  day INTEGER NOT NULL,
+  created INTEGER NOT NULL,
+  answered_by TEXT,
+  answered_at INTEGER,
+  PRIMARY KEY (home, slot),
+  UNIQUE (home, id)
+);

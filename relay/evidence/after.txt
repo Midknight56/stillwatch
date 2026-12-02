@@ -1,0 +1,43 @@
+
+> stillwatch-relay@0.1.0 test
+> npm run test:worker && npm run test:page
+
+
+> stillwatch-relay@0.1.0 test:worker
+> vitest run --testTimeout 90000 --hookTimeout 60000 test/relay.test.mjs
+
+
+ RUN  v5.1.2 /tmp/stillwatch-1-G1.AocmH0/relay/worker
+
+stdout | test/relay.test.mjs > the home cap allows request 100 and rejects request 101 with HTTP 429
+Home cap: request 101 of 100 refused with HTTP 429.
+
+stdout | test/relay.test.mjs > the whole relay cap refuses the next request, even before parsing a body
+Relay cap: request 1001 of 1000 refused with HTTP 429.
+
+ ✓ test/relay.test.mjs (6 tests) 17483ms
+   ✓ the home cap allows request 100 and rejects request 101 with HTTP 429 4594ms
+   ✓ the whole relay cap refuses the next request, even before parsing a body 9017ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  11:17:23
+   Duration  17.60s (tests 100%)
+
+
+> stillwatch-relay@0.1.0 test:page
+> vitest run --testTimeout 90000 --hookTimeout 60000 test/page.test.mjs
+
+
+ RUN  v5.1.2 /tmp/stillwatch-1-G1.AocmH0/relay/worker
+
+stdout | test/page.test.mjs > the phone joins, rings on a local push, and stops after answering
+Local push decrypted, shown, rung, and answered at both phone sizes.
+
+ ✓ test/page.test.mjs (1 test) 6711ms
+   ✓ the phone joins, rings on a local push, and stops after answering 6710ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:17:44
+   Duration  7.05s (tests 96%, import 3%)

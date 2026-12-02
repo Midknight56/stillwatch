@@ -1,0 +1,36 @@
+
+> stillwatch-relay@0.1.0 test:page
+> vitest run --testTimeout 45000 --hookTimeout 60000 test/page.test.mjs
+
+
+ RUN  v5.1.2 /mnt/d/Projects/qnx-entries/_wt/stillwatch-1-G1/relay/worker
+
+ ❯ test/page.test.mjs (1 test | 1 failed) 11856ms
+   × the phone joins, rings on a local push, and stops after answering 11855ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/page.test.mjs > the phone joins, rings on a local push, and stops after answering
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/page.test.mjs:63:27
+     61|     await cdp.send("ServiceWorker.enable");
+     62|     const open = await page.goto(relay.origin);
+     63|     expect(open.status()).toBe(200);
+       |                           ^
+     64|     const join = await signed(relay, "/v1/join", { data: {} });
+     65|     const { code } = await join.json();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  11:03:12
+   Duration  13.49s (tests 94%, import 5%, transform 1%)
