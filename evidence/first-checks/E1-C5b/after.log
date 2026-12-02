@@ -1,0 +1,9 @@
+test_background_box_rejects_a_different_frame_size (__main__.CropTests.test_background_box_rejects_a_different_frame_size) ... ok
+test_background_box_works_for_a_still_person_and_ignores_speckles (__main__.CropTests.test_background_box_works_for_a_still_person_and_ignores_speckles) ... ok
+test_crop_keeps_its_origin_at_the_image_edge (__main__.CropTests.test_crop_keeps_its_origin_at_the_image_edge) ... ok
+test_label_box_is_square_and_padded (__main__.CropTests.test_label_box_is_square_and_padded) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.009s
+
+OK

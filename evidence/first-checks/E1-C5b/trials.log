@@ -1,0 +1,134 @@
+labels-full
+CLIP stand_day frames=120 bodies=120 boxes=120 work_seconds=2.126311
+CLIP stand_evening frames=120 bodies=120 boxes=120 work_seconds=2.225367
+CLIP walk_day frames=120 bodies=105 boxes=120 work_seconds=2.117753
+CLIP walk_evening frames=120 bodies=120 boxes=120 work_seconds=2.228434
+CLIP sit_sofa_day frames=120 bodies=120 boxes=120 work_seconds=2.015990
+CLIP sit_sofa_evening frames=120 bodies=120 boxes=120 work_seconds=5.197720
+CLIP stand_up_day frames=120 bodies=91 boxes=120 work_seconds=2.081229
+CLIP sip_day frames=120 bodies=94 boxes=120 work_seconds=2.095688
+CLIP sip_evening frames=120 bodies=97 boxes=120 work_seconds=2.088436
+CLIP lie_bed_day frames=120 bodies=72 boxes=120 work_seconds=2.146687
+CLIP lie_sofa_evening frames=120 bodies=120 boxes=120 work_seconds=2.160008
+CLIP pick_up_day frames=120 bodies=120 boxes=120 work_seconds=2.288424
+CLIP fall_forward frames=135 bodies=135 boxes=135 work_seconds=4.816483
+CLIP fall_backward frames=135 bodies=135 boxes=135 work_seconds=2.640830
+CLIP fall_side frames=135 bodies=135 boxes=135 work_seconds=2.612206
+CLIP chair_slide frames=135 bodies=135 boxes=135 work_seconds=2.236908
+CLIP fall_still frames=135 bodies=135 boxes=135 work_seconds=2.331199
+CLIP fall_get_up frames=135 bodies=135 boxes=135 work_seconds=2.353419
+CLIP sofa_occlusion frames=120 bodies=4 boxes=120 work_seconds=2.699962
+CLIP far_side frames=120 bodies=120 boxes=120 work_seconds=2.130347
+SCORED clips=20 frames=2490 in_view=2490 found=2233 passed=13 mean_clip_error=9.86
+
+background-full
+CLIP stand_day frames=120 bodies=120 boxes=120 work_seconds=2.606628
+CLIP stand_evening frames=120 bodies=120 boxes=120 work_seconds=2.112158
+CLIP walk_day frames=120 bodies=119 boxes=120 work_seconds=2.408093
+CLIP walk_evening frames=120 bodies=103 boxes=120 work_seconds=2.240625
+CLIP sit_sofa_day frames=120 bodies=120 boxes=120 work_seconds=5.673738
+CLIP sit_sofa_evening frames=120 bodies=120 boxes=120 work_seconds=2.710257
+CLIP stand_up_day frames=120 bodies=120 boxes=120 work_seconds=2.449091
+CLIP sip_day frames=120 bodies=86 boxes=120 work_seconds=2.918107
+CLIP sip_evening frames=120 bodies=103 boxes=120 work_seconds=3.033437
+CLIP lie_bed_day frames=120 bodies=118 boxes=120 work_seconds=2.389251
+CLIP lie_sofa_evening frames=120 bodies=118 boxes=120 work_seconds=2.443823
+CLIP pick_up_day frames=120 bodies=117 boxes=120 work_seconds=2.460834
+CLIP fall_forward frames=135 bodies=135 boxes=135 work_seconds=3.036318
+CLIP fall_backward frames=135 bodies=135 boxes=135 work_seconds=2.846511
+CLIP fall_side frames=135 bodies=135 boxes=135 work_seconds=2.713155
+CLIP chair_slide frames=135 bodies=135 boxes=135 work_seconds=2.728064
+CLIP fall_still frames=135 bodies=135 boxes=135 work_seconds=2.664898
+CLIP fall_get_up frames=135 bodies=135 boxes=135 work_seconds=2.804981
+CLIP sofa_occlusion frames=120 bodies=101 boxes=120 work_seconds=2.493285
+CLIP far_side frames=120 bodies=120 boxes=120 work_seconds=2.416566
+SCORED clips=20 frames=2490 in_view=2490 found=2395 passed=12 mean_clip_error=17.00
+
+upscaled-full
+CLIP stand_day frames=120 bodies=0 boxes=0 work_seconds=8.308744
+CLIP stand_evening frames=120 bodies=0 boxes=0 work_seconds=3.020247
+CLIP walk_day frames=120 bodies=18 boxes=0 work_seconds=3.480709
+CLIP walk_evening frames=120 bodies=45 boxes=0 work_seconds=3.476810
+CLIP sit_sofa_day frames=120 bodies=1 boxes=0 work_seconds=3.048077
+CLIP sit_sofa_evening frames=120 bodies=0 boxes=0 work_seconds=3.138543
+CLIP stand_up_day frames=120 bodies=0 boxes=0 work_seconds=2.882217
+CLIP sip_day frames=120 bodies=45 boxes=0 work_seconds=6.581471
+CLIP sip_evening frames=120 bodies=87 boxes=0 work_seconds=4.459530
+CLIP lie_bed_day frames=120 bodies=0 boxes=0 work_seconds=2.856727
+CLIP lie_sofa_evening frames=120 bodies=55 boxes=0 work_seconds=3.619173
+CLIP pick_up_day frames=120 bodies=9 boxes=0 work_seconds=3.216244
+CLIP fall_forward frames=135 bodies=98 boxes=0 work_seconds=4.718827
+CLIP fall_backward frames=135 bodies=6 boxes=0 work_seconds=3.675864
+CLIP fall_side frames=135 bodies=98 boxes=0 work_seconds=5.037966
+CLIP chair_slide frames=135 bodies=0 boxes=0 work_seconds=3.677736
+CLIP fall_still frames=135 bodies=92 boxes=0 work_seconds=5.341303
+CLIP fall_get_up frames=135 bodies=38 boxes=0 work_seconds=4.083652
+CLIP sofa_occlusion frames=120 bodies=0 boxes=0 work_seconds=3.132200
+CLIP far_side frames=120 bodies=74 boxes=0 work_seconds=4.383955
+SCORED clips=20 frames=2490 in_view=2490 found=666 passed=0 mean_clip_error=56.68
+
+big-full
+POSE frames=120 bodies=120
+CLIP stand_day frames=120 bodies=120 boxes=0 work_seconds=11.093635
+POSE frames=120 bodies=119
+CLIP stand_evening frames=120 bodies=119 boxes=0 work_seconds=20.159680
+POSE frames=120 bodies=98
+CLIP walk_day frames=120 bodies=98 boxes=0 work_seconds=11.218869
+POSE frames=120 bodies=100
+CLIP walk_evening frames=120 bodies=100 boxes=0 work_seconds=10.238280
+POSE frames=120 bodies=89
+CLIP sit_sofa_day frames=120 bodies=89 boxes=0 work_seconds=13.045170
+POSE frames=120 bodies=88
+CLIP sit_sofa_evening frames=120 bodies=88 boxes=0 work_seconds=11.179115
+POSE frames=120 bodies=114
+CLIP stand_up_day frames=120 bodies=114 boxes=0 work_seconds=10.194735
+POSE frames=120 bodies=44
+CLIP sip_day frames=120 bodies=44 boxes=0 work_seconds=11.167107
+POSE frames=120 bodies=38
+CLIP sip_evening frames=120 bodies=38 boxes=0 work_seconds=10.587998
+POSE frames=120 bodies=58
+CLIP lie_bed_day frames=120 bodies=58 boxes=0 work_seconds=9.633679
+POSE frames=120 bodies=95
+CLIP lie_sofa_evening frames=120 bodies=95 boxes=0 work_seconds=10.498711
+POSE frames=120 bodies=87
+CLIP pick_up_day frames=120 bodies=87 boxes=0 work_seconds=17.612530
+POSE frames=135 bodies=24
+CLIP fall_forward frames=135 bodies=24 boxes=0 work_seconds=12.092097
+POSE frames=135 bodies=134
+CLIP fall_backward frames=135 bodies=134 boxes=0 work_seconds=9.223494
+POSE frames=135 bodies=135
+CLIP fall_side frames=135 bodies=135 boxes=0 work_seconds=10.216392
+POSE frames=135 bodies=44
+CLIP chair_slide frames=135 bodies=44 boxes=0 work_seconds=12.241437
+POSE frames=135 bodies=118
+CLIP fall_still frames=135 bodies=118 boxes=0 work_seconds=9.879244
+POSE frames=135 bodies=100
+CLIP fall_get_up frames=135 bodies=100 boxes=0 work_seconds=10.941067
+POSE frames=120 bodies=84
+CLIP sofa_occlusion frames=120 bodies=84 boxes=0 work_seconds=13.332400
+POSE frames=120 bodies=70
+CLIP far_side frames=120 bodies=70 boxes=0 work_seconds=10.243786
+SCORED clips=20 frames=2490 in_view=2490 found=1759 passed=0 mean_clip_error=48.93
+
+labels-heavy
+CLIP stand_day frames=120 bodies=120 boxes=120 work_seconds=5.376725
+CLIP stand_evening frames=120 bodies=120 boxes=120 work_seconds=5.428335
+CLIP walk_day frames=120 bodies=120 boxes=120 work_seconds=5.505918
+CLIP walk_evening frames=120 bodies=120 boxes=120 work_seconds=8.512648
+CLIP sit_sofa_day frames=120 bodies=120 boxes=120 work_seconds=4.979642
+CLIP sit_sofa_evening frames=120 bodies=120 boxes=120 work_seconds=5.047980
+CLIP stand_up_day frames=120 bodies=92 boxes=120 work_seconds=4.218204
+CLIP sip_day frames=120 bodies=101 boxes=120 work_seconds=4.412494
+CLIP sip_evening frames=120 bodies=101 boxes=120 work_seconds=14.290509
+CLIP lie_bed_day frames=120 bodies=80 boxes=120 work_seconds=4.796072
+CLIP lie_sofa_evening frames=120 bodies=120 boxes=120 work_seconds=6.414756
+CLIP pick_up_day frames=120 bodies=120 boxes=120 work_seconds=6.052385
+CLIP fall_forward frames=135 bodies=135 boxes=135 work_seconds=6.382573
+CLIP fall_backward frames=135 bodies=135 boxes=135 work_seconds=5.821985
+CLIP fall_side frames=135 bodies=135 boxes=135 work_seconds=5.615383
+CLIP chair_slide frames=135 bodies=135 boxes=135 work_seconds=5.612173
+CLIP fall_still frames=135 bodies=135 boxes=135 work_seconds=5.910559
+CLIP fall_get_up frames=135 bodies=135 boxes=135 work_seconds=5.862863
+CLIP sofa_occlusion frames=120 bodies=120 boxes=120 work_seconds=11.516922
+CLIP far_side frames=120 bodies=120 boxes=120 work_seconds=5.821504
+SCORED clips=20 frames=2490 in_view=2490 found=2384 passed=15 mean_clip_error=4.79
