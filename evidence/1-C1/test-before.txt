@@ -1,0 +1,86 @@
+FFFFFFF
+======================================================================
+FAIL: test_default_rate_and_sequence_over_ten_seconds (tests.host.py.test_fake_camera.FakeCameraTest.test_default_rate_and_sequence_over_ten_seconds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 114, in test_default_rate_and_sequence_over_ten_seconds
+    with self.camera("--synthetic", "--loop", "--size", "160x120") as base:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 71, in camera
+    self.assertRegex(ready, r"^port=\d+$")
+AssertionError: Regex didn't match: '^port=\\d+$' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/scripts/fake-camera.py': [Errno 2] No such file or directory"
+
+======================================================================
+FAIL: test_loop_keeps_sequence_across_clip_boundary (tests.host.py.test_fake_camera.FakeCameraTest.test_loop_keeps_sequence_across_clip_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 140, in test_loop_keeps_sequence_across_clip_boundary
+    with self.folder() as folder, self.camera("--frames", str(folder), "--fps", "60") as base:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 71, in camera
+    self.assertRegex(ready, r"^port=\d+$")
+AssertionError: Regex didn't match: '^port=\\d+$' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/scripts/fake-camera.py': [Errno 2] No such file or directory"
+
+======================================================================
+FAIL: test_missing_ffmpeg_has_clear_error (tests.host.py.test_fake_camera.FakeCameraTest.test_missing_ffmpeg_has_clear_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 162, in test_missing_ffmpeg_has_clear_error
+    self.assertIn("ffmpeg was not found on PATH", run.stderr)
+AssertionError: 'ffmpeg was not found on PATH' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/scripts/fake-camera.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_missing_folder_has_clear_error (tests.host.py.test_fake_camera.FakeCameraTest.test_missing_folder_has_clear_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 152, in test_missing_folder_has_clear_error
+    self.assertIn(f"frame folder does not exist: {missing}", run.stderr)
+AssertionError: 'frame folder does not exist: /tmp/tmpmw5gavfk/missing' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/scripts/fake-camera.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_parts_and_once_end_in_number_order (tests.host.py.test_fake_camera.FakeCameraTest.test_parts_and_once_end_in_number_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 98, in test_parts_and_once_end_in_number_order
+    with self.folder() as folder, self.camera("--frames", str(folder), "--once") as base:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 71, in camera
+    self.assertRegex(ready, r"^port=\d+$")
+AssertionError: Regex didn't match: '^port=\\d+$' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/scripts/fake-camera.py': [Errno 2] No such file or directory"
+
+======================================================================
+FAIL: test_two_viewers_each_receive_every_frame (tests.host.py.test_fake_camera.FakeCameraTest.test_two_viewers_each_receive_every_frame)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 122, in test_two_viewers_each_receive_every_frame
+    with self.folder() as folder, self.camera("--frames", str(folder), "--once",
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 71, in camera
+    self.assertRegex(ready, r"^port=\d+$")
+AssertionError: Regex didn't match: '^port=\\d+$' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/scripts/fake-camera.py': [Errno 2] No such file or directory"
+
+======================================================================
+FAIL: test_video_reads_clip_at_its_rate (tests.host.py.test_fake_camera.FakeCameraTest.test_video_reads_clip_at_its_rate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 171, in test_video_reads_clip_at_its_rate
+    with self.camera("--video", clip, "--once", "--size", "32x24") as base:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/tests/host/py/test_fake_camera.py", line 71, in camera
+    self.assertRegex(ready, r"^port=\d+$")
+AssertionError: Regex didn't match: '^port=\\d+$' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-C1/scripts/fake-camera.py': [Errno 2] No such file or directory"
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.257s
+
+FAILED (failures=7)
