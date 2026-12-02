@@ -1,0 +1,44 @@
+Day frame measurements before the rule change
+
+Angles use degrees. Hip and knee values give left and right sides.
+Hip height in meters uses the ankle as a floor anchor with 0.07 m for the shoe.
+Height is approximate and only applies when the ankle is visible and on the floor.
+A raised foot or an incorrect joint can make the estimate unusable.
+The torso angle measures tilt away from upright.
+
+Clip               Frame Label     Reported  Hips      Knees     Hip height     Torso
+stand_day              0 STANDING  STANDING  168, 175  151, 167  0.80, 0.85     4
+stand_day             74 STANDING  STANDING  171, 171  149, 156  0.80, 0.82     6
+sit_sofa_day          19 STANDING  STANDING  173, 174  139, 146  0.79, 0.79     10
+sit_sofa_day          48 SITTING   STANDING  126, 136  142, 164  0.70, 0.72     9
+sit_sofa_day          56 SITTING   UNKNOWN   124, 132  133, 152  0.63, 0.67     0
+sit_sofa_day          64 SITTING   UNKNOWN   126, 131  133, 149  0.63, 0.66     1
+sit_sofa_day          99 SITTING   UNKNOWN   125, 132  133, 150  0.63, 0.66     0
+stand_up_day          12 SITTING   STANDING  131, 138  134, 155  0.64, 0.68     4
+stand_up_day          18 SITTING   UNKNOWN   131, 138  133, 155  0.64, 0.68     4
+stand_up_day          60 STANDING  STANDING  177, 178  147, 156  0.81, 0.83     12
+sip_day               24 STANDING  STANDING  150, 157  106, 130  0.68, 0.75     5
+sip_day               60 SITTING   LYING     168, 172  161, 172  n/a, n/a       125
+lie_bed_day           48 SITTING   UNKNOWN   133, 116  152, 136  0.58, n/a      13
+lie_bed_day           84 LYING     LYING     96, 101   127, 134  0.48, 0.39     82
+
+Standing hips stayed above 0.78 m in the steady standing samples.
+On the sofa the seated samples were at 0.63 to 0.68 m.
+The knees could look nearly straight even while seated.
+At the table the pose sometimes put the hips above the shoulders.
+This made the floor estimate unusable in the seated example at frame 60.
+
+First rule trial on day clips
+
+Check               Correct / scored
+Standing            513/526
+Sitting             125/159
+Lying                44/44
+Quiet bed            44/44
+Cup                  31/33
+No object           696/696
+False alarms          0
+
+The stable seated hip estimates for stand_up_day were around 0.68 m.
+Rounding hid the small amounts above the first upper limit.
+The higher limit also admits the seated frames near 0.71 m as the person starts to rise.
