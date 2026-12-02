@@ -1,0 +1,8 @@
+test_frame_count_mismatch_is_an_error (__main__.PoseScoreTest.test_frame_count_mismatch_is_an_error) ... ok
+test_gate_at_exact_cutoffs (__main__.PoseScoreTest.test_gate_at_exact_cutoffs) ... ok
+test_visible_joint_distances_and_misses (__main__.PoseScoreTest.test_visible_joint_distances_and_misses) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

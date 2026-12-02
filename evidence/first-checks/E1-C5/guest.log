@@ -1,0 +1,21 @@
+stand_day POSE frames=120 bodies=0
+stand_evening POSE frames=120 bodies=0
+walk_day POSE frames=120 bodies=79
+walk_evening POSE frames=120 bodies=56
+sit_sofa_day POSE frames=120 bodies=0
+sit_sofa_evening POSE frames=120 bodies=0
+stand_up_day POSE frames=120 bodies=0
+sip_day POSE frames=120 bodies=40
+sip_evening POSE frames=120 bodies=90
+lie_bed_day POSE frames=120 bodies=0
+lie_sofa_evening recovered from point file frames=120 bodies=58
+pick_up_day POSE frames=120 bodies=3
+fall_forward POSE frames=135 bodies=96
+fall_backward POSE frames=135 bodies=7
+fall_side POSE frames=135 bodies=95
+chair_slide POSE frames=135 bodies=46
+fall_still POSE frames=135 bodies=97
+fall_get_up POSE frames=135 bodies=59
+sofa_occlusion POSE frames=120 bodies=0
+far_side POSE frames=120 bodies=103
+SCORED clips=20 frames=2490 in_view=2490 found=829 passed=0
