@@ -1,0 +1,25 @@
+secpolcompile: invalid option -- 'h'
+usage: secpolcompile [-em] [-p policy-id] [-o output-file] file ...
+
+  -e Output as a secpolgenerate event file instead of a binary policy
+  -m Create a mutable policy allowing subsequent versions to be
+     pushed to procnto during development
+  -o Path for output file
+  -p Policy id (see docs)
+/proc/boot
+libsecpol.so.1
+/etc
+no_policy_file
+     pid Arguments
+       1 procnto-smp-instr -mr -d 022 -u 066 -F 2000
+policy id:0
+OK: 3616.2 MiB in 632 packages
+apk_exit=0
+qnx-secpol-8.0.5-r0 contains:
+usr/bin/secpolpush
+usr/lib/libsecpol.so.1
+usr/lib/libsecpolev.so.1
+
+   [-s][-T type][-t tty][-u user][-W nsec[:msec]][-w name][-X sched] command
+-T type          Set the security type for the process.
+secpolgenerate: illegal option -- h

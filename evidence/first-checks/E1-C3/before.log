@@ -1,0 +1,6 @@
+probe: pid=741408 euid=1000
+socket: open
+connect: reached 127.0.0.1:22
+on: Unable to open policy file /proc/boot/secpol.bin: No such file or directory
+FAIL: expected a typed probe with permission denied, got exit 1
+check exit=1

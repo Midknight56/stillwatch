@@ -1,0 +1,23 @@
+policy id:0
+transition: errno=48 (Not supported)
+transition_exit=1
+probe: pid=991263 euid=0
+socket: open
+connect: reached 127.0.0.1:22
+control_exit=0
+denied and locked: network/privport
+denied and locked: network/rawsocket
+denied and locked: network/reuseport
+denied and locked: network/ipsec
+denied and locked: network/admin
+denied and locked: network/jailroot
+denied and locked: channel_connect
+probe: pid=999455 euid=0
+socket: errno=1 (Operation not permitted)
+connect: skipped because socket returned no descriptor
+ability_probe_exit=10
+denied and locked: network/jailroot
+probe: pid=1015839 euid=0
+socket: errno=1 (Operation not permitted)
+connect: skipped because socket returned no descriptor
+jailroot_only_exit=10

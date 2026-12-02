@@ -1,0 +1,27 @@
+ability network/jailroot;
+type vision;
+type network_control;
+type audit_monitor;
+
+allow vision self:ability {
+    nonroot
+    spawn
+};
+allow network_control self:ability {
+    nonroot
+    network/jailroot
+};
+
+allow audit_monitor self:ability {
+    nonroot
+    pathspace
+    mem_phys
+    prot_exec
+    interrupt:2147418112
+    io
+    trace
+    map_fixed
+    public_channel
+};
+allow_attach audit_monitor /dev/secpolgenerate/...;
+allow_attach audit_monitor /dev/name/local/_tracelog;
