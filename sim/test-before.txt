@@ -1,0 +1,21 @@
+FF
+======================================================================
+FAIL: test_clip_corpus (__main__.LabelTest.test_clip_corpus)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-E/sim/test_labels.py", line 50, in test_clip_corpus
+    self.assertTrue(index_path.is_file(), "Missing clips/index.json. Run sim/render_all.sh.")
+AssertionError: False is not true : Missing clips/index.json. Run sim/render_all.sh.
+
+======================================================================
+FAIL: test_contact_sheet (__main__.LabelTest.test_contact_sheet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-E/sim/test_labels.py", line 110, in test_contact_sheet
+    self.assertTrue(sheet.is_file(), "Missing clips/contact-sheet.png.")
+AssertionError: False is not true : Missing clips/contact-sheet.png.
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.009s
+
+FAILED (failures=2)

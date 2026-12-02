@@ -1,0 +1,204 @@
+{
+  "version": "0.1",
+  "joints": [
+    "nose",
+    "left_eye",
+    "right_eye",
+    "left_ear",
+    "right_ear",
+    "left_shoulder",
+    "right_shoulder",
+    "left_elbow",
+    "right_elbow",
+    "left_wrist",
+    "right_wrist",
+    "left_hip",
+    "right_hip",
+    "left_knee",
+    "right_knee",
+    "left_ankle",
+    "right_ankle"
+  ],
+  "clips": [
+    {
+      "name": "stand_day",
+      "category": "normal",
+      "action": "stand",
+      "lighting": "day",
+      "video": "out/stand_day.avi",
+      "labels": "stand_day.labels.json",
+      "contact_frame": 30
+    },
+    {
+      "name": "stand_evening",
+      "category": "normal",
+      "action": "stand",
+      "lighting": "evening",
+      "video": "out/stand_evening.avi",
+      "labels": "stand_evening.labels.json",
+      "contact_frame": 30
+    },
+    {
+      "name": "walk_day",
+      "category": "normal",
+      "action": "walk",
+      "lighting": "day",
+      "video": "out/walk_day.avi",
+      "labels": "walk_day.labels.json",
+      "contact_frame": 59
+    },
+    {
+      "name": "walk_evening",
+      "category": "normal",
+      "action": "walk",
+      "lighting": "evening",
+      "video": "out/walk_evening.avi",
+      "labels": "walk_evening.labels.json",
+      "contact_frame": 59
+    },
+    {
+      "name": "sit_sofa_day",
+      "category": "normal",
+      "action": "sit_sofa",
+      "lighting": "day",
+      "video": "out/sit_sofa_day.avi",
+      "labels": "sit_sofa_day.labels.json",
+      "contact_frame": 79
+    },
+    {
+      "name": "sit_sofa_evening",
+      "category": "normal",
+      "action": "sit_sofa",
+      "lighting": "evening",
+      "video": "out/sit_sofa_evening.avi",
+      "labels": "sit_sofa_evening.labels.json",
+      "contact_frame": 79
+    },
+    {
+      "name": "stand_up_day",
+      "category": "normal",
+      "action": "stand_up",
+      "lighting": "day",
+      "video": "out/stand_up_day.avi",
+      "labels": "stand_up_day.labels.json",
+      "contact_frame": 38
+    },
+    {
+      "name": "sip_day",
+      "category": "normal",
+      "action": "sip",
+      "lighting": "day",
+      "video": "out/sip_day.avi",
+      "labels": "sip_day.labels.json",
+      "contact_frame": 76
+    },
+    {
+      "name": "sip_evening",
+      "category": "normal",
+      "action": "sip",
+      "lighting": "evening",
+      "video": "out/sip_evening.avi",
+      "labels": "sip_evening.labels.json",
+      "contact_frame": 76
+    },
+    {
+      "name": "lie_bed_day",
+      "category": "normal",
+      "action": "lie_bed",
+      "lighting": "day",
+      "video": "out/lie_bed_day.avi",
+      "labels": "lie_bed_day.labels.json",
+      "contact_frame": 90
+    },
+    {
+      "name": "lie_sofa_evening",
+      "category": "normal",
+      "action": "lie_sofa",
+      "lighting": "evening",
+      "video": "out/lie_sofa_evening.avi",
+      "labels": "lie_sofa_evening.labels.json",
+      "contact_frame": 90
+    },
+    {
+      "name": "pick_up_day",
+      "category": "normal",
+      "action": "pick_up",
+      "lighting": "day",
+      "video": "out/pick_up_day.avi",
+      "labels": "pick_up_day.labels.json",
+      "contact_frame": 57
+    },
+    {
+      "name": "fall_forward",
+      "category": "fall",
+      "action": "fall_forward",
+      "lighting": "day",
+      "video": "out/fall_forward.avi",
+      "labels": "fall_forward.labels.json",
+      "contact_frame": 58
+    },
+    {
+      "name": "fall_backward",
+      "category": "fall",
+      "action": "fall_backward",
+      "lighting": "evening",
+      "video": "out/fall_backward.avi",
+      "labels": "fall_backward.labels.json",
+      "contact_frame": 58
+    },
+    {
+      "name": "fall_side",
+      "category": "fall",
+      "action": "fall_side",
+      "lighting": "day",
+      "video": "out/fall_side.avi",
+      "labels": "fall_side.labels.json",
+      "contact_frame": 58
+    },
+    {
+      "name": "chair_slide",
+      "category": "fall",
+      "action": "chair_slide",
+      "lighting": "evening",
+      "video": "out/chair_slide.avi",
+      "labels": "chair_slide.labels.json",
+      "contact_frame": 78
+    },
+    {
+      "name": "fall_still",
+      "category": "fall",
+      "action": "fall_still",
+      "lighting": "day",
+      "video": "out/fall_still.avi",
+      "labels": "fall_still.labels.json",
+      "contact_frame": 58
+    },
+    {
+      "name": "fall_get_up",
+      "category": "fall",
+      "action": "fall_get_up",
+      "lighting": "evening",
+      "video": "out/fall_get_up.avi",
+      "labels": "fall_get_up.labels.json",
+      "contact_frame": 58
+    },
+    {
+      "name": "sofa_occlusion",
+      "category": "hard",
+      "action": "sofa_occlusion",
+      "lighting": "day",
+      "video": "out/sofa_occlusion.avi",
+      "labels": "sofa_occlusion.labels.json",
+      "contact_frame": 58
+    },
+    {
+      "name": "far_side",
+      "category": "hard",
+      "action": "far_side",
+      "lighting": "evening",
+      "video": "out/far_side.avi",
+      "labels": "far_side.labels.json",
+      "contact_frame": 56
+    }
+  ]
+}
