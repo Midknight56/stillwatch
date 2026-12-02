@@ -1,0 +1,11 @@
+PASS family phone page joined the local relay
+PASS guest reached the local relay
+PASS selectable T0 logger wrote one family record
+PASS guest published a family alert record
+PASS guest family alert reached the relay and phone page
+PASS signed alert retry used the same ID and delivered once
+PASS notifier reply cleared the open guard incident
+PASS signed status reads saw the pending alert and the phone acknowledgement
+PASS unanswered family alert reached the contact level
+PASS escalation sent one local email to the chosen contact
+PASS T5 test machine is down

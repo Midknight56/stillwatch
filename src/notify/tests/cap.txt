@@ -1,0 +1,17 @@
+
+ RUN  v5.1.2 D:/Projects/qnx-entries/_wt/stillwatch-1-G2/src/notify/tests/out/relay/worker
+
+ ↓ test/relay.test.mjs > accepts a signed alert and rejects changed bytes
+ ↓ test/relay.test.mjs > rejects old and future signatures
+ ↓ test/relay.test.mjs > only one of two concurrent joins can use a code
+ ↓ test/relay.test.mjs > only a phone in the alert home can answer, and the first answer stays
+stdout | test/relay.test.mjs > the home cap allows request 100 and rejects request 101 with HTTP 429
+Home cap: request 101 of 100 refused with HTTP 429.
+
+ ✓ test/relay.test.mjs > the home cap allows request 100 and rejects request 101 with HTTP 429 6198ms
+ ↓ test/relay.test.mjs > the whole relay cap refuses the next request, even before parsing a body
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  13:54:48
+   Duration  12.32s (tests 100%)

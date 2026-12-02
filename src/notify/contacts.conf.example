@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Adrian Ferguson
+# Copy to /etc/stillwatch/contacts.conf with file mode 0600.
+# Use the home ID and base64url key from the local relay.
+# Set the port numbers to those of the relay and the local mail sink.
+RELAY_URL=http://10.0.2.2:8787
+HOME_ID=sample
+HOME_KEY=REPLACE_WITH_HOME_KEY
+CONTACT_EMAIL=contact@example.com
+SMTP_URL=smtp://10.0.2.2:2525
