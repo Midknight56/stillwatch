@@ -31,5 +31,6 @@ $(TARGET)/sw-camera: LDLIBS = -lsocket
 $(TARGET)/sw-guard: src/guard/qnx/guard.c src/guard/core/states.c
 $(TARGET)/sw-local: launcher/local.c
 $(TARGET)/sw-notify: src/notify/notify.c
+$(TARGET)/sw-notify: LDLIBS = -lcurl -lcrypto
 $(TARGET)/sw-%: $(HEADERS) | $(TARGET)
 	$(QCC) -Vgcc_ntox86_64 $(INCLUDES) $(WARN) -D_QNX_SOURCE $(filter %.c,$^) $(LDLIBS) -o $@
