@@ -63,7 +63,6 @@ Set `QVM_IMG` to the QNX quick start image's output folder (it holds `ifs.bin` a
 `~/qsti/qemu/output`.
 
 ```bash
-chmod +x tools/qvm
 export QVM_IMG="$HOME/qsti/qemu/output"
 tools/qvm up test-1
 tools/qvm down test-1

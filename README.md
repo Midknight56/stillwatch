@@ -27,7 +27,6 @@ git clone --branch main --single-branch "$repository" stillwatch
 cd stillwatch
 sudo apt install -y build-essential curl unzip ffmpeg openssh-client python3-venv qemu-system-x86 qemu-utils sshpass python3-pil espeak-ng sox
 node.exe --version
-chmod +x tools/qvm
 export QVM_IMG="$HOME/qsti/qemu/output"
 source "$HOME/qnx800/qnxsdp-env.sh"
 ./scripts/build.sh
@@ -72,13 +71,13 @@ export SW_TEST_CHROME="$PLAYWRIGHT_BROWSERS_PATH/chromium_headless_shell-1228/ch
 test -x "$SW_TEST_CHROME"
 ```
 
-The T4 voice test also needs the companion [sound driver source](https://github.com/Midknight56/qnx-virtio-snd). Set `sound_repository` to its Git URL or to a local copy. You need read access to the source. Windows needs the Microsoft David Desktop and Microsoft Zira Desktop voices. These steps build the driver in a temporary folder. The test records all sound to a file.
+The T4 voice test also needs the companion [sound driver source](https://github.com/Midknight56/qnx-virtio-snd). Set `sound_repository` to its Git URL or to a local copy. Windows needs the Microsoft David Desktop and Microsoft Zira Desktop voices. These steps build the driver in a temporary folder. The test records all sound to a file.
 
 ```bash
 sound_work=$(mktemp -d)
 export SW_VOICE_SOUND_DIR="$sound_work/files"
 git clone "$sound_repository" "$sound_work/source"
-git -C "$sound_work/source" checkout --detach 63d02899a58d75f4d294270679af75927dc62993
+git -C "$sound_work/source" checkout --detach 4c82d163d16ef29896187bd97fd519a77efcb2b0
 bash "$sound_work/source/scripts/build.sh"
 mkdir -p "$SW_VOICE_SOUND_DIR/x86_64"
 cp "$sound_work/source/build/x86_64/sndrv-ctrl-virtio_snd.so" "$SW_VOICE_SOUND_DIR/x86_64/"
