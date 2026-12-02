@@ -1,0 +1,52 @@
+Standing first frame: 33 valid points, posture STANDING
+Empty room and invalid picture: UNKNOWN
+
+Day clips
+stand_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+walk_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=105/120 NO_OBJECT=120/120
+sit_sofa_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=39/40 SITTING=64/64 NO_OBJECT=104/104
+stand_up_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=67/67 SITTING=35/37 NO_OBJECT=104/104
+sip_day body=120/120 unknown=1 falls=0/0 false=0 STANDING=26/29 SITTING=40/44 CUP=32/33 NO_OBJECT=40/40
+lie_bed_day body=119/120 unknown=1 falls=0/0 false=0 STANDING=30/30 SITTING=14/14 LYING=44/44 QUIET_BED=44/44 NO_OBJECT=88/88
+pick_up_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=86/120 NO_OBJECT=120/120
+Day clips bodies=839/840 unknown=2 falls=0/0 false=0 nonfall_clips=7
+Day clips STANDING=473/526 minimum=80%
+Day clips SITTING=153/159 minimum=80%
+Day clips LYING=44/44 minimum=80%
+Day clips QUIET_BED=44/44 minimum=80%
+Day clips QUIET_SOFA=0/0 minimum=80%
+Day clips CUP=32/33 minimum=80%
+Day clips NO_OBJECT=696/696 minimum=95%
+
+Other clips
+stand_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+walk_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=117/120 NO_OBJECT=120/120
+sit_sofa_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=33/40 SITTING=64/64 NO_OBJECT=104/104
+sip_evening body=120/120 unknown=11 falls=0/0 false=0 STANDING=20/29 SITTING=14/44 CUP=21/33 NO_OBJECT=40/40
+lie_sofa_evening body=119/120 unknown=6 falls=0/0 false=0 STANDING=30/30 SITTING=12/14 LYING=44/44 QUIET_SOFA=44/44 NO_OBJECT=88/88
+fall_forward body=135/135 unknown=1 falls=1/1 false=0 STANDING=41/41 LYING=78/78 NO_OBJECT=119/119
+fall_backward body=135/135 unknown=0 falls=1/1 false=0 STANDING=41/41 LYING=78/78 NO_OBJECT=119/119
+fall_side body=135/135 unknown=0 falls=1/1 false=0 STANDING=40/41 LYING=78/78 NO_OBJECT=119/119
+chair_slide body=135/135 unknown=0 falls=1/1 false=0 SITTING=61/61 LYING=58/58 NO_OBJECT=119/119
+fall_still body=135/135 unknown=0 falls=1/1 false=0 STANDING=41/41 LYING=78/78 NO_OBJECT=119/119
+fall_get_up body=135/135 unknown=0 falls=1/1 false=0 STANDING=55/55 SITTING=12/12 LYING=20/20 NO_OBJECT=87/87
+sofa_occlusion body=120/120 unknown=120 falls=0/0 false=0 STANDING=0/120 NO_OBJECT=120/120
+far_side body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+Other clips bodies=1649/1650 unknown=138 falls=6/6 false=0 nonfall_clips=7
+Other clips STANDING=658/798 minimum=80%
+Other clips SITTING=163/195 minimum=80%
+Other clips LYING=434/434 minimum=80%
+Other clips QUIET_BED=0/0 minimum=80%
+Other clips QUIET_SOFA=44/44 minimum=80%
+Other clips CUP=21/33 minimum=80%
+Other clips NO_OBJECT=1394/1394 minimum=95%
+
+T3 bodies=2488/2490 unknown=140 falls=6/6 false=0 nonfall_clips=14
+T3 STANDING=1131/1324 minimum=80%
+T3 SITTING=316/354 minimum=80%
+T3 LYING=478/478 minimum=80%
+T3 QUIET_BED=44/44 minimum=80%
+T3 QUIET_SOFA=44/44 minimum=80%
+T3 CUP=53/66 minimum=80%
+T3 NO_OBJECT=2090/2090 minimum=95%
+T3 passed

@@ -2,6 +2,7 @@
 # Copyright 2026 Adrian Ferguson
 """Detect a body in the crop and classify the observation in room coordinates."""
 
+from collections import deque
 from dataclasses import dataclass
 from io import BytesIO
 from math import dist, isfinite
@@ -10,7 +11,7 @@ import mediapipe as mp
 import numpy as np
 from PIL import Image
 
-from crops import background_box, crop_frame, foreground_crop, map_points
+from crops import background_box, crop_frame, foreground_crop, map_points, silhouette
 from room import Room
 import sw_msgs as sw
 
@@ -19,6 +20,7 @@ SHOULDERS = (11, 12)
 HIPS = (23, 24)
 LEGS = ((23, 25, 27), (24, 26, 28))
 WRISTS = (15, 16)
+ANKLES = (27, 28)
 MIN_VISIBILITY = 0.5
 MIN_CONFIDENCE = 60
 UNKNOWN_POSE = sw.UNKNOWN, 0, None, None
@@ -75,7 +77,80 @@ def direction(vector):
     return vector / length if isfinite(length) and length > 1e-4 else None
 
 
-def classify_pose(points, landmarks, world, room):
+def point_center(points, indices):
+    visible = [points[i] for i in indices if points[i] is not None]
+    return np.mean(visible, axis=0) if visible else None
+
+
+def sofa_contact(points, landmarks, room, shape):
+    if (shape is None or shape.width < 1.45 * shape.height
+            or not room.near_zone("SOFA", shape.center, 0.072)):
+        return None
+    # The torso fit can disappear behind the arm of the sofa. Check that
+    # the wide outline still contains enough body points to locate a person.
+    width, height = room.size
+    cx, cy = shape.center
+    near = sorted((landmarks[i].visibility for i, point in enumerate(points)
+                   if point is not None
+                   and abs(point[0] - cx) * width <= 0.75 * shape.width
+                   and abs(point[1] - cy) * height <= 0.90 * shape.height),
+                  reverse=True)
+    if len(near) >= 6 and round(100 * near[5]) >= MIN_CONFIDENCE:
+        return sw.LYING, round(100 * near[5]), shape.center, "SOFA"
+    return None
+
+
+def occluded_chair(points, landmarks, room):
+    if any(points[i] is not None for i in (25, 26, *ANKLES)):
+        return None
+    hips = point_center(points, HIPS)
+    shoulders = point_center(points, SHOULDERS)
+    if hips is None or shoulders is None or not room.near_zone("CHAIR", hips, 0.013):
+        return None
+    if hips[1] - shoulders[1] < 0.060 or abs(hips[0] - shoulders[0]) > 0.033:
+        return None
+    confidence = round(100 * min(max(landmarks[i].visibility for i in group if points[i] is not None)
+                                 for group in (HIPS, SHOULDERS)))
+    if confidence >= MIN_CONFIDENCE:
+        return sw.SITTING, confidence, tuple(hips), "CHAIR"
+    return None
+
+
+def image_lying(points, landmarks, room, shape):
+    if shape is None:
+        return None
+    hips = point_center(points, HIPS)
+    shoulders = point_center(points, SHOULDERS)
+    if hips is None or shoulders is None:
+        return None
+    confidence = round(100 * min(max(landmarks[i].visibility for i in group if points[i] is not None)
+                                 for group in (HIPS, SHOULDERS)))
+    if confidence < MIN_CONFIDENCE or sum(point is not None for point in points) < 10:
+        return None
+    center = tuple((hips + shoulders) * 0.5)
+    torso = (shoulders - hips) * room.size
+    # In a forward fall the head and shoulders can project below the hips.
+    # Look for the feet behind the torso and a compact body outline.
+    ankle = point_center(points, ANKLES)
+    nose = points[0]
+    if (ankle is not None and nose is not None and torso[1] >= 8
+            and ankle[1] < hips[1] and nose[1] > shoulders[1]
+            and shape.height <= 3.6 * np.linalg.norm(torso)
+            and room.lying_zone(center, hips, shoulders) == "FLOOR"):
+        return sw.LYING, confidence, center, "FLOOR"
+    return None
+
+
+def classify_pose(points, landmarks, world, room, shape):
+    sofa = sofa_contact(points, landmarks, room, shape)
+    if sofa is not None:
+        return sofa
+    lying = image_lying(points, landmarks, room, shape)
+    if lying is not None:
+        return lying
+    seated = occluded_chair(points, landmarks, room)
+    if seated is not None:
+        return seated
     if any(points[i] is None for i in SHOULDERS + HIPS):
         return UNKNOWN_POSE
     confidence = min(100, round(100 * min(landmarks[i].visibility for i in SHOULDERS + HIPS)))
@@ -127,6 +202,18 @@ def classify_pose(points, landmarks, world, room):
                 bend < 0.80 for _, bend, _, _, _ in legs):
             return sw.SITTING, confidence, tuple(hip_center), zone
 
+    if zone in ("SOFA", "CHAIR") and projected[1] < -0.76:
+        knee = point_center(points, (25, 26))
+        if knee is None and zone == "CHAIR":
+            return sw.SITTING, confidence, tuple(hip_center), zone
+        if knee is not None:
+            thigh_x, thigh_y = (knee - hip_center) * room.size
+            torso_height = (hip_center[1] - shoulders[1]) * room.size[1]
+            seat_bend = (thigh_y <= 0.69 * torso_height and abs(thigh_x) >= 0.12 * torso_height
+                         if zone == "SOFA" else thigh_y <= 0.79 * torso_height)
+            if seat_bend:
+                return sw.SITTING, confidence, tuple(hip_center), zone
+
     for slope, _, calf, _, thigh in legs:
         if slope <= 0.53 and calf is not None and np.dot(calf, up) >= 0.45 and np.dot(calf, thigh) <= 0.80:
             return sw.SITTING, confidence, tuple(hip_center), zone
@@ -136,42 +223,70 @@ def classify_pose(points, landmarks, world, room):
 
 
 class FloorFall:
-    """Emit once after a recent upright pose comes to rest on the floor."""
+    """Report a collapse once, even if the person gets up again."""
 
     def __init__(self):
-        self.upright = None
-        self.chair_seat = None
+        self.upright = deque()
         self.settled = None
         self.last_stamp = None
+        self.reported = False
+        self.recovery = None
 
-    def update(self, posture, zone, point, stamp):
-        if self.last_stamp is not None and stamp - self.last_stamp > 250:
+    def update(self, posture, zone, point, stamp, shape=None, points=()):
+        if self.last_stamp is not None and not 0 <= stamp - self.last_stamp <= 250:
             self.settled = None
+            self.recovery = None
+            if stamp < self.last_stamp:
+                self.upright.clear()
         self.last_stamp = stamp
-        if self.chair_seat is not None and stamp - self.chair_seat[0] > 3500:
-            self.chair_seat = None
+        while self.upright and stamp - self.upright[0][0] > 3500:
+            self.upright.popleft()
+
         if posture in (sw.STANDING, sw.SITTING):
-            self.upright = stamp, point
-            if posture == sw.SITTING and zone == "CHAIR":
-                self.chair_seat = stamp, point
+            if self.recovery is None:
+                self.recovery = stamp
+            if stamp - self.recovery >= 400:
+                self.reported = False
+            if not self.reported and stamp - self.recovery >= 200:
+                self.upright.append((stamp, posture, shape, point_center(points, HIPS),
+                                     point_center(points, SHOULDERS)))
+        else:
+            self.recovery = None
+
         if posture != sw.LYING or zone != "FLOOR":
             self.settled = None
             if posture == sw.LYING and zone in ("BED", "SOFA"):
-                self.upright = self.chair_seat = None
+                self.upright.clear()
             return False
-        recent_move = self.upright is not None and (
-            stamp - self.upright[0] <= 3500 and dist(self.upright[1], point) >= 0.035)
-        chair_drop = self.chair_seat is not None and point[1] - self.chair_seat[1][1] >= 0.025
-        if not (recent_move or chair_drop):
+        if self.reported or not self.dropped(shape, points):
             self.settled = None
             return False
         if self.settled is None or dist(self.settled[1], point) > 0.035:
             self.settled = stamp, point
             return False
-        if stamp - self.settled[0] < 300:
+        if stamp - self.settled[0] < 180:
             return False
-        self.upright = self.chair_seat = self.settled = None
+        self.upright.clear()
+        self.reported = True
         return True
+
+    def dropped(self, shape, points):
+        hips = point_center(points, HIPS)
+        shoulders = point_center(points, SHOULDERS)
+        if hips is None or shoulders is None:
+            return False
+        for _, posture, start, old_hips, old_shoulders in self.upright:
+            if old_hips is None or old_shoulders is None:
+                continue
+            if posture == sw.STANDING and start is not None and shape is not None:
+                if (shape.top - start.top >= 0.08 and shape.height <= 0.75 * start.height
+                        and shoulders[1] - old_shoulders[1] >= 0.06):
+                    return True
+            if posture == sw.SITTING and (shoulders[1] - old_shoulders[1] >= 0.075
+                                          and hips[1] - old_hips[1] >= 0.055
+                                          and dist(hips, old_hips) >= 0.075):
+                return True
+        return False
 
 
 class PoseVision:
@@ -199,21 +314,22 @@ class PoseVision:
         box = background_box(frame, self.room.background)
         if box is None or box[2] > max(size) * 0.75:
             return self.unknown(stamp)
-        position = self.estimate(self.pose.process(crop_frame(frame, box)), box, size)
+        shape = silhouette(frame, self.room.background, box)
+        position = self.estimate(self.pose.process(crop_frame(frame, box)), box, size, shape)
         if position[0] == sw.UNKNOWN:
             crop = foreground_crop(frame, self.room.background, box)
-            recovered = self.estimate(self.foreground_pose.process(crop), box, size)
+            recovered = self.estimate(self.foreground_pose.process(crop), box, size, shape)
             if recovered[0] != sw.UNKNOWN or position[-1] is None:
                 position = recovered
         posture, confidence, center, zone, points = position
         if posture == sw.UNKNOWN:
             return self.unknown(stamp, points)
-        fall = self.falls.update(posture, zone, center, stamp)
+        fall = self.falls.update(posture, zone, center, stamp, shape, points)
         wrists = [points[i] for i in WRISTS if points[i] is not None]
         obj = self.room.object_in_use(frame, wrists, points[0], zone)
         return Observation(posture, fall, obj, confidence, points)
 
-    def estimate(self, result, box, size):
+    def estimate(self, result, box, size, shape):
         if result.pose_landmarks is None or result.pose_world_landmarks is None:
             return *UNKNOWN_POSE, None
         landmarks = result.pose_landmarks.landmark
@@ -221,4 +337,4 @@ class PoseVision:
         if len(landmarks) != sw.POINT_COUNT or len(world) != sw.POINT_COUNT:
             return *UNKNOWN_POSE, None
         points = visible_points(landmarks, box, size)
-        return *classify_pose(points, landmarks, world, self.room), points
+        return *classify_pose(points, landmarks, world, self.room, shape), points
