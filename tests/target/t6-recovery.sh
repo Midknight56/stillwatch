@@ -6,8 +6,8 @@ cd "$(dirname "$0")/../.."
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
 
-machine=${SW_TEST_MACHINE:-l2-sol-e-1}
-[[ "$machine" =~ ^l2-sol-e-[0-9]+$ ]] || exit 2
+machine=${SW_TEST_MACHINE:-sw-t6}
+[[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 work=$(mktemp -d /tmp/stillwatch-t6.XXXXXXXX)
 started=0
 server=
