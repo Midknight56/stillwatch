@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Copyright 2026 Adrian Ferguson
- * T0 resource manager. One dispatch thread owns the snapshots and timer.
+ * One dispatch thread owns the core, timer and journal.
  */
 #include <errno.h>
+#include <fcntl.h>
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,42 +11,176 @@
 #include <sys/dispatch.h>
 #include <sys/iofunc.h>
 #include <sys/neutrino.h>
+#include <unistd.h>
 #include "clock.h"
 #include "states.h"
 
-static iofunc_attr_t control, alerts;
-static struct sw_state state = {.h = {sizeof(state), SW_STATE, SW_VERSION, 1, 0},
-                                .state = SW_UNCERTAIN};
-static struct sw_alert alert = {.h = {sizeof(alert), SW_ALERT, SW_VERSION, 1, 0}};
-static timer_t timer;
-static FILE *journal;
+#define JOURNAL "guard.state"
+#define JOURNAL_TEMP "guard.state.new"
 
-static void publish(enum sw_status next, uint64_t now)
+static iofunc_attr_t control, alerts;
+static struct sw_guard guard;
+static timer_t timer;
+static FILE *history;
+
+static const uint8_t journal_tag[8] = {'S', 'W', 'G', 0, 1, 0, 0, 0};
+struct checkpoint {
+    uint8_t tag[sizeof(journal_tag)];
+    struct sw_guard snapshot;
+};
+
+static bool valid_header(const struct sw_header *header, size_t size, uint8_t kind)
 {
-    state.state = next;
-    state.h.time_ms = now;
-    ++state.h.seq;
-    static const char *names[] = {"NORMAL", "UNKNOWN", "CHECKING", "ALERT_FAMILY", "ALERT_CONTACT"};
-    fprintf(journal, "state %" PRIu64 " %s\n", state.incident, names[next]);
-    fflush(journal);
+    return header->size == size && header->kind == kind && header->version == SW_VERSION;
 }
 
-static void check_deadline(uint64_t now)
+static bool valid_report(const struct sw_report *report)
 {
-    if (state.state != SW_CHECKING || now < state.deadline_ms)
+    if (!valid_header(&report->h, sizeof(*report), SW_REPORT) ||
+        report->posture > SW_LYING || report->fall > 1 ||
+        report->object > SW_BOOK || report->confidence > 100)
+        return false;
+
+    for (size_t i = 0; i < SW_POINT_COUNT; ++i) {
+        const struct sw_point point = report->points[i];
+        if ((point.x > 1000 || point.y > 1000) &&
+            (point.x != SW_MISSING_POINT || point.y != SW_MISSING_POINT))
+            return false;
+    }
+    return true;
+}
+
+static bool valid_checkpoint(const struct checkpoint *saved)
+{
+    static const uint8_t zero[7];
+    static const struct sw_report empty_report;
+    const struct sw_state *state = &saved->snapshot.state;
+    const struct sw_alert *alert = &saved->snapshot.alert;
+    if (memcmp(saved->tag, journal_tag, sizeof(journal_tag)) ||
+        !valid_header(&state->h, sizeof(*state), SW_STATE) ||
+        !valid_header(&alert->h, sizeof(*alert), SW_ALERT) ||
+        memcmp(state->reserved, zero, sizeof(zero)) ||
+        memcmp(alert->reserved, zero, sizeof(zero)) ||
+        state->state > SW_ALERT_CONTACT ||
+        (state->report.h.size ? !valid_report(&state->report) :
+         memcmp(&state->report, &empty_report, sizeof(empty_report)) != 0))
+        return false;
+
+    if ((state->state == SW_ALERT_CONTACT) != (state->deadline_ms == 0) ||
+        (state->state >= SW_CHECKING) != (state->incident != 0) ||
+        (state->incident && state->incident != saved->snapshot.last_incident))
+        return false;
+
+    if (state->state < SW_ALERT_FAMILY)
+        return alert->level == SW_NO_ALERT && alert->incident == 0;
+    return alert->incident == state->incident &&
+           alert->level == (state->state == SW_ALERT_FAMILY ? SW_FAMILY : SW_CONTACT);
+}
+
+static int restore(uint64_t now)
+{
+    int fd = open(JOURNAL, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    if (fd < 0) {
+        if (errno != ENOENT)
+            return -1;
+        sw_guard_init(&guard, now);
+        return 0;
+    }
+
+    struct checkpoint saved;
+    struct stat info;
+    int error = 0;
+    if (fstat(fd, &info) < 0) {
+        error = errno;
+    } else if (!S_ISREG(info.st_mode) || info.st_size != sizeof(saved)) {
+        error = EBADMSG;
+    } else {
+        ssize_t count = read(fd, &saved, sizeof(saved));
+        if (count < 0)
+            error = errno;
+        else if (count != sizeof(saved) || !valid_checkpoint(&saved))
+            error = EBADMSG;
+    }
+    if (close(fd) < 0 && !error)
+        error = errno;
+    if (error) {
+        errno = error;
+        return -1;
+    }
+    guard = saved.snapshot;
+    return 0;
+}
+
+static int save(void)
+{
+    struct checkpoint saved = {.snapshot = guard};
+    memcpy(saved.tag, journal_tag, sizeof(saved.tag));
+
+    /* An interrupted write leaves the previous checkpoint in place. */
+    if (unlink(JOURNAL_TEMP) < 0 && errno != ENOENT)
+        return -1;
+    int fd = open(JOURNAL_TEMP, O_WRONLY | O_CREAT | O_EXCL, 0600);
+    if (fd < 0)
+        return -1;
+    ssize_t count = write(fd, &saved, sizeof(saved));
+    int error = count < 0 ? errno : count != sizeof(saved) ? EIO : 0;
+    if (!error && fsync(fd) < 0)
+        error = errno;
+    if (close(fd) < 0 && !error)
+        error = errno;
+    if (!error && rename(JOURNAL_TEMP, JOURNAL) < 0)
+        error = errno;
+    if (error) {
+        unlink(JOURNAL_TEMP);
+        errno = error;
+        return -1;
+    }
+    return 0;
+}
+
+static int arm_deadline(void)
+{
+    uint64_t deadline = guard.state.deadline_ms;
+    struct itimerspec when = {.it_value = {
+        .tv_sec = deadline / 1000,
+        .tv_nsec = (deadline % 1000) * 1000000
+    }};
+    return timer_settime(timer, TIMER_ABSTIME, &when, NULL);
+}
+
+static void finish_update(const struct sw_state *before, const struct sw_report *accepted)
+{
+    if (before->h.seq == guard.state.h.seq)
         return;
-    state.deadline_ms = 0; /* T0 ends at family notification. */
-    publish(SW_ALERT_FAMILY, now);
-    ++alert.h.seq;
-    alert.h.time_ms = now;
-    alert.incident = state.incident;
-    alert.level = SW_FAMILY;
+
+    /* Commit before replying to a writer or serving the new snapshots. */
+    if (save() < 0) {
+        perror("save guard journal");
+        exit(EXIT_FAILURE);
+    }
+    if (before->deadline_ms != guard.state.deadline_ms && arm_deadline() < 0) {
+        perror("arm guard timer");
+        exit(EXIT_FAILURE);
+    }
+
+    static const char *const postures[] = {"UNKNOWN", "STANDING", "SITTING", "LYING"};
+    static const char *const phases[] = {
+        "NORMAL", "UNKNOWN", "CHECKING", "ALERT_FAMILY", "ALERT_CONTACT"
+    };
+    if (accepted)
+        fprintf(history, "report %" PRIu32 " %s\n", accepted->h.seq, postures[accepted->posture]);
+    if (before->state != guard.state.state)
+        fprintf(history, "state %" PRIu64 " %s\n", guard.state.incident,
+                phases[guard.state.state]);
+    fflush(history);
 }
 
 static int on_timer(message_context_t *ctp, int code, unsigned flags, void *handle)
 {
     (void)ctp; (void)code; (void)flags; (void)handle;
-    check_deadline(sw_now_ms());
+    struct sw_state before = guard.state;
+    sw_guard_tick(&guard, sw_now_ms());
+    finish_update(&before, NULL);
     return 0;
 }
 
@@ -53,99 +188,133 @@ static int read_snapshot(resmgr_context_t *ctp, io_read_t *msg, void *handle)
 {
     iofunc_ocb_t *ocb = handle;
     int status = iofunc_read_verify(ctp, msg, ocb, NULL);
-    if (status != EOK) return status;
-    if (msg->i.xtype != _IO_XTYPE_NONE) return ENOSYS;
-    size_t size = ocb->attr == &alerts ? sizeof(alert) : sizeof(state);
-    if (!msg->i.nbytes) return EOK;
-    if ((size_t)msg->i.nbytes < size) return EMSGSIZE;
-    _IO_SET_READ_NBYTES(ctp, size);
-    return _RESMGR_PTR(ctp, ocb->attr == &alerts ? (void *)&alert : (void *)&state, size);
-}
+    if (status != EOK)
+        return status;
+    if (msg->i.xtype != _IO_XTYPE_NONE)
+        return ENOSYS;
 
-static int valid_points(const struct sw_report *r)
-{
-    for (int i = 0; i < SW_POINT_COUNT; ++i) {
-        const struct sw_point p = r->points[i];
-        if ((p.x > 1000 || p.y > 1000) &&
-            !(p.x == SW_MISSING_POINT && p.y == SW_MISSING_POINT)) return 0;
+    bool read_alert = ocb->attr == &alerts;
+    size_t size = read_alert ? sizeof(guard.alert) : sizeof(guard.state);
+    if (msg->i.nbytes == 0) {
+        _IO_SET_READ_NBYTES(ctp, 0);
+        return EOK;
     }
-    return 1;
+    if ((size_t)msg->i.nbytes < size)
+        return EMSGSIZE;
+    _IO_SET_READ_NBYTES(ctp, size);
+    return _RESMGR_PTR(ctp, read_alert ? (void *)&guard.alert : (void *)&guard.state, size);
 }
 
-static int write_report(resmgr_context_t *ctp, io_write_t *msg, void *handle)
+static int write_record(resmgr_context_t *ctp, io_write_t *msg, void *handle)
 {
     iofunc_ocb_t *ocb = handle;
-    struct sw_report r;
     int status = iofunc_write_verify(ctp, msg, ocb, NULL);
-    if (status != EOK) return status;
-    if (ocb->attr != &control) return EACCES;
-    if (msg->i.xtype != _IO_XTYPE_NONE) return ENOSYS;
-    if (msg->i.nbytes != sizeof(r)) return EMSGSIZE;
-    if (resmgr_msgread(ctp, &r, sizeof(r), sizeof(msg->i)) != sizeof(r)) return EBADMSG;
-    if (r.h.size != sizeof(r) || r.h.kind != SW_REPORT || r.h.version != SW_VERSION ||
-        r.posture > SW_LYING || r.fall > 1 || r.object > SW_BOOK ||
-        r.confidence > 100 || !valid_points(&r)) return EINVAL;
-    uint64_t now = sw_now_ms();
-    check_deadline(now);
-    if (r.h.time_ms > now || now - r.h.time_ms >= SW_FRESH_MS ||
-        (state.report.h.size && (r.h.time_ms < state.report.h.time_ms ||
-         (r.h.time_ms == state.report.h.time_ms && r.h.seq <= state.report.h.seq))))
-        return EINVAL;
-    static const char *postures[] = {"UNKNOWN", "STANDING", "SITTING", "LYING"};
-    fprintf(journal, "report %" PRIu32 " %s\n", r.h.seq, postures[r.posture]);
-    fflush(journal);
-    const struct sw_transition *row = sw_find_transition(state.state,
-        r.fall ? SW_EV_FALL : SW_EV_OBSERVATION, SW_IF_FRESH);
-    if (row && r.posture != SW_UNKNOWN && r.confidence >= SW_MIN_CONFIDENCE) {
-        if (row->action == SW_ASK) {
-            uint64_t deadline = now + SW_ANSWER_MS;
-            struct itimerspec when = { .it_value = {
-                .tv_sec = deadline / 1000,
-                .tv_nsec = (deadline % 1000) * 1000000
-            }};
-            if (timer_settime(timer, TIMER_ABSTIME, &when, NULL) < 0) return errno;
-            state.incident = r.h.seq ? r.h.seq : UINT64_C(1) << 32;
-            state.deadline_ms = deadline;
-        }
-        publish(row->to, now);
+    if (status != EOK)
+        return status;
+    if (ocb->attr != &control)
+        return EACCES;
+    if (msg->i.xtype != _IO_XTYPE_NONE)
+        return ENOSYS;
+    size_t size = msg->i.nbytes;
+    union {
+        struct sw_report report;
+        struct sw_answer answer;
+    } record;
+    if (size != sizeof(record.report) && size != sizeof(record.answer))
+        return EMSGSIZE;
+    if (resmgr_msgread(ctp, &record, size, sizeof(msg->i)) != (ssize_t)size)
+        return EBADMSG;
+
+    const uint64_t now = sw_now_ms();
+    const struct sw_state before = guard.state;
+    if (size == sizeof(record.report)) {
+        if (!valid_report(&record.report))
+            return EINVAL;
+        bool accepted = sw_guard_report(&guard, &record.report, now);
+        finish_update(&before, accepted ? &record.report : NULL);
+        if (!accepted)
+            return EINVAL;
     } else {
-        state.h.time_ms = now;
-        ++state.h.seq;
+        static const uint8_t zero[7];
+        const struct sw_answer *answer = &record.answer;
+        if (!valid_header(&answer->h, sizeof(*answer), SW_ANSWER) || answer->reply > SW_ACK ||
+            memcmp(answer->reserved, zero, sizeof(zero)))
+            return EINVAL;
+        sw_guard_answer(&guard, answer, now);
+        finish_update(&before, NULL);
     }
-    state.report = r;
-    _IO_SET_WRITE_NBYTES(ctp, sizeof(r));
+    _IO_SET_WRITE_NBYTES(ctp, size);
     return EOK;
 }
 
 int main(void)
 {
+    umask(0077);
+    /* Keep the lock until exit so two processes cannot replace the same checkpoint. */
+    int lock = open("guard.lock", O_WRONLY | O_CREAT | O_NOFOLLOW, 0600);
+    struct flock exclusive = {.l_type = F_WRLCK, .l_whence = SEEK_SET};
+    if (lock < 0 || fcntl(lock, F_SETLK, &exclusive) < 0) {
+        perror("lock guard journal");
+        return 1;
+    }
+    uint64_t now = sw_now_ms();
+    if (restore(now) < 0) {
+        perror("restore guard journal");
+        return 1;
+    }
+    sw_guard_tick(&guard, now);
+    if (save() < 0) {
+        perror("save guard journal");
+        return 1;
+    }
+    history = fopen("guard.log", "a");
+    if (!history) {
+        perror("open guard log");
+        return 1;
+    }
+
     dispatch_t *dpp = dispatch_create();
-    if (!dpp) { perror("dispatch"); return 1; }
+    if (!dpp) {
+        perror("dispatch");
+        return 1;
+    }
+    int pulse = pulse_attach(dpp, MSG_FLAG_ALLOC_PULSE, 0, on_timer, NULL);
+    int coid = message_connect(dpp, MSG_FLAG_SIDE_CHANNEL);
+    if (pulse < 0 || coid < 0) {
+        perror("timer channel");
+        return 1;
+    }
+    struct sigevent event;
+    SIGEV_PULSE_INIT(&event, coid, SIGEV_PULSE_PRIO_INHERIT, pulse, 0);
+    if (timer_create(CLOCK_MONOTONIC, &event, &timer) < 0 || arm_deadline() < 0) {
+        perror("start guard timer");
+        return 1;
+    }
+
     resmgr_connect_funcs_t connect;
     resmgr_io_funcs_t io;
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect, _RESMGR_IO_NFUNCS, &io);
     io.read = read_snapshot;
-    io.write = write_report;
+    io.write = write_record;
     iofunc_attr_init(&control, S_IFCHR | 0600, NULL, NULL);
     iofunc_attr_init(&alerts, S_IFCHR | 0400, NULL, NULL);
     if (resmgr_attach(dpp, NULL, SW_ALERT_DEVICE, _FTYPE_ANY, 0, &connect, &io, &alerts) < 0 ||
         resmgr_attach(dpp, NULL, SW_DEVICE, _FTYPE_ANY, 0, &connect, &io, &control) < 0) {
-        perror("attach device"); return 1;
+        perror("attach guard devices");
+        return 1;
     }
-    int pulse = pulse_attach(dpp, MSG_FLAG_ALLOC_PULSE, 0, on_timer, NULL);
-    int coid = message_connect(dpp, MSG_FLAG_SIDE_CHANNEL);
-    if (pulse < 0 || coid < 0) { perror("timer channel"); return 1; }
-    struct sigevent event;
-    SIGEV_PULSE_INIT(&event, coid, SIGEV_PULSE_PRIO_INHERIT, pulse, 0);
-    if (timer_create(CLOCK_MONOTONIC, &event, &timer) < 0) { perror("timer"); return 1; }
-    journal = fopen("guard.log", "a");
     dispatch_context_t *ctx = dispatch_context_alloc(dpp);
-    if (!journal || !ctx) { perror("start guard"); return 1; }
+    if (!ctx) {
+        perror("allocate dispatch context");
+        return 1;
+    }
     for (;;) {
         dispatch_context_t *next = dispatch_block(ctx);
         if (!next) {
-            if (errno == EINTR) continue;
-            perror("dispatch_block"); return 1;
+            if (errno == EINTR)
+                continue;
+            perror("dispatch_block");
+            return 1;
         }
         ctx = next;
         dispatch_handler(ctx);
