@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright 2026 Adrian Ferguson -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Stillwatch | Home setup</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/setup.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <p class="eyebrow">Stillwatch</p>
+        <h1>Home setup</h1>
+      </div>
+    </header>
+    <form id="setup-form">
+      <fieldset id="setup-fields" disabled>
+        <section class="panel setup-panel" aria-labelledby="zones-heading">
+          <h2 id="zones-heading">Room zones</h2>
+          <p>Choose a zone, then tap its corners in the diagram. Add the zone when it outlines the right area.</p>
+          <div class="zone-picker">
+            <label for="zone">Zone</label>
+            <select id="zone">
+              <option value="FLOOR">Floor</option>
+              <option value="BED">Bed</option>
+              <option value="SOFA">Sofa</option>
+              <option value="CHAIR">Chair</option>
+            </select>
+          </div>
+          <svg id="room-diagram" class="diagram room" viewBox="0 0 1000 650" role="img" aria-label="Room diagram">
+            <g id="saved-zones"></g>
+            <g id="draft-zone"></g>
+          </svg>
+          <div class="actions">
+            <button id="add-zone" type="button">Add zone</button>
+            <button id="undo-point" type="button">Undo corner</button>
+          </div>
+          <details>
+            <summary>Enter a corner by number</summary>
+            <p>Use a number from 0 to 100. Measure from the left and from the top.</p>
+            <div class="actions">
+              <label>From left <input type="number" inputmode="decimal" id="corner-x" min="0" max="100" step="any"></label>
+              <label>From top <input type="number" inputmode="decimal" id="corner-y" min="0" max="100" step="any"></label>
+              <button id="add-point" type="button">Add corner</button>
+            </div>
+          </details>
+          <ul id="zones-list" class="zone-list"></ul>
+          <p role="status" id="zone-result" class="feedback"></p>
+        </section>
+        <div class="history">
+          <section class="panel setup-panel" aria-labelledby="contacts-heading">
+            <h2 id="contacts-heading">Contacts</h2>
+            <label>Family contact <input name="family" maxlength="80"></label>
+            <label>Emergency contact <input name="emergency" maxlength="80"></label>
+            <label>Emergency email <input type="email" name="email" maxlength="254"></label>
+          </section>
+          <section class="panel setup-panel" aria-labelledby="waits-heading">
+            <h2 id="waits-heading">Quiet hours and waits</h2>
+            <p>Leave both times blank to clear quiet hours.</p>
+            <div class="two-columns">
+              <label>Quiet hours start <input type="time" name="quietStart"></label>
+              <label>Quiet hours end <input type="time" name="quietEnd"></label>
+            </div>
+            <label>Pose wait in seconds <input type="number" name="poseWait" min="1" max="3600" required></label>
+            <label>Answer wait in seconds <input type="number" name="answerWait" min="1" max="3600" required></label>
+            <label>Family wait in seconds <input type="number" name="familyWait" min="1" max="3600" required></label>
+          </section>
+        </div>
+        <p class="settings-note">The guard and notification service still use their current settings. Changes to contacts, quiet hours and waits are saved for setup.</p>
+        <button id="save" type="submit" class="primary">Save setup</button>
+      </fieldset>
+      <p id="setup-result" class="feedback" role="status">Loading home setup.</p>
+    </form>
+  </main>
+</body>
+</html>
