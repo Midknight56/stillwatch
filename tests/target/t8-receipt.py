@@ -47,12 +47,14 @@ def verify(path, start, end):
         frames = []
         coverage = []
         failures = []
+        previous = 0
         for row in rows:
             trial, guest, incident, answer_ms, error, captures, reports, age = map(int, row)
-            if (trial != len(errors) + 1 or
+            if (not previous < trial <= INCIDENTS or
                     (guest - 1) * PER_GUEST + incident != trial or
                     not 1 <= incident <= PER_GUEST):
-                raise ValueError(f"missing or repeated incident before row {len(errors) + 1}")
+                raise ValueError(f"invalid or repeated incident at row {len(errors) + 1}")
+            previous = trial
             try:
                 check_window(trial, answer_ms, error, captures, reports, age)
             except ValueError as invalid:

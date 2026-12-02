@@ -105,15 +105,20 @@ cp tests/target/t8-site.py "$work/sitecustomize.py"
     http://10.0.2.2:$port/stream.mjpg </dev/null >/tmp/t8-monitor.log 2>&1 &"
 "$root/tools/qvm" sudo "$machine" 'waitfor /dev/slm-stillwatch 15 && waitfor /dev/stillwatch 15'
 
-QVM_TIMEOUT=2100 "$root/tools/qvm" sudo "$machine" "cd /tmp/t8 && python3 -Bu t8-record.py t8.csv $shard" &
+QVM_TIMEOUT=2100 "$root/tools/qvm" sudo "$machine" "cd /tmp/t8 && python3 -Bu t8-record.py t8.csv $shard" 2>&1 |
+    awk -v receipt="$receipt" -v shard="$shard" '
+        /^T8 record / {print substr($0, 11) >receipt; fflush(receipt); next}
+        /^FAIL T8 / {printf "T8 guest %s recorder failed. %s\n", shard, substr($0, 9); fflush(); next}
+        {print; fflush()}
+    ' &
 remote_pid=$!
-if ! wait "$remote_pid"; then
+result=0
+wait "$remote_pid" || result=$?
+remote_pid=
+if (( result )); then
+    printf 'T8 guest %s recorder exited %s\n' "$shard" "$result" >&2
     QVM_TIMEOUT=8 "$root/tools/qvm" sudo "$machine" 'tail -20 /tmp/t8-monitor.log' >&2 || :
     QVM_TIMEOUT=8 "$root/tools/qvm" sudo "$machine" 'tail -10 /tmp/stillwatch/run/guard/guard.log' >&2 || :
-    exit 1
+    exit "$result"
 fi
-remote_pid=
-# Give the transfer user a copy of only the incident receipts.
-"$root/tools/qvm" sudo "$machine" 'cp /tmp/t8/t8.csv /tmp/t8-readable.csv && chmod 644 /tmp/t8-readable.csv'
-"$root/tools/qvm" get "$machine" /tmp/t8-readable.csv "$work/"
-mv -- "$work/t8-readable.csv" "$receipt"
+test -s "$receipt"

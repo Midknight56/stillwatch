@@ -57,12 +57,13 @@ def release_parts():
 
 
 def start_fall(fd):
-    wait_for(lambda: state(fd), standing, now_ms() + 3000, "live standing report")
+    # Wait for a fresh start between falls. The measured answer window stays fixed.
+    wait_for(lambda: state(fd), standing, now_ms() + 15000, "live standing report")
     stamp = now_ms()
     request = Path("fall-request")
     request.touch(exist_ok=False)
     checking = wait_for(lambda: state(fd), lambda value: value[7] == sw.CHECKING,
-                        stamp + 3000, "fall check")
+                        stamp + 15000, "fall check")
     report = sw.REPORT_RECORD.unpack(checking[8])
     if request.exists() or not stamp + ANSWER_MS <= checking[6] <= checking[4] + ANSWER_MS:
         raise ValueError("the marked report did not arm the five second answer window")
@@ -110,14 +111,17 @@ def main():
         wait_for(lambda: state(control), standing, now_ms() + 60_000, "release vision output")
         print(f"PASS T8 guest {guest} runs all six parts. Rendered feed at 640 by 480 "
               "and 15 frames per second.", flush=True)
+        print("T8 record " + ",".join(FIELDS), flush=True)
         with Path(sys.argv[1]).open("x", newline="", encoding="ascii") as receipt:
             writer = csv.writer(receipt, lineterminator="\n")
             writer.writerow(FIELDS)
             for incident in range(1, PER_GUEST + 1):
                 window = measure(control, alerts, incident)
                 trial = (guest - 1) * PER_GUEST + incident
-                writer.writerow((trial, guest, incident, *window))
+                row = trial, guest, incident, *window
+                writer.writerow(row)
                 receipt.flush()
+                print("T8 record " + ",".join(map(str, row)), flush=True)
                 if incident == 1 or incident % 50 == 0:
                     print(f"T8 guest {guest} recorded {incident} of {PER_GUEST} falls", flush=True)
     finally:

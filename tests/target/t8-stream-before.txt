@@ -1,0 +1,2 @@
+FAIL T8 missing vision load receipt (0 of 1000 incidents)
+One stopped test machine retained a record of 88 falls. The recorder had sent only progress messages.
