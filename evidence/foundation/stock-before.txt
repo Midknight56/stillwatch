@@ -1,0 +1,2 @@
+Installed four parts and the T0 fixture
+/tmp/stillwatch/t0-guest.sh: line 6: ./sw-local: No such file or directory

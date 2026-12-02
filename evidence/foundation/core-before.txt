@@ -1,0 +1,14 @@
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/stillwatch-foundation/tests/host'
+make -C ../.. test
+make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/stillwatch-foundation'
+cc   -Iinclude -Isrc/common -Isrc/guard/core -std=c11 -Wall -Wextra -Werror tests/host/test_foundation.c -o build/host/test_foundation
+tests/host/test_foundation.c: In function ‘fall_has_a_question’:
+tests/host/test_foundation.c:9:39: error: implicit declaration of function ‘sw_find_transition’ [-Werror=implicit-function-declaration]
+    9 |     const struct sw_transition *row = sw_find_transition(SW_NORMAL, SW_EV_FALL, SW_IF_FRESH);
+      |                                       ^~~~~~~~~~~~~~~~~~
+tests/host/test_foundation.c:9:39: error: initialization of ‘const struct sw_transition *’ from ‘int’ makes pointer from integer without a cast [-Werror=int-conversion]
+cc1: all warnings being treated as errors
+make[1]: *** [Makefile:23: build/host/test_foundation] Error 1
+make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/stillwatch-foundation'
+make: *** [Makefile:5: test] Error 2
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/stillwatch-foundation/tests/host'

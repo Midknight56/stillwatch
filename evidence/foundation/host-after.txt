@@ -1,0 +1,14 @@
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/stillwatch-foundation/tests/host'
+make -C ../.. test
+make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/stillwatch-foundation'
+build/host/test_foundation
+PASS fresh fall opens a check
+PASS open alert ignores another fall
+cd tests/host/py && python3 -B -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.037s
+
+OK
+make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/stillwatch-foundation'
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/stillwatch-foundation/tests/host'

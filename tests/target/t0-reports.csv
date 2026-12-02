@@ -1,0 +1,3 @@
+posture,fall,object,confidence
+STANDING,0,NO_OBJECT,95
+LYING,1,NO_OBJECT,92
