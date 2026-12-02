@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 : "${QNX_TARGET:?Source the QNX kit before running T7}"
-machine=${SW_TEST_MACHINE:-l2-sol-c-1}
+machine=${SW_TEST_MACHINE:-sw-t7}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 browser=${SW_TEST_CHROME:-$HOME/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell}
 runner=${SW_TEST_PYTHON:-python3}
