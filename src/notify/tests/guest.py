@@ -7,9 +7,12 @@ from time import monotonic, monotonic_ns, sleep
 from urllib.request import ProxyHandler, build_opener
 
 from sw_msgs import (
-    ALERT, ALERT_DEVICE, ALERT_RECORD, DEVICE, FAMILY, LYING, MISSING_POINT,
-    NO_OBJECT, REPORT, REPORT_RECORD, STANDING, VERSION,
+    ALERT, ALERT_DEVICE, ALERT_RECORD, ANSWER, ANSWER_RECORD, CHECKING, CONTACT,
+    DEVICE, FAMILY, HELP, LYING, MISSING_POINT, NO_ALERT, NO_OBJECT, REPORT,
+    REPORT_RECORD, STANDING, STATE, STATE_RECORD, VERSION,
 )
+
+CONTACTS = Path("/etc/stillwatch/contacts.conf")
 
 
 def wait_for(get_value, seconds, message):
@@ -31,45 +34,91 @@ def report(fd, seq, posture, fall):
         raise SystemExit("FAIL short report write")
 
 
-def family(fd):
-    size, kind, version, _, _, incident, level = ALERT_RECORD.unpack(
-        os.read(fd, ALERT_RECORD.size)
-    )
-    if (size, kind, version) != (ALERT_RECORD.size, ALERT, VERSION):
-        raise SystemExit("FAIL unexpected alert record")
-    return incident if level == FAMILY else 0
+def read_record(path, schema, kind):
+    with open(path, "rb", buffering=0) as device:
+        raw = device.read(schema.size)
+    record = schema.unpack(raw)
+    if record[:3] != (schema.size, kind, VERSION):
+        raise SystemExit("FAIL unexpected device record")
+    return record
+
+
+def alert(level, incident):
+    return read_record(ALERT_DEVICE, ALERT_RECORD, ALERT)[5:] == (incident, level)
+
+
+def fall(seq):
+    with open(DEVICE, "wb", buffering=0) as control:
+        report(control.fileno(), seq, STANDING, 0)
+        report(control.fileno(), seq + 1, LYING, 1)
+        state = read_record(DEVICE, STATE_RECORD, STATE)
+        incident = state[5]
+        if not incident or state[7] != CHECKING:
+            raise SystemExit("FAIL fall did not open an incident")
+        help_reply = ANSWER_RECORD.pack(
+            ANSWER_RECORD.size, ANSWER, VERSION, seq, monotonic_ns() // 1_000_000,
+            incident, HELP,
+        )
+        if control.write(help_reply) != len(help_reply):
+            raise SystemExit("FAIL short help reply write")
+    wait_for(lambda: alert(FAMILY, incident), 5, "FAIL no family record")
+    return incident
+
+
+def stop(process):
+    if process.poll() is None:
+        process.terminate()
+    process.wait(timeout=5)
+
+
+def check_logger(incident):
+    expected = f"alert {incident} FAMILY"
+    path = Path("notify.log")
+    with subprocess.Popen(["./sw-notify", "--log"]) as logger:
+        try:
+            wait_for(path.is_file, 3, "FAIL T0 logger did not open its log")
+            wait_for(lambda: expected in path.read_text(), 3, "FAIL T0 logger missed the alert")
+            sleep(0.3)
+        finally:
+            stop(logger)
+    if path.read_text().splitlines() != [expected]:
+        raise SystemExit("FAIL T0 logger duplicated the alert")
+    print("PASS selectable T0 logger wrote one family record")
 
 
 def main():
-    env = os.environ.copy()
-    credentials = Path(".dev.vars")
-    env.update(line.split("=", 1) for line in credentials.read_text().splitlines())
-    credentials.unlink()
-    with build_opener(ProxyHandler({})).open(env["SW_RELAY_URL"] + "/v1/config", timeout=5) as relay:
+    config = dict(line.split("=", 1) for line in CONTACTS.read_text().splitlines())
+    with build_opener(ProxyHandler({})).open(config["RELAY_URL"] + "/v1/config", timeout=5) as relay:
         if relay.status != 200:
             raise SystemExit("FAIL guest cannot reach the local relay")
     print("PASS guest reached the local relay", flush=True)
     with subprocess.Popen(["./sw-guard"]) as guard:
         try:
             wait_for(lambda: os.path.exists(ALERT_DEVICE), 10, "FAIL alert device unavailable")
-            with subprocess.Popen(["./sw-notify", "--relay"], env=env) as notify:
+            incident = fall(1)
+            check_logger(incident)
+            with subprocess.Popen(["./sw-notify"]) as notify:
                 try:
-                    with open(DEVICE, "wb", buffering=0) as control:
-                        report(control.fileno(), 1, STANDING, 0)
-                        report(control.fileno(), 2, LYING, 1)
-                    with open(ALERT_DEVICE, "rb", buffering=0) as alerts:
-                        wait_for(lambda: family(alerts.fileno()), 30, "FAIL no family record")
                     if notify.poll() is not None:
                         raise SystemExit("FAIL notifier exited")
                     print("PASS guest published a family alert record", flush=True)
                     Path("guest-ready").touch()
-                    wait_for(lambda: Path("check-done").exists(), 25, "FAIL host did not finish phone check")
+                    def closed():
+                        if Path("check-done").exists():
+                            raise SystemExit("FAIL first incident still open")
+                        return alert(NO_ALERT, 0) and read_record(DEVICE, STATE_RECORD, STATE)[5] == 0
+                    wait_for(closed, 30, "FAIL phone acknowledgement did not clear the open incident")
+                    print("PASS notifier reply cleared the open guard incident")
+                    next_incident = fall(3)
+                    if next_incident == incident:
+                        raise SystemExit("FAIL guard reused the incident")
+                    wait_for(lambda: alert(CONTACT, next_incident), 75, "FAIL no contact alert record")
+                    print("PASS unanswered family alert reached the contact level")
+                    wait_for(lambda: Path("check-done").exists(), 20, "FAIL host did not finish email check")
                 finally:
-                    if notify.poll() is None:
-                        notify.terminate()
+                    stop(notify)
         finally:
-            if guard.poll() is None:
-                guard.terminate()
+            stop(guard)
 
 
 if __name__ == "__main__":

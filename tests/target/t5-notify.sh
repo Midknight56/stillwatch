@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 
 machine=${SW_TEST_MACHINE:-l2-sol-e-1}
 [[ "$machine" =~ ^l2-sol-e-[0-9]+$ ]] || exit 2
-exec 9>"/tmp/stillwatch-t5-${machine}.lock"
+exec 9>"/tmp/stillwatch-t5-l2-sol-e.lock"
 flock -n 9 || { echo 'T5 machine is in use'; exit 1; }
 if systemctl is-active --quiet "qvm-$machine"; then
     echo 'T5 needs a fresh test machine'
@@ -21,10 +21,12 @@ work=$(mktemp -d "$stage/run.XXXXXXXX")
 guest_owned=0
 relay_pid=
 bridge_pid=
+smtp_pid=
+remote_pid=
 cleanup() {
     local result=$?
     if (( guest_owned )); then
-        qvm down "$machine"
+        qvm down "$machine" >/dev/null || result=1
         if systemctl is-active --quiet "qvm-$machine"; then
             echo 'FAIL T5 test machine is still active' >&2
             result=1
@@ -36,11 +38,10 @@ cleanup() {
         touch "$work/stop"
         wait "$relay_pid" || :
     fi
-    if [[ -n "$bridge_pid" ]]; then
-        kill "$bridge_pid" 2>/dev/null || :
-        wait "$bridge_pid" 2>/dev/null || :
-    fi
-    rm -f -- "$work"/{.dev.vars,bridge-port,gateway-port,guest-ready,stop,sw-notify,sw-guard}
+    for pid in "$bridge_pid" "$smtp_pid" "$remote_pid"; do
+        [[ -z "$pid" ]] || { kill "$pid" 2>/dev/null || :; wait "$pid" 2>/dev/null || :; }
+    done
+    rm -f -- "$work"/{.dev.vars,Makefile,bridge-port,gateway-port,guest-ready,guard.c,smtp-port,smtp.jsonl,stop,sw-notify,sw-guard}
     rmdir -- "$work"
     exit "$result"
 }
@@ -71,17 +72,38 @@ gateway_port=$(cat "$work/gateway-port")
 [[ "$gateway_port" =~ ^[0-9]+$ ]]
 python3 -B "$suite/bridge.py" "$gateway_port" "$work/bridge-port" &
 bridge_pid=$!
+python3 -B "$suite/smtp.py" "$work" &
+smtp_pid=$!
 for ((i=0; i<10; i++)); do
-    [[ -s "$work/bridge-port" ]] && break
+    [[ -s "$work/bridge-port" && -s "$work/smtp-port" ]] && break
     sleep 1
 done
 bridge_port=$(cat "$work/bridge-port")
-[[ "$bridge_port" =~ ^[0-9]+$ ]]
+smtp_port=$(cat "$work/smtp-port")
+[[ "$bridge_port" =~ ^[0-9]+$ && "$smtp_port" =~ ^[0-9]+$ ]]
 curl --noproxy '*' --fail --silent --show-error --max-time 3 \
     "http://127.0.0.1:$bridge_port/v1/config" >/dev/null
-printf 'SW_RELAY_URL=http://10.0.2.2:%s\n' "$bridge_port" >>"$work/.dev.vars"
+{
+    printf 'RELAY_URL=http://10.0.2.2:%s\n' "$bridge_port"
+    printf 'CONTACT_EMAIL=contact@example.com\n'
+    printf 'SMTP_URL=smtp://10.0.2.2:%s\n' "$smtp_port"
+} >>"$work/.dev.vars"
 
-make "TARGET=$work" "$work/sw-notify" "$work/sw-guard" >/dev/null
+build=(make)
+# Use a lead revision for shared files while this piece is on its own branch.
+if [[ -n ${SW_T5_BASE_REF:-} ]]; then
+    git.exe show "$SW_T5_BASE_REF:Makefile" >"$work/Makefile"
+    build+=(-f "$work/Makefile")
+fi
+"${build[@]}" "TARGET=$work" "$work/sw-notify" >/dev/null
+if [[ -n ${SW_T5_BASE_REF:-} ]]; then
+    git.exe show "$SW_T5_BASE_REF:src/guard/qnx/guard.c" >"$work/guard.c"
+    qcc -Vgcc_ntox86_64 -Iinclude -Isrc/common -Isrc/guard/core \
+        -std=c11 -Wall -Wextra -Werror -D_QNX_SOURCE \
+        "$work/guard.c" src/guard/core/states.c -o "$work/sw-guard"
+else
+    "${build[@]}" "TARGET=$work" "$work/sw-guard" >/dev/null
+fi
 while true; do
     guest_owned=1
     if result=$(qvm up "$machine" --cpus 2 --mem 2G 2>&1); then
@@ -94,18 +116,22 @@ while true; do
         continue
     fi
     if [[ "$result" == *'is already up'* ]]; then guest_owned=0; fi
-    echo 'T5 could not start its test machine' >&2
+    echo "T5 could not start its test machine: $result" >&2
     exit 1
 done
 
 qvm ssh "$machine" 'umask 077 && mkdir sw-t5'
 qvm put "$machine" "$work/sw-notify" "$work/sw-guard" "$work/.dev.vars" \
     "$suite/guest.py" src/common/sw_msgs.py sw-t5/
-qvm sudo "$machine" 'cd sw-t5 && chmod 700 sw-notify sw-guard && python3 -B guest.py' &
-guest_check=$!
+QVM_TIMEOUT=155 qvm sudo "$machine" 'cd sw-t5 && chmod 700 sw-notify sw-guard &&
+    umask 077 && mkdir -p /etc/stillwatch &&
+    mv .dev.vars /etc/stillwatch/contacts.conf &&
+    chmod 600 /etc/stillwatch/contacts.conf &&
+    python3 -u -B guest.py' &
+remote_pid=$!
 for ((i=0; i<40; i++)); do
     if qvm ssh "$machine" 'test -f sw-t5/guest-ready'; then break; fi
-    kill -0 "$guest_check" 2>/dev/null || { wait "$guest_check"; exit 1; }
+    kill -0 "$remote_pid" 2>/dev/null || { wait "$remote_pid"; exit 1; }
     sleep 1
 done
 qvm ssh "$machine" 'test -f sw-t5/guest-ready'
@@ -114,5 +140,6 @@ phone_result=0
 wait "$relay_pid" || phone_result=$?
 relay_pid=
 qvm ssh "$machine" 'touch sw-t5/check-done'
-wait "$guest_check"
+wait "$remote_pid"
+remote_pid=
 exit "$phone_result"
