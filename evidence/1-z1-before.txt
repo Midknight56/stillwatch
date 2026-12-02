@@ -1,0 +1,20 @@
+FAIL Technological Implementation: missing numbered proof or Check it link
+FAIL Design: missing numbered proof or Check it link
+FAIL Potential Impact: missing numbered proof or Check it link
+FAIL Innovation & AI Creativity: missing numbered proof or Check it link
+FAIL missing phrase: 600 of 600
+FAIL missing phrase: 21 of 33
+FAIL missing phrase: 53 of 66
+FAIL missing phrase: 1,131 of 1,324
+FAIL missing phrase: 40 tuning clips
+FAIL missing phrase: 20 held out
+FAIL missing phrase: local email sink
+FAIL missing phrase: paid SMS
+FAIL missing phrase: shared test PC
+FAIL missing phrase: Apache 2.0
+FAIL README missing command: git clone
+FAIL README missing command: chmod +x tools/qvm
+FAIL README missing command: sim/render_all.sh
+FAIL README missing command: SW_TEST_PYTHON
+FAIL README missing command: ./scripts/deploy.sh
+FAIL BUILD still describes the foundation gate
