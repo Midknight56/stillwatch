@@ -35,7 +35,8 @@ export async function startRelay({ pushOrigin = "http://127.0.0.1:1" } = {}) {
       child.kill("SIGTERM");
       await exit;
     }
-    await rm(dir, { recursive: true, force: true });
+    // Windows may hold the local database file for a moment after the Worker exits.
+    await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 
   try {

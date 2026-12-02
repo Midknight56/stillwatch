@@ -2,14 +2,18 @@ import { createServer } from "node:http";
 import { createPublicKey, verify } from "node:crypto";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
+import { freemem } from "node:os";
 import { chromium } from "playwright";
 import ece from "http_ece";
 import { expect, test } from "vitest";
 import { phone, post, signed, startRelay } from "./local.mjs";
 
 test("the phone joins, rings on a local push, and stops after answering", async () => {
-  const memory = await readFile("/proc/meminfo", "utf8");
-  expect(Number(memory.match(/^MemAvailable:\s+(\d+)/m)?.[1])).toBeGreaterThanOrEqual(8 * 1024 * 1024);
+  // The browser needs 8 GB free. Linux reports usable memory in /proc/meminfo; other systems use os.freemem().
+  const availableKiB = process.platform === "linux"
+    ? Number((await readFile("/proc/meminfo", "utf8")).match(/^MemAvailable:\s+(\d+)/m)?.[1])
+    : freemem() / 1024;
+  expect(availableKiB).toBeGreaterThanOrEqual(8 * 1024 * 1024);
 
   const deliveries = [];
   const receiver = createServer(async (request, response) => {
