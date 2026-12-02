@@ -1,0 +1,7 @@
+Installed four parts and the T0 fixture
+PASS stock launcher denies a network socket
+report 2 LYING
+state 1 CHECKING
+state 1 ALERT_FAMILY
+alert 1 FAMILY
+PASS two frames, one fall, one family alert

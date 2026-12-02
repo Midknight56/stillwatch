@@ -2,6 +2,7 @@
 # Copyright 2026 Adrian Ferguson
 """Find and resize square regions, and return points to the source frame."""
 
+from dataclasses import dataclass
 from math import ceil, floor
 
 import numpy as np
@@ -12,6 +13,14 @@ INPUT_SIDE = 256
 BLOCK = 8
 MIN_DIFF = 30
 MIN_PIXELS = 12
+
+
+@dataclass(frozen=True)
+class Silhouette:
+    center: tuple
+    top: float
+    width: int
+    height: int
 
 
 def square(left, top, right, bottom):
@@ -57,6 +66,25 @@ def background_box(frame, background):
     y, x = zip(*region)
     return square(min(x) * BLOCK, min(y) * BLOCK,
                   min(width, (max(x) + 1) * BLOCK), min(height, (max(y) + 1) * BLOCK))
+
+
+def silhouette(frame, background, box):
+    height, width = frame.shape[:2]
+    x, y, side = box
+    left, top = max(x, 0), max(y, 0)
+    region = np.s_[top:min(y + side, height), left:min(x + side, width)]
+    change = np.abs(np.subtract(frame[region], background[region], dtype=np.int16))
+    mask = change.max(axis=2) >= MIN_DIFF
+    area = int(mask.sum())
+    if area < BLOCK * BLOCK:
+        return None
+    # Trim faint edges and a few stray blocks before measuring the body.
+    ranks = np.array([0.03, 0.5, 0.97]) * area
+    x0, xm, x1 = np.searchsorted(mask.sum(axis=0).cumsum(), ranks) + left
+    y0, ym, y1 = np.searchsorted(mask.sum(axis=1).cumsum(), ranks) + top
+    if x0 == x1 or y0 == y1:
+        return None
+    return Silhouette((xm / width, ym / height), y0 / height, int(x1 - x0), int(y1 - y0))
 
 
 def crop_frame(frame, box):

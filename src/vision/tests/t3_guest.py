@@ -4,7 +4,6 @@
 
 from collections import Counter
 import json
-from math import acos, degrees
 import os
 from pathlib import Path
 import select
@@ -101,65 +100,34 @@ def slot_reports(jpegs, size, fps):
         os.close(report_fd)
 
 
-def clip_reports(jpegs, size, fps, light, name, labels):
+def clip_reports(jpegs, size, fps, light, name, diagnostics=False):
     import pose_vision
 
-    classify = pose_vision.classify_pose
-    if name.endswith("_day") and os.getenv("SW_T3_DIAG") == "1":
-        frame = 0
-
-        def trace(points, landmarks, world, room):
-            result = classify(points, landmarks, world, room)
-            print_geometry(name, frame, labels, points, landmarks, world, room.up, result)
-            return result
-
-        pose_vision.classify_pose = trace
-
     results = []
-    try:
-        with pose_vision.PoseVision(room_config(light)) as vision:
-            update = vision.falls.update
-            zone = None
+    with pose_vision.PoseVision(room_config(light)) as vision:
+        update = vision.falls.update
+        zone = None
 
-            def record_zone(posture, contact, center, stamp):
-                nonlocal zone
-                zone = contact
-                return update(posture, contact, center, stamp)
+        def record_zone(posture, contact, center, stamp, *evidence):
+            nonlocal zone
+            zone = contact
+            return update(posture, contact, center, stamp, *evidence)
 
-            vision.falls.update = record_zone
-            for frame, jpeg in enumerate(jpegs):
-                stamp = frame * 1000 // fps
-                observed = vision.observe(jpeg, size, stamp)
-                record = pose_vision.pack_report(frame + 1, stamp, observed)
-                results.append((*decode_report(record, frame + 1, stamp), zone))
-    finally:
-        pose_vision.classify_pose = classify
+        vision.falls.update = record_zone
+        for frame, jpeg in enumerate(jpegs):
+            stamp = frame * 1000 // fps
+            observed = vision.observe(jpeg, size, stamp)
+            record = pose_vision.pack_report(frame + 1, stamp, observed)
+            results.append((*decode_report(record, frame + 1, stamp), zone))
+            if diagnostics:
+                print_geometry(name, frame, results[-1], observed.points)
     return results
 
 
-def print_geometry(name, frame, labels, points, landmarks, world, up, result):
-    import numpy as np
-    from pose_vision import HIPS, LEGS, SHOULDERS, direction
-
-    def angle(first, second):
-        first, second = direction(first), direction(second)
-        return round(degrees(acos(np.clip(np.dot(first, second), -1, 1)))) if (
-            first is not None and second is not None) else None
-
-    xyz = np.array([(point.x, point.y, point.z) for point in world])
-    torso = xyz[list(SHOULDERS)].mean(axis=0) - xyz[list(HIPS)].mean(axis=0)
-    hips = [angle(torso, xyz[knee] - xyz[hip]) for hip, knee, _ in LEGS]
-    knees = [angle(xyz[hip] - xyz[knee], xyz[ankle] - xyz[knee]) for hip, knee, ankle in LEGS]
-    height = [round(float(np.dot(xyz[hip] - xyz[ankle], up)) + 0.07, 2)
-              if points[ankle] is not None else None for hip, _, ankle in LEGS]
-    span = next(s for s in labels["ranges"] if s["start_frame"] <= frame <= s["end_frame"])
-    keep = (0, *SHOULDERS, *HIPS, 25, 26, 27, 28, 15, 16)
-    print("GEOMETRY", json.dumps({
-        "clip": name, "frame": frame, "label": span["posture"], "out": result[0],
-        "hip": hips, "knee": knees, "hip_above_floor_m": height, "torso": angle(torso, up),
-        "points": [points[i] for i in keep],
-        "visibility": [round(landmarks[i].visibility, 2) for i in keep],
-    }, separators=(",", ":")))
+def print_geometry(name, frame, result, points):
+    coordinates = [None if point is None else tuple(round(value, 4) for value in point)
+                   for point in points]
+    print("GEOMETRY", json.dumps([name, frame, result, coordinates], separators=(",", ":")))
 
 
 def score(clip, labels, result, totals):
@@ -223,24 +191,27 @@ def summary(name, totals):
 
 
 def main():
-    Path(sw.FRAME_FIFO).parent.mkdir(mode=0o700)
-    os.mkfifo(sw.FRAME_FIFO, 0o600)
-    os.mkfifo(REPORT_PIPE, 0o600)
-    stand = next(frames(Path("stand_day.avi")))
-    empty = Path("day.jpg").read_bytes()
-    standing, blank, broken = slot_reports([stand, empty, b"invalid JPEG"], (640, 480), 15)
-    assert standing[0] == sw.STANDING and standing[3] >= 10, (
-        f"standing first frame: posture={standing[0]} body points={standing[3]}")
-    print(f"Standing first frame: {standing[3]} valid points, posture STANDING")
-    assert blank == broken == (sw.UNKNOWN, 0, sw.NO_OBJECT, 0)
-    print("Empty room and invalid picture: UNKNOWN")
+    assert sys.argv[1:] in ([], ["--tune"])
+    tuning = sys.argv[1:] == ["--tune"]
+    if not tuning:
+        Path(sw.FRAME_FIFO).parent.mkdir(mode=0o700)
+        os.mkfifo(sw.FRAME_FIFO, 0o600)
+        os.mkfifo(REPORT_PIPE, 0o600)
+        stand = next(frames(Path("stand_day.avi")))
+        empty = Path("day.jpg").read_bytes()
+        standing, blank, broken = slot_reports([stand, empty, b"invalid JPEG"], (640, 480), 15)
+        assert standing[0] == sw.STANDING and standing[3] >= 10, (
+            f"standing first frame: posture={standing[0]} body points={standing[3]}")
+        print(f"Standing first frame: {standing[3]} valid points, posture STANDING")
+        assert blank == broken == (sw.UNKNOWN, 0, sw.NO_OBJECT, 0)
+        print("Empty room and invalid picture: UNKNOWN")
 
+    suite = "Tuning" if tuning else "T3"
+    diagnostics = tuning and os.getenv("SW_TUNE_DIAG") == "1"
     clips = json.loads(Path("index.json").read_text())["clips"]
     day = [clip for clip in clips if clip["name"].endswith("_day")]
     held = [clip for clip in clips if not clip["name"].endswith("_day")]
-    groups = [("Day clips", day)]
-    if sys.argv[1:] != ["--day-only"]:
-        groups.append(("Held out clips", held))
+    groups = [("Day clips", day), ("Evening clips" if tuning else "Other clips", held)]
     totals = Counter()
     for name, group in groups:
         print(f"\n{name}")
@@ -249,17 +220,15 @@ def main():
             labels = json.loads(Path(clip["labels"]).read_text())
             video = Path(clip["video"]).name
             results = clip_reports(frames(Path(video)), (labels["width"], labels["height"]),
-                                   labels["fps"], clip["lighting"], clip["name"], labels)
+                                   labels["fps"], clip["lighting"], clip["name"], diagnostics)
             score(clip, labels, results, group_totals)
         summary(name, group_totals)
         totals.update(group_totals)
-    if len(groups) == 1:
-        return
     print()
-    misses = summary("T3", totals)
+    misses = summary(suite, totals)
     if misses:
-        raise SystemExit("T3 did not pass: " + ", ".join(misses))
-    print("T3 passed")
+        raise SystemExit(f"{suite} did not pass: " + ", ".join(misses))
+    print(f"{suite} passed")
 
 
 if __name__ == "__main__":

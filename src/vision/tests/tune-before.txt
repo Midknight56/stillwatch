@@ -1,0 +1,70 @@
+
+Day clips
+tune_stand_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+tune_walk_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+tune_sit_sofa_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=39/39 SITTING=0/65 NO_OBJECT=104/104
+tune_stand_up_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=69/69 SITTING=35/35 NO_OBJECT=104/104
+tune_sip_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=36/36 SITTING=19/39 CUP=27/27 NO_OBJECT=0/48
+tune_lie_bed_day body=120/120 unknown=9 falls=0/0 false=0 STANDING=34/34 SITTING=8/10 LYING=44/44 QUIET_BED=44/44 NO_OBJECT=88/88
+tune_lie_sofa_day body=120/120 unknown=1 falls=0/0 false=0 STANDING=37/37 SITTING=3/10 LYING=41/41 QUIET_SOFA=41/41 NO_OBJECT=88/88
+tune_pick_up_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+tune_fall_forward_day body=120/120 unknown=72 falls=0/1 false=0 STANDING=40/40 LYING=0/64 NO_OBJECT=104/104
+tune_fall_backward_day body=124/124 unknown=0 falls=1/1 false=0 STANDING=41/41 LYING=67/67 NO_OBJECT=108/108
+tune_fall_side_day body=128/129 unknown=3 falls=1/1 false=0 STANDING=48/48 LYING=65/65 NO_OBJECT=113/113
+tune_chair_slide_day body=129/129 unknown=0 falls=0/1 false=0 SITTING=63/63 LYING=50/50 NO_OBJECT=113/113
+tune_fall_still_day body=130/130 unknown=61 falls=1/1 false=0 STANDING=47/47 LYING=6/67 NO_OBJECT=114/114
+tune_fall_get_up_day body=130/130 unknown=2 falls=1/1 false=0 STANDING=59/59 SITTING=8/8 LYING=15/15 NO_OBJECT=82/82
+tune_sofa_occlusion_day body=120/120 unknown=108 falls=0/0 false=0 STANDING=12/120 NO_OBJECT=120/120
+tune_far_side_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+tune_sofa_still_day body=195/195 unknown=1 falls=0/0 false=0 STANDING=35/35 SITTING=2/8 LYING=120/120 QUIET_SOFA=120/120 NO_OBJECT=163/163
+tune_sit_table_day body=120/120 unknown=0 falls=0/0 false=0 STANDING=31/31 SITTING=0/73 NO_OBJECT=0/104
+tune_sip_seated_day body=119/120 unknown=22 falls=0/0 false=0 SITTING=14/88 CUP=23/24 NO_OBJECT=10/64
+tune_sip_standing_day body=120/120 unknown=3 falls=0/0 false=0 STANDING=59/88 CUP=26/26 NO_OBJECT=1/62
+Day clips bodies=2515/2517 unknown=282 falls=4/6 false=0 nonfall_clips=14
+Day clips STANDING=1067/1204 minimum=80%
+Day clips SITTING=152/399 minimum=80%
+Day clips LYING=408/533 minimum=80%
+Day clips QUIET_BED=44/44 minimum=80%
+Day clips QUIET_SOFA=161/161 minimum=80%
+Day clips CUP=76/77 minimum=80%
+Day clips NO_OBJECT=1792/2059 minimum=95%
+
+Evening clips
+tune_stand_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+tune_walk_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+tune_sit_sofa_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=37/37 SITTING=0/67 NO_OBJECT=104/104
+tune_stand_up_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=64/64 SITTING=40/40 NO_OBJECT=104/104
+tune_sip_evening body=120/120 unknown=8 falls=0/0 false=0 STANDING=38/38 SITTING=3/38 CUP=19/26 NO_OBJECT=0/50
+tune_lie_bed_evening body=119/120 unknown=18 falls=0/0 false=0 STANDING=31/31 SITTING=4/11 LYING=45/46 QUIET_BED=45/46 NO_OBJECT=88/88
+tune_lie_sofa_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=32/32 SITTING=3/10 LYING=46/46 QUIET_SOFA=46/46 NO_OBJECT=88/88
+tune_pick_up_evening body=120/120 unknown=1 falls=0/0 false=0 STANDING=119/120 NO_OBJECT=120/120
+tune_fall_forward_evening body=126/126 unknown=74 falls=0/1 false=0 STANDING=45/45 LYING=0/65 NO_OBJECT=110/110
+tune_fall_backward_evening body=126/126 unknown=3 falls=1/1 false=0 STANDING=44/44 LYING=66/66 NO_OBJECT=110/110
+tune_fall_side_evening body=120/121 unknown=2 falls=1/1 false=0 STANDING=40/40 LYING=65/65 NO_OBJECT=105/105
+tune_chair_slide_evening body=120/120 unknown=1 falls=0/1 false=0 SITTING=54/54 LYING=50/50 NO_OBJECT=104/104
+tune_fall_still_evening body=124/124 unknown=0 falls=1/1 false=0 STANDING=43/43 LYING=65/65 NO_OBJECT=108/108
+tune_fall_get_up_evening body=120/122 unknown=4 falls=1/1 false=0 STANDING=44/50 SITTING=9/9 LYING=15/15 NO_OBJECT=74/74
+tune_sofa_occlusion_evening body=119/120 unknown=108 falls=0/0 false=0 STANDING=11/120 NO_OBJECT=120/120
+tune_far_side_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=120/120 NO_OBJECT=120/120
+tune_sofa_still_evening body=201/201 unknown=0 falls=0/0 false=0 STANDING=33/33 SITTING=3/10 LYING=126/126 QUIET_SOFA=58/126 NO_OBJECT=169/169
+tune_sit_table_evening body=120/120 unknown=0 falls=0/0 false=0 STANDING=37/37 SITTING=0/67 NO_OBJECT=0/104
+tune_sip_seated_evening body=112/120 unknown=30 falls=0/0 false=0 SITTING=1/88 CUP=4/25 NO_OBJECT=0/63
+tune_sip_standing_evening body=115/120 unknown=44 falls=0/0 false=0 STANDING=43/88 CUP=16/25 NO_OBJECT=23/63
+Evening clips bodies=2482/2500 unknown=293 falls=4/6 false=0 nonfall_clips=14
+Evening clips STANDING=1021/1182 minimum=80%
+Evening clips SITTING=117/394 minimum=80%
+Evening clips LYING=478/544 minimum=80%
+Evening clips QUIET_BED=45/46 minimum=80%
+Evening clips QUIET_SOFA=104/172 minimum=80%
+Evening clips CUP=39/76 minimum=80%
+Evening clips NO_OBJECT=1787/2044 minimum=95%
+
+Tuning bodies=4997/5017 unknown=575 falls=8/12 false=0 nonfall_clips=28
+Tuning STANDING=2088/2386 minimum=80%
+Tuning SITTING=269/793 minimum=80%
+Tuning LYING=886/1077 minimum=80%
+Tuning QUIET_BED=89/90 minimum=80%
+Tuning QUIET_SOFA=265/333 minimum=80%
+Tuning CUP=115/153 minimum=80%
+Tuning NO_OBJECT=3579/4103 minimum=95%
+Tuning did not pass: SITTING, QUIET_SOFA, CUP, NO_OBJECT, fall events
