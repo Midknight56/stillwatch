@@ -1,0 +1,43 @@
+qvm: limit reached: 12 machines are up (max 10). Stop one first.
+qvm: limit reached: 10 machines are up (max 10). Stop one first.
+qvm: limit reached: 11 machines are up (max 10). Stop one first.
+l2-sol-b-1 up
+Python 3.14.0
+generated=300 size=640x480
+
+case=640x480 target_fps=10 seconds=60 reader=guest
+port=44731 clip_frames=300 mean_jpeg_bytes=42483
+camera ready
+frames=600/600 fps=9.999 sequence_gaps=0 out_of_order=0 clip_mismatches=0
+arrival_drift_final_s=+0.0035 arrival_drift_max_abs_s=0.0242 max_frame_gap_s=0.1069
+sequence: 0..599
+clip_frames: 0..299 0..299
+probe=PASS
+
+case=640x480 target_fps=15 seconds=60 reader=guest
+port=38195 clip_frames=300 mean_jpeg_bytes=42483
+camera ready
+frames=900/900 fps=14.994 sequence_gaps=0 out_of_order=0 clip_mismatches=0
+arrival_drift_final_s=+0.0228 arrival_drift_max_abs_s=0.0487 max_frame_gap_s=0.0853
+sequence: 0..899
+clip_frames: 0..299 0..299 0..299
+probe=PASS
+generated=300 size=1280x720
+
+case=1280x720 target_fps=10 seconds=60 reader=guest
+port=46063 clip_frames=300 mean_jpeg_bytes=122481
+camera ready
+frames=600/600 fps=9.995 sequence_gaps=0 out_of_order=0 clip_mismatches=0
+arrival_drift_final_s=+0.0280 arrival_drift_max_abs_s=0.0449 max_frame_gap_s=0.1212
+sequence: 0..599
+clip_frames: 0..299 0..299
+probe=PASS
+
+case=1280x720 target_fps=15 seconds=60 reader=guest
+port=33655 clip_frames=300 mean_jpeg_bytes=122481
+camera ready
+frames=900/900 fps=14.998 sequence_gaps=0 out_of_order=0 clip_mismatches=0
+arrival_drift_final_s=+0.0097 arrival_drift_max_abs_s=0.0767 max_frame_gap_s=0.1040
+sequence: 0..899
+clip_frames: 0..299 0..299 0..299
+probe=PASS

@@ -1,0 +1,11 @@
+test_accepts_clean_pacing_and_clip_wrap (test_probe.ReaderTests.test_accepts_clean_pacing_and_clip_wrap) ... ok
+test_reads_exact_payload_even_with_boundary_bytes (test_probe.ReaderTests.test_reads_exact_payload_even_with_boundary_bytes) ... ok
+test_rejects_incomplete_stream (test_probe.ReaderTests.test_rejects_incomplete_stream) ... ok
+test_rejects_latency_growth_even_if_average_rate_recovers (test_probe.ReaderTests.test_rejects_latency_growth_even_if_average_rate_recovers) ... ok
+test_rejects_sequence_gaps_and_wrong_clip_numbers (test_probe.ReaderTests.test_rejects_sequence_gaps_and_wrong_clip_numbers) ... ok
+test_rejects_truncated_frame (test_probe.ReaderTests.test_rejects_truncated_frame) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
