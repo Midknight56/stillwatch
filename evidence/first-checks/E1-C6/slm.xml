@@ -1,0 +1,6 @@
+<SLM:system>
+    <SLM:component name="e1c6probe">
+        <SLM:command>/tmp/e1c6/heartbeat</SLM:command>
+        <SLM:repair>restart</SLM:repair>
+    </SLM:component>
+</SLM:system>

@@ -1,0 +1,24 @@
+START pid=1032226
+KILL 01 pause_s=0.751 old_pid=1032226 new_pid=1040417 gap_ms=2.847
+KILL 02 pause_s=0.331 old_pid=1040417 new_pid=1044513 gap_ms=2.828
+KILL 03 pause_s=0.453 old_pid=1044513 new_pid=1048609 gap_ms=3.228
+KILL 04 pause_s=1.613 old_pid=1048609 new_pid=1052705 gap_ms=3.035
+KILL 05 pause_s=0.522 old_pid=1052705 new_pid=1056801 gap_ms=3.479
+KILL 06 pause_s=1.617 old_pid=1056801 new_pid=1060897 gap_ms=2.373
+KILL 07 pause_s=0.510 old_pid=1060897 new_pid=1064993 gap_ms=2.460
+KILL 08 pause_s=0.412 old_pid=1064993 new_pid=1069089 gap_ms=2.880
+KILL 09 pause_s=0.807 old_pid=1069089 new_pid=1073185 gap_ms=2.632
+KILL 10 pause_s=1.128 old_pid=1073185 new_pid=1077281 gap_ms=1.875
+KILL 11 pause_s=0.812 old_pid=1077281 new_pid=1081377 gap_ms=2.406
+KILL 12 pause_s=0.485 old_pid=1081377 new_pid=1085473 gap_ms=380.853
+KILL 13 pause_s=0.622 old_pid=1085473 new_pid=1089569 gap_ms=2.491
+KILL 14 pause_s=0.350 old_pid=1089569 new_pid=1093665 gap_ms=2.638
+KILL 15 pause_s=1.248 old_pid=1093665 new_pid=1097761 gap_ms=2.691
+KILL 16 pause_s=1.324 old_pid=1097761 new_pid=1101857 gap_ms=2.259
+KILL 17 pause_s=0.343 old_pid=1101857 new_pid=1105953 gap_ms=3.645
+KILL 18 pause_s=0.429 old_pid=1105953 new_pid=1110049 gap_ms=2.336
+KILL 19 pause_s=1.499 old_pid=1110049 new_pid=1114145 gap_ms=2.697
+KILL 20 pause_s=1.557 old_pid=1114145 new_pid=1118241 gap_ms=2.226
+HANG same_pid=1118241 new_ticks=0 observation_s=5 active=yes
+RESUME same_pid=1118241 heartbeat=yes
+PASS restarts=20/20 gap_ms_min=1.875 gap_ms_median=2.664 gap_ms_max=380.853
