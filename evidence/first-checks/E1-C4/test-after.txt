@@ -1,0 +1,8 @@
+test_fine (test_classify.ClassifyTest.test_fine) ... ok
+test_help_takes_priority (test_classify.ClassifyTest.test_help_takes_priority) ... ok
+test_no_answer (test_classify.ClassifyTest.test_no_answer) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK

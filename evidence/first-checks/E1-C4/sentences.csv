@@ -1,0 +1,25 @@
+id,expected,engine,voice,rate,text
+f01,FINE,espeak,en-us,145,I am fine.
+f02,FINE,espeak,en-gb,175,I'm okay.
+f03,FINE,espeak,en-sc,160,I'm fine thanks.
+f04,FINE,espeak,en-us+f3,180,I'm fine.
+f05,FINE,espeak,en-gb+m3,150,I am okay.
+f06,FINE,windows,Microsoft David Desktop,-2,I am fine.
+f07,FINE,windows,Microsoft Zira Desktop,2,I'm okay.
+f08,FINE,windows,Microsoft David Desktop,1,I'm fine thanks.
+f09,FINE,windows,Microsoft Zira Desktop,-1,I'm fine.
+f10,FINE,windows,Microsoft Zira Desktop,0,I am okay.
+h01,HELP,espeak,en-us,145,Help.
+h02,HELP,espeak,en-gb,175,Help me.
+h03,HELP,espeak,en-sc,160,I need help.
+h04,HELP,espeak,en-us+f3,180,Please help me.
+h05,HELP,espeak,en-gb+m3,150,Can you help me?
+h06,HELP,windows,Microsoft David Desktop,-2,Help.
+h07,HELP,windows,Microsoft Zira Desktop,2,Help me.
+h08,HELP,windows,Microsoft David Desktop,1,I need help.
+h09,HELP,windows,Microsoft Zira Desktop,-1,Please help me.
+h10,HELP,windows,Microsoft Zira Desktop,0,Can you help me?
+s01,NONE,silence,,1,
+s02,NONE,silence,,2,
+n01,NONE,noise,,1000,
+n02,NONE,noise,,8000,
