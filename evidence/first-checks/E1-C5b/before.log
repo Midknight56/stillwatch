@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-fc-e1-c5b/evidence/first-checks/E1-C5b/test_crops.py", line 5, in <module>
+    from crops import background_box, crop_frame, label_box, map_points
+ModuleNotFoundError: No module named 'crops'
