@@ -3,7 +3,7 @@
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-machine=${SW_TEST_MACHINE:-helper-lane2-1}
+machine=${SW_TEST_MACHINE:-sw-t0}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 # Serialize this test name. Leave a machine started by another run alone.
 exec 9>"/tmp/stillwatch-t0-${machine}.lock"
