@@ -18,6 +18,7 @@ import sw_msgs as wire
 DENIED = {errno.EACCES, errno.EPERM}
 ROOT = Path("/tmp/stillwatch")
 MONITOR = "/dev/slm-stillwatch"
+ROOM = ROOT / "run/web/room-local.json"
 
 
 def frame():
@@ -51,6 +52,10 @@ def tcp():
         pass
 
 
+def open_room(flags):
+    os.close(os.open(ROOM, flags))
+
+
 def wait_for(read, message, seconds=12):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
@@ -65,7 +70,8 @@ def wait_for(read, message, seconds=12):
 
 
 def monitor():
-    return subprocess.check_output(["slmctl", "-n", MONITOR, "active -v"], text=True)
+    wait_for(Path(MONITOR).exists, "Stillwatch monitor unavailable")
+    return subprocess.check_output(["slmctl", "-n", MONITOR, "active -v"], text=True, timeout=5)
 
 
 def role(mode, name, user, check):
@@ -74,7 +80,7 @@ def role(mode, name, user, check):
     elif name == "camera":
         command = ["on", "-u", user]
     else:
-        launch = "send" if name in {"notify", "web"} else name
+        launch = "send" if name == "notify" else name
         command = [str(ROOT / "sw-local"), "stock", launch]
     return int(subprocess.check_output(
         command + [shutil.which("python3"), "-B", str(ROOT / "t6-privacy.py"), check],
@@ -107,7 +113,7 @@ def check():
         actual("web", "tcp", {0})
         print("PASS web process denied the camera slot and can open a socket")
     else:
-        assert role(mode, "web", "7102:7102", "frame") in DENIED
+        assert role(mode, "web", "7103:7102", "frame") in DENIED
         print("PASS web launch credentials deny the camera slot")
         print("SKIP web process absent")
 
@@ -129,4 +135,9 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         check()
     else:
-        print(result({"frame": frame, "tcp": tcp}[sys.argv[1]]))
+        print(result({"frame": frame, "tcp": tcp,
+                      "room-read": lambda: open_room(os.O_RDONLY),
+                      "room-write": lambda: open_room(os.O_WRONLY),
+                      "room-list": lambda: os.listdir(ROOM.parent),
+                      "room-create": lambda: os.close(os.open(ROOM.parent / "probe", os.O_CREAT | os.O_EXCL))
+                      }[sys.argv[1]]))

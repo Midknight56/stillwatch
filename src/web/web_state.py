@@ -32,7 +32,7 @@ def now_ms():
 
 
 def read_record(path, shape, kind):
-    fd = os.open(path, os.O_RDONLY)
+    fd = wire.open_device(path, os.O_RDONLY)
     try:
         data = shape.unpack(os.read(fd, shape.size))
     finally:
@@ -46,7 +46,7 @@ def write_fine(incident):
     record = wire.ANSWER_RECORD.pack(
         wire.ANSWER_RECORD.size, wire.ANSWER, wire.VERSION, 1, now_ms(), incident, wire.FINE
     )
-    fd = os.open(wire.DEVICE, os.O_WRONLY)
+    fd = wire.open_device(wire.DEVICE, os.O_WRONLY)
     try:
         if os.write(fd, record) != len(record):
             raise OSError("Incomplete answer record")
@@ -115,10 +115,10 @@ class GuardLog:
 
 
 class Observer:
-    def __init__(self, data_dir):
+    def __init__(self, data_dir, guard_log=None):
         self.path = data_dir / "web-history.json"
         self.events = load_events(self.path)
-        self.guard_log = GuardLog(data_dir / "guard.log")
+        self.guard_log = GuardLog(guard_log or data_dir / "guard.log")
         self.lock = threading.Lock()
         self.state = None
         self.report = None

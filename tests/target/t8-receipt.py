@@ -27,12 +27,16 @@ def check_window(trial, answer_ms, error, captures, reports, age):
                          f"{reports} vision reports, last report {age} ms old")
 
 
-def verify(path):
-    print(f"T8 requires {INCIDENTS} falls, a {ANSWER_MS} ms answer window, "
+def limits(start):
+    print(f"T8 limits at {start} active test machines: {INCIDENTS} falls, a {ANSWER_MS} ms answer window, "
           f"and 0 to {MAX_LATE_MS} ms countdown error on every fall", flush=True)
     print(f"Each fall requires {MIN_CAMERA_FRAMES} to {MAX_CAMERA_FRAMES} camera frames, "
           f"at least {MIN_VISION_REPORTS} vision reports, and a report within {MAX_VISION_GAP_MS} ms of the end",
           flush=True)
+
+
+def verify(path, start, end):
+    guests = f"{start} active at start, {end} active at end"
     if not path.is_file():
         raise ValueError("missing vision load receipt (0 of 1000 incidents)")
     with path.open(newline="", encoding="ascii") as record:
@@ -42,24 +46,40 @@ def verify(path):
         errors = []
         frames = []
         coverage = []
+        failures = []
         for row in rows:
             trial, guest, incident, answer_ms, error, captures, reports, age = map(int, row)
             if (trial != len(errors) + 1 or
                     (guest - 1) * PER_GUEST + incident != trial or
                     not 1 <= incident <= PER_GUEST):
                 raise ValueError(f"missing or repeated incident before row {len(errors) + 1}")
-            check_window(trial, answer_ms, error, captures, reports, age)
+            try:
+                check_window(trial, answer_ms, error, captures, reports, age)
+            except ValueError as invalid:
+                failures.append(str(invalid))
             errors.append(error)
             frames.append(captures)
             coverage.append(reports)
+    if errors:
+        ordered = sorted(errors)
+        middle = len(ordered) // 2
+        median = (ordered[middle] + ordered[(len(ordered) - 1) // 2]) / 2
+        p99 = ordered[(99 * len(ordered) + 99) // 100 - 1]
+        print(f"T8 {len(errors)} falls. Countdown error in ms ({guests}): "
+              f"lowest {ordered[0]}, median {median:g}, 99th percentile {p99}, highest {ordered[-1]}")
     if len(errors) != INCIDENTS:
         raise ValueError(f"incomplete vision load receipt ({len(errors)} of {INCIDENTS} incidents)")
-    print(f"PASS T8 {len(errors)} falls, countdown error {min(errors)} to {max(errors)} ms, "
-          f"at least {min(frames)} camera frames and {min(coverage)} vision reports per fall")
+    if failures:
+        raise ValueError(f"{len(failures)} falls outside limits ({guests}). First: {failures[0]}")
+    print(f"PASS T8 {len(errors)} falls, at least {min(frames)} camera frames and "
+          f"{min(coverage)} vision reports per fall")
 
 
 if __name__ == "__main__":
     try:
-        verify(Path(sys.argv[1]))
+        if sys.argv[1] == "--limits":
+            limits(sys.argv[2])
+        else:
+            verify(Path(sys.argv[1]), *sys.argv[2:])
     except (OSError, ValueError) as error:
         raise SystemExit(f"FAIL T8 {error}")

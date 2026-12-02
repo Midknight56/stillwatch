@@ -54,7 +54,8 @@ chmod 755 t6-player
 for role in vision voice web; do
     mkdir "/tmp/t6-$role"
 done
-chown 7102:7102 /tmp/t6-voice /tmp/t6-web
+chown 7102:7102 /tmp/t6-voice
+chown 7103:7102 /tmp/t6-web
 
 PYTHONPATH=/tmp/stillwatch/t6-hooks SW_VOICE_PLAYER=/tmp/stillwatch/t6-player \
     SW_REPAIR_LIMIT=1200/min sh ./start.sh "$mode" "http://10.0.2.2:$port/stream.mjpg" \

@@ -1,0 +1,2 @@
+AssertionError: release guard used 15000 ms after the setup page saved 7000 ms
+PASS T6 test machine is down

@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 set -eo pipefail
-cd "$(dirname "$0")/../.."
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$root"
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
 
@@ -23,7 +24,7 @@ cleanup() {
         wait "$relay" 2>/dev/null || :
     fi
     if ((started)); then
-        qvm down "$machine" >/dev/null || status=1
+        "$root/tools/qvm" down "$machine" >/dev/null || status=1
         if systemctl is-active --quiet "qvm-$machine"; then
             echo 'FAIL T6 test machine is still active'
             status=1
@@ -97,7 +98,7 @@ case "$pose" in
 esac
 while true; do
     started=1
-    if boot=$(qvm up "$machine" --mem 2G --cpus 2 2>&1); then break; fi
+    if boot=$("$root/tools/qvm" up "$machine" --mem 2G --cpus 2 2>&1); then break; fi
     if [[ "$boot" == *'limit reached:'* ]]; then
         started=0
         echo 'Waiting for a T6 test machine slot'
@@ -108,20 +109,20 @@ while true; do
     echo 'FAIL T6 could not start its disposable machine' >&2
     exit 1
 done
-root() {
+guest_root() {
     if [[ -n ${SW_T6_IMAGE_KEY:-} ]]; then
         ssh -n -i "$SW_T6_IMAGE_KEY" -o BatchMode=yes -o StrictHostKeyChecking=no \
             -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -p "$ssh_port" root@127.0.0.1 "$@"
     else
-        qvm sudo "$machine" "$@"
+        "$root/tools/qvm" sudo "$machine" "$@"
     fi
 }
-ssh_port=$(qvm info "$machine" | sed -n 's/^ssh_port=\([0-9]*\).*/\1/p')
-qvm ssh "$machine" 'umask 077 && mkdir /tmp/t6'
-qvm put "$machine" "${files[@]}" /tmp/t6/
-root "sh /tmp/t6/t6-install.sh $mode $port $relay_port $pose"
-if ! root 'cd /tmp/stillwatch && python3 -Bu t6-privacy.py' ||
-   { ((trials)) && ! QVM_TIMEOUT=1200 root "cd /tmp/stillwatch && python3 -Bu t6-matrix.py $relay_port $trials"; }; then
-    root 'head -35 /tmp/t6-monitor.log; slmctl -n /dev/slm-stillwatch "active -v"' >&2 || :
+ssh_port=$("$root/tools/qvm" info "$machine" | sed -n 's/^ssh_port=\([0-9]*\).*/\1/p')
+"$root/tools/qvm" ssh "$machine" 'umask 077 && mkdir /tmp/t6'
+"$root/tools/qvm" put "$machine" "${files[@]}" /tmp/t6/
+guest_root "sh /tmp/t6/t6-install.sh $mode $port $relay_port $pose"
+if ! guest_root 'cd /tmp/stillwatch && python3 -Bu t6-privacy.py' ||
+   ! QVM_TIMEOUT=1200 guest_root "cd /tmp/stillwatch && python3 -Bu t6-matrix.py $relay_port $trials"; then
+    guest_root 'head -35 /tmp/t6-monitor.log; if waitfor /dev/slm-stillwatch 5; then slmctl -n /dev/slm-stillwatch "active -v"; fi' >&2 || :
     exit 1
 fi

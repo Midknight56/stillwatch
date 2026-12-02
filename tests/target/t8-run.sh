@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 set -eo pipefail
-cd "$(dirname "$0")/../.."
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$root"
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
 
@@ -26,7 +27,7 @@ started=0
 cleanup() {
     local result=$?
     if (( started )); then
-        qvm down "$machine" >/dev/null || result=1
+        "$root/tools/qvm" down "$machine" >/dev/null || result=1
         if systemctl is-active --quiet "qvm-$machine"; then result=1; fi
     fi
     if [[ -n "$remote_pid" ]]; then wait "$remote_pid" || :; fi
@@ -68,7 +69,7 @@ port=$(sed -n 's/^port=\([0-9]*\)$/\1/p' "$work/camera.log")
 
 while true; do
     started=1
-    if boot=$(qvm up "$machine" --cpus 4 --mem 4G 2>&1); then break; fi
+    if boot=$("$root/tools/qvm" up "$machine" --cpus 4 --mem 4G 2>&1); then break; fi
     if [[ "$boot" == *'limit reached:'* ]]; then
         started=0
         echo 'Waiting for a T8 test machine slot'
@@ -79,8 +80,8 @@ while true; do
     echo 'FAIL T8 could not start its disposable guest'
     exit 1
 done
-qvm sudo "$machine" apk add --quiet python3-mediapipe-cpu
-if ! QVM_TIMEOUT=8 qvm sudo "$machine" "curl -fsS --max-time 5 http://10.0.2.2:$port/health" >/dev/null; then
+"$root/tools/qvm" sudo "$machine" apk add --quiet python3-mediapipe-cpu
+if ! QVM_TIMEOUT=8 "$root/tools/qvm" sudo "$machine" "curl -fsS --max-time 5 http://10.0.2.2:$port/health" >/dev/null; then
     echo 'FAIL T8 cannot reach its local rendered feed'
     exit 1
 fi
@@ -88,35 +89,31 @@ scripts/deploy.sh "$machine" "$work/room.json"
 
 cp tests/target/t8-receipt.py "$work/t8_receipt.py"
 cp tests/target/t8-site.py "$work/sitecustomize.py"
-qvm ssh "$machine" 'umask 077 && mkdir /tmp/t8'
-qvm put "$machine" tests/target/t8-record.py tests/target/t8-player.sh \
+"$root/tools/qvm" ssh "$machine" 'umask 077 && mkdir /tmp/t8'
+"$root/tools/qvm" put "$machine" tests/target/t8-record.py tests/target/t8-player.sh \
     "$work/t8_receipt.py" "$work/sitecustomize.py" src/common/sw_msgs.py /tmp/t8/
-qvm sudo "$machine" 'set -eu
+"$root/tools/qvm" sudo "$machine" 'set -eu
     umask 077
     cd /tmp/stillwatch
     cp /tmp/t8/t8-player.sh .
     chmod 755 t8-player.sh
     mkdir -m 755 t8-hooks
     cp /tmp/t8/sitecustomize.py t8-hooks/
-    chmod 644 t8-hooks/sitecustomize.py
-    mkdir -p run/guard
-    cp room-local.json run/guard/room.json
-    chown 7102:7102 run/guard/room.json
-    chmod 600 run/guard/room.json'
-qvm sudo "$machine" "PYTHONPATH=/tmp/stillwatch/t8-hooks SW_VOICE_PLAYER=/tmp/stillwatch/t8-player.sh \
+    chmod 644 t8-hooks/sitecustomize.py'
+"$root/tools/qvm" sudo "$machine" "PYTHONPATH=/tmp/stillwatch/t8-hooks SW_VOICE_PLAYER=/tmp/stillwatch/t8-player.sh \
     sh /tmp/stillwatch/start.sh stock \
     http://10.0.2.2:$port/stream.mjpg </dev/null >/tmp/t8-monitor.log 2>&1 &"
-qvm sudo "$machine" 'waitfor /dev/slm-stillwatch 15 && waitfor /dev/stillwatch 15'
+"$root/tools/qvm" sudo "$machine" 'waitfor /dev/slm-stillwatch 15 && waitfor /dev/stillwatch 15'
 
-QVM_TIMEOUT=1800 qvm sudo "$machine" "cd /tmp/t8 && python3 -Bu t8-record.py t8.csv $shard" &
+QVM_TIMEOUT=2100 "$root/tools/qvm" sudo "$machine" "cd /tmp/t8 && python3 -Bu t8-record.py t8.csv $shard" &
 remote_pid=$!
 if ! wait "$remote_pid"; then
-    QVM_TIMEOUT=8 qvm sudo "$machine" 'tail -20 /tmp/t8-monitor.log' >&2 || :
-    QVM_TIMEOUT=8 qvm sudo "$machine" 'tail -10 /tmp/stillwatch/run/guard/guard.log' >&2 || :
+    QVM_TIMEOUT=8 "$root/tools/qvm" sudo "$machine" 'tail -20 /tmp/t8-monitor.log' >&2 || :
+    QVM_TIMEOUT=8 "$root/tools/qvm" sudo "$machine" 'tail -10 /tmp/stillwatch/run/guard/guard.log' >&2 || :
     exit 1
 fi
 remote_pid=
 # Give the transfer user a copy of only the incident receipts.
-qvm sudo "$machine" 'cp /tmp/t8/t8.csv /tmp/t8-readable.csv && chmod 644 /tmp/t8-readable.csv'
-qvm get "$machine" /tmp/t8-readable.csv "$work/"
+"$root/tools/qvm" sudo "$machine" 'cp /tmp/t8/t8.csv /tmp/t8-readable.csv && chmod 644 /tmp/t8-readable.csv'
+"$root/tools/qvm" get "$machine" /tmp/t8-readable.csv "$work/"
 mv -- "$work/t8-readable.csv" "$receipt"

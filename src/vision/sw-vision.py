@@ -17,7 +17,7 @@ FRESH_MS = 2000
 def scripted(path):
     with open(path, newline="") as script, open(sw.FRAME_FIFO, "rb") as frames:
         rows = iter(csv.DictReader(script))
-        guard = os.open(sw.DEVICE, os.O_WRONLY)
+        guard = sw.open_device(sw.DEVICE, os.O_WRONLY)
         try:
             while True:
                 note = frames.read(sw.FRAME_RECORD.size)
@@ -47,7 +47,7 @@ def live(config, device):
 
     with PoseVision(config) as vision, open(sw.FRAME_FIFO, "rb", buffering=0) as frames:
         with FrameSlot() as slot:
-            guard = os.open(device, os.O_WRONLY)
+            guard = sw.open_device(device, os.O_WRONLY)
             try:
                 previous = (-1, -1)
                 for note in newest_notes(frames.fileno()):

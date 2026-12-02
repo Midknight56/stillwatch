@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 import json
+from pathlib import Path
 import subprocess
 import sys
 import time
@@ -11,10 +12,12 @@ from playwright.sync_api import Error, expect, sync_playwright
 machine, executable, family_port, setup_port = sys.argv[1:]
 family = f"http://127.0.0.1:{family_port}"
 setup = f"http://127.0.0.1:{setup_port}"
+root = Path(__file__).resolve().parents[3]
 
 
 def guest(action):
-    cmd = ["qvm", "sudo", machine, f"cd /tmp/stillwatch && python3 -B t7_guest.py {action}"]
+    cmd = [str(root / "tools/qvm"), "sudo", machine,
+           f"cd /tmp/stillwatch && python3 -B t7_guest.py {action}"]
     return subprocess.check_output(cmd, text=True, timeout=15).strip()
 
 

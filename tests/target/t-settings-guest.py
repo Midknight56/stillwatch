@@ -38,7 +38,7 @@ def wait_for(read, seconds):
 
 def state():
     try:
-        with open(wire.DEVICE, "rb", buffering=0) as device:
+        with os.fdopen(wire.open_device(wire.DEVICE, os.O_RDONLY), "rb", buffering=0) as device:
             return wire.STATE_RECORD.unpack(device.read(wire.STATE_RECORD.size))
     except FileNotFoundError:
         return None
@@ -50,7 +50,7 @@ def fall(seq):
         wire.REPORT_RECORD.size, wire.REPORT, wire.VERSION, seq, stamp, wire.LYING,
         1, wire.NO_OBJECT, 100, *[wire.MISSING_POINT] * (2 * wire.POINT_COUNT),
     )
-    with open(wire.DEVICE, "wb", buffering=0) as device:
+    with os.fdopen(wire.open_device(wire.DEVICE, os.O_WRONLY), "wb", buffering=0) as device:
         assert device.write(record) == len(record)
     return state()
 
@@ -99,7 +99,7 @@ def reply(incident, value):
     stamp = time.monotonic_ns() // 1_000_000
     record = wire.ANSWER_RECORD.pack(wire.ANSWER_RECORD.size, wire.ANSWER, wire.VERSION,
                                      1, stamp, incident, value)
-    with open(wire.DEVICE, "wb", buffering=0) as device:
+    with os.fdopen(wire.open_device(wire.DEVICE, os.O_WRONLY), "wb", buffering=0) as device:
         assert device.write(record) == len(record)
 
 

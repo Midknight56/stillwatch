@@ -1,15 +1,18 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Copyright 2026 Adrian Ferguson
- * One dispatch thread owns the core, timer and journal.
+ * One dispatch thread owns the core and timer.
  */
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
+#include <pthread.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/dispatch.h>
 #include <sys/iofunc.h>
+#include <sys/mman.h>
 #include <sys/neutrino.h>
 #include <unistd.h>
 #include "clock.h"
@@ -18,6 +21,7 @@
 
 #define JOURNAL "guard.state"
 #define JOURNAL_TEMP "guard.state.new"
+#define LIVE_JOURNAL "guard.live"
 
 static iofunc_attr_t control, alerts;
 static struct sw_guard guard;
@@ -33,6 +37,17 @@ struct checkpoint {
         uint64_t last_incident;
     } snapshot;
 };
+
+static struct {
+    _Atomic unsigned selected;
+    struct checkpoint slots[2];
+} *live;
+static struct {
+    pthread_mutex_t lock;
+    pthread_cond_t ready;
+    bool pending;
+    struct checkpoint saved;
+} journal = {.lock = PTHREAD_MUTEX_INITIALIZER, .ready = PTHREAD_COND_INITIALIZER};
 
 static struct sw_guard_waits read_waits(FILE *log)
 {
@@ -144,19 +159,23 @@ static int restore(void)
     return 0;
 }
 
-static int save(void)
+static struct checkpoint checkpoint(void)
 {
     struct checkpoint saved = {.snapshot = {guard.state, guard.alert, guard.last_incident}};
     memcpy(saved.tag, journal_tag, sizeof(saved.tag));
+    return saved;
+}
 
+static int save(const struct checkpoint *saved)
+{
     /* An interrupted write leaves the previous checkpoint in place. */
     if (unlink(JOURNAL_TEMP) < 0 && errno != ENOENT)
         return -1;
     int fd = open(JOURNAL_TEMP, O_WRONLY | O_CREAT | O_EXCL, 0600);
     if (fd < 0)
         return -1;
-    ssize_t count = write(fd, &saved, sizeof(saved));
-    int error = count < 0 ? errno : count != sizeof(saved) ? EIO : 0;
+    ssize_t count = write(fd, saved, sizeof(*saved));
+    int error = count < 0 ? errno : count != sizeof(*saved) ? EIO : 0;
     if (!error && fsync(fd) < 0)
         error = errno;
     if (close(fd) < 0 && !error)
@@ -169,6 +188,64 @@ static int save(void)
         return -1;
     }
     return 0;
+}
+
+static int open_live_journal(void)
+{
+    int fd = open(LIVE_JOURNAL, O_RDWR | O_CREAT | O_NOFOLLOW | O_NONBLOCK, 0600);
+    if (fd < 0)
+        return -1;
+    struct stat info;
+    if (fstat(fd, &info) < 0 || !S_ISREG(info.st_mode) ||
+        (info.st_size != sizeof(*live) && (info.st_size != 0 || ftruncate(fd, sizeof(*live)) < 0))) {
+        close(fd);
+        errno = EBADMSG;
+        return -1;
+    }
+    live = mmap(NULL, sizeof(*live), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    int error = errno;
+    close(fd);
+    if (live == MAP_FAILED) {
+        errno = error;
+        return -1;
+    }
+
+    unsigned selected = atomic_load_explicit(&live->selected, memory_order_acquire);
+    if (selected >= 1 && selected <= 2) {
+        const struct checkpoint *saved = &live->slots[selected - 1];
+        uint32_t advance = saved->snapshot.state.h.seq - guard.state.h.seq;
+        if (advance && advance < (UINT32_C(1) << 31) && valid_checkpoint(saved)) {
+            guard.state = saved->snapshot.state;
+            guard.alert = saved->snapshot.alert;
+            guard.last_incident = saved->snapshot.last_incident;
+        }
+    }
+    return 0;
+}
+
+static void publish_checkpoint(const struct checkpoint *saved)
+{
+    /* Select a whole snapshot before serving it. The mapping survives a guard exit. */
+    unsigned next = atomic_load_explicit(&live->selected, memory_order_relaxed) == 1 ? 2 : 1;
+    live->slots[next - 1] = *saved;
+    atomic_store_explicit(&live->selected, next, memory_order_release);
+}
+
+static void *write_journal(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        pthread_mutex_lock(&journal.lock);
+        while (!journal.pending)
+            pthread_cond_wait(&journal.ready, &journal.lock);
+        struct checkpoint saved = journal.saved;
+        journal.pending = false;
+        pthread_mutex_unlock(&journal.lock);
+        if (save(&saved) < 0) {
+            perror("save guard journal");
+            exit(EXIT_FAILURE);
+        }
+    }
 }
 
 static int arm_deadline(void)
@@ -186,15 +263,17 @@ static void finish_update(const struct sw_state *before, const struct sw_report 
     if (before->h.seq == guard.state.h.seq)
         return;
 
-    /* Commit before replying to a writer or serving the new snapshots. */
-    if (save() < 0) {
-        perror("save guard journal");
-        exit(EXIT_FAILURE);
-    }
+    struct checkpoint saved = checkpoint();
+    publish_checkpoint(&saved);
     if (before->deadline_ms != guard.state.deadline_ms && arm_deadline() < 0) {
         perror("arm guard timer");
         exit(EXIT_FAILURE);
     }
+    pthread_mutex_lock(&journal.lock);
+    journal.saved = saved;
+    journal.pending = true;
+    pthread_cond_signal(&journal.ready);
+    pthread_mutex_unlock(&journal.lock);
 
     static const char *const postures[] = {"UNKNOWN", "STANDING", "SITTING", "LYING"};
     static const char *const phases[] = {
@@ -295,21 +374,38 @@ int main(void)
         perror("open guard log");
         return 1;
     }
+    const char *room = getenv("SW_ROOM");
+    bool release = room && *room;
+    if (release && fchmod(fileno(history), 0640) < 0) {
+        perror("share guard log");
+        return 1;
+    }
     struct sw_guard_waits waits = read_waits(history);
     fflush(history);
     uint64_t now = sw_now_ms();
     sw_guard_init_with_waits(&guard, now, &waits);
-    if (restore() < 0) {
+    if (restore() < 0 || open_live_journal() < 0) {
         perror("restore guard journal");
         return 1;
     }
     sw_guard_tick(&guard, now);
-    if (save() < 0) {
+    struct checkpoint initial = checkpoint();
+    publish_checkpoint(&initial);
+    if (save(&initial) < 0) {
         perror("save guard journal");
         return 1;
     }
 
-    dispatch_t *dpp = dispatch_create();
+    pthread_t writer;
+    int error = pthread_create(&writer, NULL, write_journal, NULL);
+    if (error) {
+        errno = error;
+        perror("start guard journal writer");
+        return 1;
+    }
+
+    int channel = ChannelCreate(_NTO_CHF_UNBLOCK | _NTO_CHF_DISCONNECT | _NTO_CHF_FIXED_PRIORITY);
+    dispatch_t *dpp = channel < 0 ? NULL : dispatch_create_channel(channel, 0);
     if (!dpp) {
         perror("dispatch");
         return 1;
@@ -332,8 +428,8 @@ int main(void)
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect, _RESMGR_IO_NFUNCS, &io);
     io.read = read_snapshot;
     io.write = write_record;
-    iofunc_attr_init(&control, S_IFCHR | 0600, NULL, NULL);
-    iofunc_attr_init(&alerts, S_IFCHR | 0400, NULL, NULL);
+    iofunc_attr_init(&control, S_IFCHR | (release ? 0660 : 0600), NULL, NULL);
+    iofunc_attr_init(&alerts, S_IFCHR | (release ? 0440 : 0400), NULL, NULL);
     if (resmgr_attach(dpp, NULL, SW_ALERT_DEVICE, _FTYPE_ANY, 0, &connect, &io, &alerts) < 0 ||
         resmgr_attach(dpp, NULL, SW_DEVICE, _FTYPE_ANY, 0, &connect, &io, &control) < 0) {
         perror("attach guard devices");

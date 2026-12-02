@@ -117,11 +117,11 @@ static inline struct sw_json sw_json_field(struct sw_json object, const char *na
     return result;
 }
 
-/* The launcher runs the C programs in the web data directory. */
 static inline char *sw_room_read(void)
 {
     enum { ROOM_LIMIT = 128 * 1024 };
-    int fd = open("room.json", O_RDONLY | O_NONBLOCK | O_NOFOLLOW);
+    const char *path = getenv("SW_ROOM");
+    int fd = open(path && *path ? path : "room.json", O_RDONLY | O_NONBLOCK | O_NOFOLLOW);
     if (fd < 0) return NULL;
     struct stat info;
     if (fstat(fd, &info) || !S_ISREG(info.st_mode) || info.st_size > ROOM_LIMIT) {

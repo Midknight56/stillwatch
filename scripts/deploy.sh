@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
-cd "$(dirname "$0")/.."
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
 machine=${1:?usage: scripts/deploy.sh MACHINE [ROOM_FILE]}
 [[ $# -le 2 && "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 room=${2:-${SW_ROOM_FILE:-room-local.json}}
@@ -14,7 +15,7 @@ stage=
 cleanup() {
     local result=$?
     if [[ -n "$stage" ]]; then
-        qvm ssh "$machine" "rm -r $stage" || result=1
+        "$root/tools/qvm" ssh "$machine" "rm -r $stage" || result=1
     fi
     rm -r -- "$work"
     exit "$result"
@@ -43,11 +44,11 @@ PY
 fi
 
 # Stage as the transfer user, then install into a fresh private directory.
-remote=$(qvm ssh "$machine" mktemp -d /tmp/sw-deploy.XXXXXXXX)
+remote=$("$root/tools/qvm" ssh "$machine" mktemp -d /tmp/sw-deploy.XXXXXXXX)
 [[ "$remote" =~ ^/tmp/sw-deploy\.[a-zA-Z0-9]+$ ]] || exit 1
 stage=$remote
-qvm put "$machine" "${files[@]}" "$stage/"
-qvm sudo "$machine" "set -eu
+"$root/tools/qvm" put "$machine" "${files[@]}" "$stage/"
+"$root/tools/qvm" sudo "$machine" "set -eu
     umask 077
     mkdir /tmp/stillwatch
     trap \"rm -r /tmp/stillwatch\" EXIT

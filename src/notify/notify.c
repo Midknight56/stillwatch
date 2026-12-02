@@ -429,9 +429,21 @@ static void relay_update(CURL *curl, const struct contacts *config, const struct
     }
 }
 
+static int open_device(const char *path, int flags)
+{
+    const uint64_t end = sw_now_ms() + 2000;
+    const struct timespec delay = {.tv_nsec = 50000000};
+    for (;;) {
+        int fd = open(path, flags);
+        if (fd >= 0 || (errno != ENOENT && errno != ENODEV && errno != ENXIO) || sw_now_ms() >= end)
+            return fd;
+        nanosleep(&delay, NULL);
+    }
+}
+
 static int run_relay(int fd, const struct contacts *config)
 {
-    int control = open(SW_DEVICE, O_WRONLY);
+    int control = open_device(SW_DEVICE, O_WRONLY);
     CURL *curl = curl_easy_init();
     if (control < 0 || !curl) {
         fputs("could not start relay delivery\n", stderr);
@@ -511,7 +523,7 @@ int main(int argc, char **argv)
         fputs("invalid or missing contacts file\n", stderr);
         return 1;
     }
-    int fd = open(SW_ALERT_DEVICE, O_RDONLY);
+    int fd = open_device(SW_ALERT_DEVICE, O_RDONLY);
     if (fd < 0) { perror("open alert device"); return 1; }
     int result = 1;
     if (!loaded) {
