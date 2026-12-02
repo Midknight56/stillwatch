@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-machine=${SW_TEST_MACHINE:-l2-sol-c-1}
+machine=${SW_TEST_MACHINE:-sw-settings}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 if systemctl is-active --quiet "qvm-$machine"; then
     echo 'Test needs its own stopped machine'

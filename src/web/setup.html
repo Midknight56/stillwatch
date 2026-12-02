@@ -71,7 +71,7 @@
             <label>Family wait in seconds <input type="number" name="familyWait" min="1" max="3600" required></label>
           </section>
         </div>
-        <p class="settings-note">The guard and notification service still use their current settings. Changes to contacts, quiet hours and waits are saved for setup.</p>
+        <p class="settings-note">New waits apply the next time the guard starts. A wait already running keeps its time. The emergency email is used for the next alert. Quiet hours make the spoken question softer. They never stop a question or an alert.</p>
         <button id="save" type="submit" class="primary">Save setup</button>
       </fieldset>
       <p id="setup-result" class="feedback" role="status">Loading home setup.</p>

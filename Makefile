@@ -6,7 +6,7 @@ INCLUDES = -Iinclude -Isrc/common -Isrc/guard/core
 WARN = -std=c11 -Wall -Wextra -Werror
 HOST = build/host
 TARGET = build/qnx-x86_64
-HEADERS = include/sw_msgs.h src/common/clock.h src/guard/core/states.h
+HEADERS = include/sw_msgs.h src/common/clock.h src/common/settings.h src/guard/core/states.h
 
 .PHONY: all host qnx test
 all: host qnx

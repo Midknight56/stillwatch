@@ -16,7 +16,7 @@ Both ports listen at `127.0.0.1` on the guest. The family view is on port 8080 a
 
 The day timeline records observed changes for up to seven days, within a limit of 4,096 entries. It uses the home's calendar. Earlier alerts from the guard log still show up in alert history. Their dates are shown only when the web service observed the matching alert. The guard log does not store dates.
 
-Contact names, emergency email, quiet hours and waits are stored under `stillwatch_web` in the room file. The guard uses its compiled waits today. The notification service has its own contact file. Applying those settings requires changes in the guard and notification parts.
+Contact names, emergency email, quiet hours and waits are stored under `stillwatch_web` in the room file. The guard reads the waits when it starts (5 to 600 seconds, else the defaults). Notify uses the saved email as the emergency contact and falls back to `/etc/stillwatch/contacts.conf`. Quiet hours only make the voice question softer; they never stop a question or an alert.
 
 ## Test
 
