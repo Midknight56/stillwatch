@@ -27,8 +27,9 @@ $(HOST)/%: tests/host/%.c $(HEADERS) | $(HOST)
 	$(HOSTCC) $(CPPFLAGS) $(CFLAGS) $(INCLUDES) $(WARN) $(filter %.c %.o,$^) -o $@
 
 $(TARGET)/sw-camera: src/camera/camera.c
+$(TARGET)/sw-camera: LDLIBS = -lsocket
 $(TARGET)/sw-guard: src/guard/qnx/guard.c src/guard/core/states.c
 $(TARGET)/sw-local: launcher/local.c
 $(TARGET)/sw-notify: src/notify/notify.c
 $(TARGET)/sw-%: $(HEADERS) | $(TARGET)
-	$(QCC) -Vgcc_ntox86_64 $(INCLUDES) $(WARN) -D_QNX_SOURCE $(filter %.c,$^) -o $@
+	$(QCC) -Vgcc_ntox86_64 $(INCLUDES) $(WARN) -D_QNX_SOURCE $(filter %.c,$^) $(LDLIBS) -o $@
