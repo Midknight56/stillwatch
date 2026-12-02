@@ -1,0 +1,5 @@
+PASS family phone page joined the local relay
+PASS guest reached the local relay
+PASS guest published a family alert record
+FAIL Family alert from guest did not reach local relay and phone page
+PASS T5 test machine is down
