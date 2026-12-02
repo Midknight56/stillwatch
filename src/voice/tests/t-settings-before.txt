@@ -1,0 +1,20 @@
+...F..
+======================================================================
+FAIL: test_quiet_question_uses_speech_if_the_local_player_cannot_start (test_voice.IncidentTest.test_quiet_question_uses_speech_if_the_local_player_cannot_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-K/src/voice/tests/test_voice.py", line 109, in test_quiet_question_uses_speech_if_the_local_player_cannot_start
+    self.assertEqual(sent, [voice["QUESTIONS"][0]])
+AssertionError: Lists differ: [] != ['Are you okay or do you need help?']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'Are you okay or do you need help?'
+
+- []
++ ['Are you okay or do you need help?']
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.117s
+
+FAILED (failures=1)

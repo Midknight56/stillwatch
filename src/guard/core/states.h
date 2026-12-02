@@ -49,10 +49,17 @@ static const struct sw_transition sw_transitions[] = {
 const struct sw_transition *sw_find_transition(enum sw_status state, enum sw_event event,
                                                enum sw_condition condition);
 
+struct sw_guard_waits {
+    uint32_t quiet_ms, answer_ms, family_ms;
+};
+
+#define SW_DEFAULT_WAITS ((struct sw_guard_waits){SW_QUIET_MS, SW_ANSWER_MS, SW_FAMILY_MS})
+
 struct sw_guard {
     struct sw_state state;
     struct sw_alert alert;
     uint64_t last_incident; /* Restore with the snapshots to keep incident numbers unique. */
+    struct sw_guard_waits waits;
 };
 
 /* One caller supplies nondecreasing monotonic time. Schedule the next tick
@@ -65,6 +72,8 @@ struct sw_guard {
  * An ACK at the instant contact is published leaves the contact alert open.
  */
 void sw_guard_init(struct sw_guard *guard, uint64_t now_ms);
+void sw_guard_init_with_waits(struct sw_guard *guard, uint64_t now_ms,
+                              const struct sw_guard_waits *waits);
 void sw_guard_tick(struct sw_guard *guard, uint64_t now_ms);
 bool sw_guard_report(struct sw_guard *guard, const struct sw_report *report, uint64_t now_ms);
 bool sw_guard_answer(struct sw_guard *guard, const struct sw_answer *answer, uint64_t now_ms);

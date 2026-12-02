@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 import argparse
+import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -75,19 +77,66 @@ def send_sentence(path, sentence):
         os.close(fd)
 
 
-def ask(question, audio, speech_path, player, deadline):
+def quiet_hours(path):
+    def minutes(value):
+        if not isinstance(value, str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", value):
+            raise ValueError("Invalid quiet hours")
+        hour, minute = map(int, value.split(":"))
+        return hour * 60 + minute
+
+    try:
+        room = json.loads(path.read_text(encoding="utf-8"))
+        hours = room["stillwatch_web"]["quiet_hours"]
+        start, end = minutes(hours["start"]), minutes(hours["end"])
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        return False
+    clock = time.localtime()
+    now = clock.tm_hour * 60 + clock.tm_min
+    return start <= now < end if start <= end else now >= start or now < end
+
+
+def lower_volume(clip, target):
+    with wave.open(str(clip), "rb") as source:
+        if source.getsampwidth() != 2:
+            raise ValueError("Question clip must use 16 bit audio")
+        samples = bytearray(source.readframes(source.getnframes()))
+        for offset, (sample,) in enumerate(struct.iter_unpack("<h", samples)):
+            struct.pack_into("<h", samples, offset * 2, sample // 2)
+        with wave.open(str(target), "wb") as output:
+            output.setparams(source.getparams())
+            output.writeframes(samples)
+
+
+def play_question(player, clip, deadline):
+    remaining = time_left(deadline)
+    if not remaining:
+        return True
+    try:
+        subprocess.run([player, "-q", "--period-size=768", "--buffer-size=3072", str(clip)],
+                       timeout=min(remaining, LOCAL_PLAY_LIMIT), check=True)
+    except subprocess.TimeoutExpired:
+        print("Voice stopped waiting for the local question player", file=sys.stderr)
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"Voice local question player: {error}", file=sys.stderr)
+        return False
+    return True
+
+
+def ask(question, audio, speech_path, player, deadline, *, quiet=False):
+    clip = audio / f"question{question + 1}.wav"
+    if quiet:
+        # The text device accepts a sentence only. Play a quieter local clip.
+        try:
+            with tempfile.TemporaryDirectory(prefix="sw-question-") as folder:
+                target = Path(folder) / "question.wav"
+                lower_volume(clip, target)
+                if play_question(player, target, deadline):
+                    return
+        except (OSError, ValueError, EOFError, wave.Error, struct.error):
+            print("Voice could not prepare the quiet question", file=sys.stderr)
     if speech_path is not None and send_sentence(speech_path, QUESTIONS[question]):
         return
-    remaining = time_left(deadline)
-    if remaining:
-        try:
-            subprocess.run([player, "-q", "--period-size=768", "--buffer-size=3072",
-                            str(audio / f"question{question + 1}.wav")],
-                           timeout=min(remaining, LOCAL_PLAY_LIMIT), check=True)
-        except subprocess.TimeoutExpired:
-            print("Voice stopped waiting for the local question player", file=sys.stderr)
-        except (OSError, subprocess.CalledProcessError) as error:
-            print(f"Voice local question player: {error}", file=sys.stderr)
+    play_question(player, clip, deadline)
 
 
 def recorded_reply(path, model, recognizer, threads, deadline):
@@ -230,7 +279,8 @@ def main():
     def question(check):
         incident, deadline = check
         speech_path = args.speech_device if args.speech == "auto" else None
-        ask((incident - 1) % len(QUESTIONS), args.audio_dir, speech_path, args.player, deadline)
+        ask((incident - 1) % len(QUESTIONS), args.audio_dir, speech_path, args.player,
+            deadline, quiet=quiet_hours(ROOT / "room.json"))
 
     def reply(incident, deadline):
         return recorded_reply(args.reply_dir / f"{incident}.wav", args.model,

@@ -206,6 +206,27 @@ static void stale_resolution(void)
     CHECK(!reply(&guard, resolved + SW_QUIET_MS, incident, SW_FINE));
 }
 
+static void supplied_waits(void)
+{
+    struct sw_guard guard;
+    const struct sw_guard_waits waits = {.quiet_ms = 6000, .answer_ms = 5000,
+                                         .family_ms = 7000};
+    const uint64_t start = 100;
+    sw_guard_init_with_waits(&guard, start, &waits);
+    sw_guard_tick(&guard, start + 5999);
+    CHECK(guard.state.state == SW_UNCERTAIN);
+    sw_guard_tick(&guard, start + 6000);
+    CHECK(guard.state.state == SW_CHECKING);
+    sw_guard_tick(&guard, start + 10999);
+    CHECK(guard.state.state == SW_CHECKING);
+    sw_guard_tick(&guard, start + 11000);
+    CHECK(guard.alert.level == SW_FAMILY);
+    sw_guard_tick(&guard, start + 17999);
+    CHECK(guard.alert.level == SW_FAMILY);
+    sw_guard_tick(&guard, start + 18000);
+    CHECK(guard.alert.level == SW_CONTACT);
+}
+
 int main(void)
 {
     silence();
@@ -218,5 +239,7 @@ int main(void)
     puts("PASS family deadline and both alert acknowledgements");
     stale_resolution();
     puts("PASS new quiet window after stale resolution");
+    supplied_waits();
+    puts("PASS supplied quiet, answer and family waits");
     return EXIT_SUCCESS;
 }

@@ -1,0 +1,35 @@
+src/guard/core/tests/t1.c: In function ‘supplied_waits’:
+src/guard/core/tests/t1.c:212:18: error: variable ‘waits’ has initializer but incomplete type
+  212 |     const struct sw_guard_waits waits = {.quiet_ms = 6000, .answer_ms = 5000,
+      |                  ^~~~~~~~~~~~~~
+src/guard/core/tests/t1.c:212:43: error: ‘const struct sw_guard_waits’ has no member named ‘quiet_ms’
+  212 |     const struct sw_guard_waits waits = {.quiet_ms = 6000, .answer_ms = 5000,
+      |                                           ^~~~~~~~
+src/guard/core/tests/t1.c:212:54: error: excess elements in struct initializer [-Werror]
+  212 |     const struct sw_guard_waits waits = {.quiet_ms = 6000, .answer_ms = 5000,
+      |                                                      ^~~~
+src/guard/core/tests/t1.c:212:54: note: (near initialization for ‘waits’)
+src/guard/core/tests/t1.c:212:61: error: ‘const struct sw_guard_waits’ has no member named ‘answer_ms’
+  212 |     const struct sw_guard_waits waits = {.quiet_ms = 6000, .answer_ms = 5000,
+      |                                                             ^~~~~~~~~
+src/guard/core/tests/t1.c:212:73: error: excess elements in struct initializer [-Werror]
+  212 |     const struct sw_guard_waits waits = {.quiet_ms = 6000, .answer_ms = 5000,
+      |                                                                         ^~~~
+src/guard/core/tests/t1.c:212:73: note: (near initialization for ‘waits’)
+src/guard/core/tests/t1.c:213:43: error: ‘const struct sw_guard_waits’ has no member named ‘family_ms’
+  213 |                                          .family_ms = 7000};
+      |                                           ^~~~~~~~~
+src/guard/core/tests/t1.c:213:55: error: excess elements in struct initializer [-Werror]
+  213 |                                          .family_ms = 7000};
+      |                                                       ^~~~
+src/guard/core/tests/t1.c:213:55: note: (near initialization for ‘waits’)
+src/guard/core/tests/t1.c:212:33: error: storage size of ‘waits’ isn’t known
+  212 |     const struct sw_guard_waits waits = {.quiet_ms = 6000, .answer_ms = 5000,
+      |                                 ^~~~~
+src/guard/core/tests/t1.c:215:5: error: implicit declaration of function ‘sw_guard_init_with_waits’ [-Werror=implicit-function-declaration]
+  215 |     sw_guard_init_with_waits(&guard, start, &waits);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+src/guard/core/tests/t1.c:212:33: error: unused variable ‘waits’ [-Werror=unused-variable]
+  212 |     const struct sw_guard_waits waits = {.quiet_ms = 6000, .answer_ms = 5000,
+      |                                 ^~~~~
+cc1: all warnings being treated as errors

@@ -1,0 +1,8 @@
+FAIL saved five second answer deadline
+FAIL quiet hours question plays at lower volume
+FAIL saved five second family deadline
+FAIL local sink received the saved email
+FAIL out of range waits log one default each
+PASS out of range answer uses default
+PASS blank saved email uses the local fallback
+PASS test machine is down

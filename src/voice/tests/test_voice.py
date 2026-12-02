@@ -97,6 +97,21 @@ class IncidentTest(unittest.TestCase):
                 self.assertEqual(player.call_args.kwargs["timeout"], min(deadline / 1000, 5))
                 self.assertEqual(answers, [(701, wire.FINE)] if deadline > 5000 else [])
 
+    def test_quiet_question_uses_speech_if_the_local_player_cannot_start(self):
+        voice = runpy.run_path(str(VOICE / "sw-voice"))
+        ask = voice["ask"]
+        sent = []
+
+        def send(path, sentence):
+            sent.append((path, sentence))
+            return True
+
+        with patch.dict(ask.__globals__, {"time_left": lambda deadline: 5, "send_sentence": send}), \
+             patch.object(subprocess, "run", side_effect=FileNotFoundError("test player")), \
+             patch("sys.stderr", new_callable=io.StringIO):
+            ask(0, VOICE / "audio", "/dev/test-speech", "test-player", 5000, quiet=True)
+        self.assertEqual(sent, [("/dev/test-speech", voice["QUESTIONS"][0])])
+
 
 if __name__ == "__main__":
     unittest.main()

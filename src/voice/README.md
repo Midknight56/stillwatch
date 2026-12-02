@@ -8,6 +8,8 @@ bash src/voice/fetch-model.sh /tmp/ggml-tiny.en.bin
 
 Launch `/tmp/stillwatch/sw-voice` after the guard exposes `/dev/stillwatch`. By default, voice tries `/dev/speech/alert` and reads its receipt. When the device cannot accept a question, voice plays one of the four files in `audio/` with `aplay`. Set `--speech files` to always play a file. Use `--speech-device` to select another device path.
 
+Quiet hours lower the question volume and never stop or delay a fall question or an alert.
+
 Create `voice-replies/` beside the executable with permissions for the voice user only. Put a recorded reply there as `<incident>.wav`. Use mono, 16 bit, 16000 Hz audio of up to six seconds. Write to a temporary file and rename it into place when it is ready. The reply stays local. The guard gets only the incident number and the answer code. It owns the deadline when a file never arrives.
 
 Keep `voice-progress` with the guard journal across restarts. It records the incident number and whether voice sent a reply. Voice records the question attempt before sending it so a restart cannot repeat it. The guard deadline still applies if voice stops before sending the question. Use a fresh progress file for a fresh guard journal.

@@ -14,6 +14,7 @@
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
 #include "clock.h"
+#include "settings.h"
 #include "sw_msgs.h"
 
 #define CONTACTS "/etc/stillwatch/contacts.conf"
@@ -79,8 +80,25 @@ static bool valid_email(const char *email)
 {
     const char *at = strchr(email, '@');
     return at && at != email && at[1] &&
-           strspn(email, ALNUM "._+-") == (size_t)(at - email) &&
+           strspn(email, ALNUM ".!#$%&'*+-/=?^_`{|}~") == (size_t)(at - email) &&
            strspn(at + 1, ALNUM ".-") == strlen(at + 1);
+}
+
+static void saved_email(char *email, size_t capacity)
+{
+    char *data = sw_room_read();
+    struct sw_json field = sw_json_field(sw_room_setup(data, "contacts"), "email");
+    if (field.start && *field.start == '"') {
+        size_t length = (size_t)(field.end - field.start) - 2;
+        char candidate[255];
+        if (length && length < sizeof(candidate) && length < capacity) {
+            memcpy(candidate, field.start + 1, length);
+            candidate[length] = '\0';
+            if (valid_email(candidate))
+                memcpy(email, candidate, length + 1);
+        }
+    }
+    free(data);
 }
 
 /* A missing file selects the original T0 log by default. */
@@ -131,7 +149,7 @@ static int load_contacts(struct contacts *config)
     fclose(file);
     valid = valid && local_url(config->relay, "http://") && local_url(config->smtp, "smtp://") &&
             *config->home && strspn(config->home, ALNUM "_-") == strlen(config->home) &&
-            valid_email(config->email) && decode_key(config);
+            (!*config->email || valid_email(config->email)) && decode_key(config);
     return valid ? 1 : -1;
 }
 
@@ -316,15 +334,20 @@ static size_t upload_mail(char *buffer, size_t size, size_t count, void *context
 
 static bool send_mail(CURL *curl, const struct contacts *config, uint64_t id)
 {
+    char email[sizeof(config->email)];
+    strcpy(email, config->email);
+    saved_email(email, sizeof(email));
+    if (!*email) return false;
+
     char content[768];
     int size = snprintf(content, sizeof(content),
         "From: " CONTACT_FROM "\r\nTo: %s\r\nSubject: Stillwatch alert\r\n"
         "Message-ID: <sw-%" PRIu64 "-%d.%s@example.com>\r\n\r\n"
         "The family did not answer a Stillwatch alert. Please check on the person.\r\n",
-        config->email, id, SW_CONTACT, config->home);
+        email, id, SW_CONTACT, config->home);
     if (size <= 0 || (size_t)size >= sizeof(content)) return false;
     struct mail mail = {content, (size_t)size, 0};
-    struct curl_slist *recipients = curl_slist_append(NULL, config->email);
+    struct curl_slist *recipients = curl_slist_append(NULL, email);
     if (!recipients) return false;
     reset_curl(curl, config->smtp);
     curl_easy_setopt(curl, CURLOPT_MAIL_FROM, CONTACT_FROM);

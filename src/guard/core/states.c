@@ -15,7 +15,7 @@ const struct sw_transition *sw_find_transition(enum sw_status state, enum sw_eve
     return NULL;
 }
 
-static uint64_t deadline_after(uint64_t start, enum sw_wait_ms wait)
+static uint64_t deadline_after(uint64_t start, uint32_t wait)
 {
     return start > UINT64_MAX - wait ? UINT64_MAX : start + wait;
 }
@@ -66,7 +66,7 @@ static bool apply(struct sw_guard *guard, enum sw_event event, enum sw_condition
     case SW_START_QUIET: {
         /* Count silence from freshness expiry when the timer is late. */
         const uint64_t start = state->deadline_ms < now_ms ? state->deadline_ms : now_ms;
-        state->deadline_ms = deadline_after(start, SW_QUIET_MS);
+        state->deadline_ms = deadline_after(start, guard->waits.quiet_ms);
         break;
     }
     case SW_RESUME:
@@ -76,10 +76,10 @@ static bool apply(struct sw_guard *guard, enum sw_event event, enum sw_condition
         if (++guard->last_incident == 0)
             ++guard->last_incident;
         state->incident = guard->last_incident;
-        state->deadline_ms = deadline_after(now_ms, SW_ANSWER_MS);
+        state->deadline_ms = deadline_after(now_ms, guard->waits.answer_ms);
         break;
     case SW_SEND_FAMILY:
-        state->deadline_ms = deadline_after(now_ms, SW_FAMILY_MS);
+        state->deadline_ms = deadline_after(now_ms, guard->waits.family_ms);
         publish_alert(guard, SW_FAMILY, now_ms);
         break;
     case SW_SEND_CONTACT:
@@ -93,7 +93,7 @@ static bool apply(struct sw_guard *guard, enum sw_event event, enum sw_condition
             state->deadline_ms = deadline_after(state->report.h.time_ms, SW_FRESH_MS);
         } else {
             state->state = SW_UNCERTAIN;
-            state->deadline_ms = deadline_after(now_ms, SW_QUIET_MS);
+            state->deadline_ms = deadline_after(now_ms, guard->waits.quiet_ms);
         }
         break;
     }
@@ -103,16 +103,23 @@ static bool apply(struct sw_guard *guard, enum sw_event event, enum sw_condition
 
 void sw_guard_init(struct sw_guard *guard, uint64_t now_ms)
 {
+    sw_guard_init_with_waits(guard, now_ms, &SW_DEFAULT_WAITS);
+}
+
+void sw_guard_init_with_waits(struct sw_guard *guard, uint64_t now_ms,
+                              const struct sw_guard_waits *waits)
+{
     *guard = (struct sw_guard){
         .state = {
             .h = {sizeof(guard->state), SW_STATE, SW_VERSION, 1, now_ms},
             .state = SW_UNCERTAIN,
-            .deadline_ms = deadline_after(now_ms, SW_QUIET_MS)
+            .deadline_ms = deadline_after(now_ms, waits->quiet_ms)
         },
         .alert = {
             .h = {sizeof(guard->alert), SW_ALERT, SW_VERSION, 1, now_ms},
             .level = SW_NO_ALERT
-        }
+        },
+        .waits = *waits
     };
 }
 

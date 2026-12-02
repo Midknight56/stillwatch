@@ -13,6 +13,7 @@
 #include <sys/neutrino.h>
 #include <unistd.h>
 #include "clock.h"
+#include "settings.h"
 #include "states.h"
 
 #define JOURNAL "guard.state"
@@ -26,8 +27,39 @@ static FILE *history;
 static const uint8_t journal_tag[8] = {'S', 'W', 'G', 0, 1, 0, 0, 0};
 struct checkpoint {
     uint8_t tag[sizeof(journal_tag)];
-    struct sw_guard snapshot;
+    struct {
+        struct sw_state state;
+        struct sw_alert alert;
+        uint64_t last_incident;
+    } snapshot;
 };
+
+static struct sw_guard_waits read_waits(FILE *log)
+{
+    char *data = sw_room_read();
+    struct sw_json saved = sw_room_setup(data, "waits");
+    struct sw_guard_waits waits = SW_DEFAULT_WAITS;
+    const struct {
+        const char *name;
+        uint32_t *milliseconds;
+    } values[] = {
+        {"pose", &waits.quiet_ms}, {"answer", &waits.answer_ms}, {"family", &waits.family_ms},
+    };
+    for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
+        struct sw_json field = sw_json_field(saved, values[i].name);
+        if (field.start && field.end - field.start <= 3 &&
+            field.start + strspn(field.start, "0123456789") == field.end) {
+            unsigned seconds = (unsigned)atoi(field.start);
+            if (seconds >= 5 && seconds <= 600) {
+                *values[i].milliseconds = seconds * 1000;
+                continue;
+            }
+        }
+        fprintf(log, "settings: using default %s wait\n", values[i].name);
+    }
+    free(data);
+    return waits;
+}
 
 static bool valid_header(const struct sw_header *header, size_t size, uint8_t kind)
 {
@@ -77,13 +109,12 @@ static bool valid_checkpoint(const struct checkpoint *saved)
            alert->level == (state->state == SW_ALERT_FAMILY ? SW_FAMILY : SW_CONTACT);
 }
 
-static int restore(uint64_t now)
+static int restore(void)
 {
     int fd = open(JOURNAL, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
     if (fd < 0) {
         if (errno != ENOENT)
             return -1;
-        sw_guard_init(&guard, now);
         return 0;
     }
 
@@ -107,13 +138,15 @@ static int restore(uint64_t now)
         errno = error;
         return -1;
     }
-    guard = saved.snapshot;
+    guard.state = saved.snapshot.state;
+    guard.alert = saved.snapshot.alert;
+    guard.last_incident = saved.snapshot.last_incident;
     return 0;
 }
 
 static int save(void)
 {
-    struct checkpoint saved = {.snapshot = guard};
+    struct checkpoint saved = {.snapshot = {guard.state, guard.alert, guard.last_incident}};
     memcpy(saved.tag, journal_tag, sizeof(saved.tag));
 
     /* An interrupted write leaves the previous checkpoint in place. */
@@ -257,19 +290,22 @@ int main(void)
         perror("lock guard journal");
         return 1;
     }
+    history = fopen("guard.log", "a");
+    if (!history) {
+        perror("open guard log");
+        return 1;
+    }
+    struct sw_guard_waits waits = read_waits(history);
+    fflush(history);
     uint64_t now = sw_now_ms();
-    if (restore(now) < 0) {
+    sw_guard_init_with_waits(&guard, now, &waits);
+    if (restore() < 0) {
         perror("restore guard journal");
         return 1;
     }
     sw_guard_tick(&guard, now);
     if (save() < 0) {
         perror("save guard journal");
-        return 1;
-    }
-    history = fopen("guard.log", "a");
-    if (!history) {
-        perror("open guard log");
         return 1;
     }
 
