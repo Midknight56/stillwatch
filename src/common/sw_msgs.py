@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Adrian Ferguson
+"""Stillwatch 0.1 local records. Field order and units are in include/sw_msgs.h."""
+from struct import Struct
+
+VERSION = 1
+FRAME, REPORT, STATE, ALERT, ANSWER = range(1, 6)
+UNKNOWN, STANDING, SITTING, LYING = range(4)
+NO_OBJECT, CUP, PHONE, BOOK = range(4)
+NORMAL, UNCERTAIN, CHECKING, ALERT_FAMILY, ALERT_CONTACT = range(5)
+NO_ALERT, FAMILY, CONTACT = range(3)
+NONE, FINE, HELP, ACK = range(4)
+DEVICE = "/dev/stillwatch"
+ALERT_DEVICE = "/dev/stillwatch-alert"
+FRAME_FIFO = "/tmp/stillwatch/frame-ready"
+FRAME_SHM = "/sw-frame"
+FRAME_LOCK = "/sw-frame-lock"
+FRAME_CAPACITY = 2 * 1024 * 1024
+POINT_COUNT = 33
+MISSING_POINT = 65535
+
+_PREFIX = "<HBBIQ"  # size, kind, minor version, count, monotonic milliseconds
+HEADER = Struct(_PREFIX)
+FRAME_RECORD = Struct(_PREFIX + "IHH")
+REPORT_RECORD = Struct(_PREFIX + "4B66H")
+STATE_RECORD = Struct(_PREFIX + "QQB7x152s")
+ALERT_RECORD = Struct(_PREFIX + "QB7x")
+ANSWER_RECORD = Struct(_PREFIX + "QB7x")

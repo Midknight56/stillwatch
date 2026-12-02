@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Adrian Ferguson
+HOSTCC ?= cc
+QCC ?= qcc
+INCLUDES = -Iinclude -Isrc/common -Isrc/guard/core
+WARN = -std=c11 -Wall -Wextra -Werror
+HOST = build/host
+TARGET = build/qnx-x86_64
+HEADERS = include/sw_msgs.h src/common/clock.h src/guard/core/states.h
+
+.PHONY: all host qnx test
+all: host qnx
+host: $(HOST)/test_foundation $(HOST)/wire_sample
+qnx: $(TARGET)/sw-camera $(TARGET)/sw-guard $(TARGET)/sw-notify $(TARGET)/sw-local
+test: host
+	$(HOST)/test_foundation
+	cd tests/host/py && python3 -B -m unittest
+
+$(HOST) $(TARGET):
+	mkdir -p $@
+
+$(HOST)/states.o: src/guard/core/states.c $(HEADERS) | $(HOST)
+	$(HOSTCC) $(CPPFLAGS) $(CFLAGS) $(INCLUDES) $(WARN) -c $< -o $@
+
+$(HOST)/test_foundation: $(HOST)/states.o
+$(HOST)/%: tests/host/%.c $(HEADERS) | $(HOST)
+	$(HOSTCC) $(CPPFLAGS) $(CFLAGS) $(INCLUDES) $(WARN) $(filter %.c %.o,$^) -o $@
+
+$(TARGET)/sw-camera: src/camera/camera.c
+$(TARGET)/sw-guard: src/guard/qnx/guard.c src/guard/core/states.c
+$(TARGET)/sw-local: launcher/local.c
+$(TARGET)/sw-notify: src/notify/notify.c
+$(TARGET)/sw-%: $(HEADERS) | $(TARGET)
+	$(QCC) -Vgcc_ntox86_64 $(INCLUDES) $(WARN) -D_QNX_SOURCE $(filter %.c,$^) -o $@
