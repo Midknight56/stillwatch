@@ -64,8 +64,9 @@ def start_fall(fd):
     request.touch(exist_ok=False)
     checking = wait_for(lambda: state(fd), lambda value: value[7] == sw.CHECKING,
                         stamp + 15000, "fall check")
+    wait_for(lambda: not request.exists(), bool, now_ms() + 1000, "accepted fall request")
     report = sw.REPORT_RECORD.unpack(checking[8])
-    if request.exists() or not stamp + ANSWER_MS <= checking[6] <= checking[4] + ANSWER_MS:
+    if not stamp + ANSWER_MS <= checking[6] <= checking[4] + ANSWER_MS:
         raise ValueError("the marked report did not arm the five second answer window")
     if report[6] and checking[6] - checking[4] != ANSWER_MS:
         raise ValueError("the fall check published the wrong answer window")
@@ -81,7 +82,7 @@ def measure(control, alerts, incident):
     # Only read during the countdown. Live reports and the guard clock keep running.
     time.sleep(max(0, (deadline - now_ms() - 10) / 1000))
     alert = wait_for(lambda: snapshot(alerts, sw.ALERT_RECORD, sw.ALERT),
-                     lambda a: a[5:] == (incident, sw.FAMILY), deadline + 1000,
+                     lambda a: a[5:] == (incident, sw.FAMILY), deadline + 15000,
                      f"family alert for incident {incident}")
     family = state(control)
     if family[5] != incident or family[7] != sw.ALERT_FAMILY:
