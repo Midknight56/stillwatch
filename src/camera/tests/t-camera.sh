@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/../../.."
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 
@@ -21,7 +22,7 @@ cleanup() {
     stop_server
     rm -r -- "$work"
     if ((guest_started)); then
-        qvm down "$machine"
+        "$qvm_tool" down "$machine"
         if systemctl is-active --quiet "qvm-$machine"; then
             echo "FAIL guest cleanup"
             exit 1
@@ -46,9 +47,9 @@ build=(-Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -D_QNX_SOURCE -Iinclude -I
 qcc "${build[@]}" src/camera/camera.c -lsocket -o "$work/sw-camera"
 qcc "${build[@]}" src/camera/tests/probe.c -o "$work/check-camera"
 guest_started=1
-qvm up "$machine" --cpus 2 --mem 2G >/dev/null
-qvm ssh "$machine" "umask 077 && mkdir $remote"
-qvm put "$machine" "$work/sw-camera" "$work/check-camera" "$remote/"
+"$qvm_tool" up "$machine" --cpus 2 --mem 2G >/dev/null
+"$qvm_tool" ssh "$machine" "umask 077 && mkdir $remote"
+"$qvm_tool" put "$machine" "$work/sw-camera" "$work/check-camera" "$remote/"
 
 start_server() {
     python3 -B "$@" >"$work/server.log" 2>&1 &
@@ -69,11 +70,11 @@ start_server() {
 }
 
 probe() {
-    QVM_TIMEOUT=85 qvm ssh "$machine" "$remote/check-camera $*"
+    QVM_TIMEOUT=85 "$qvm_tool" ssh "$machine" "$remote/check-camera $*"
 }
 
 start_server scripts/fake-camera.py --synthetic --fps 15 --port 8081
-qvm ssh "$machine" "cd $remote || exit; ./sw-camera http://10.0.2.2:8081/stream.mjpg </dev/null >/dev/null 2>camera.log & echo \$! >camera.pid"
+"$qvm_tool" ssh "$machine" "cd $remote || exit; ./sw-camera http://10.0.2.2:8081/stream.mjpg </dev/null >/dev/null 2>camera.log & echo \$! >camera.pid"
 probe clip
 probe pressure
 stop_server
@@ -85,5 +86,5 @@ stop_server
 start_server scripts/fake-camera.py --synthetic --fps 15 --port 8081
 probe recovered "$baseline"
 
-qvm ssh "$machine" "cd $remote || exit; kill \$(cat camera.pid) && rm frame-ready || exit; ./sw-camera --scripted </dev/null >/dev/null 2>script.log &"
-QVM_TIMEOUT=10 qvm ssh "$machine" "cd $remote && ./check-camera scripted"
+"$qvm_tool" ssh "$machine" "cd $remote || exit; kill \$(cat camera.pid) && rm frame-ready || exit; ./sw-camera --scripted </dev/null >/dev/null 2>script.log &"
+QVM_TIMEOUT=10 "$qvm_tool" ssh "$machine" "cd $remote && ./check-camera scripted"
