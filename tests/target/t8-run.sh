@@ -105,7 +105,7 @@ cp tests/target/t8-site.py "$work/sitecustomize.py"
     http://10.0.2.2:$port/stream.mjpg </dev/null >/tmp/t8-monitor.log 2>&1 &"
 "$root/tools/qvm" sudo "$machine" 'waitfor /dev/slm-stillwatch 15 && waitfor /dev/stillwatch 15'
 
-QVM_TIMEOUT=2100 "$root/tools/qvm" sudo "$machine" "cd /tmp/t8 && python3 -Bu t8-record.py t8.csv $shard" 2>&1 |
+QVM_TIMEOUT=3000 "$root/tools/qvm" sudo "$machine" "cd /tmp/t8 && python3 -Bu t8-record.py t8.csv $shard" 2>&1 |
     awk -v receipt="$receipt" -v shard="$shard" '
         /^T8 record / {print substr($0, 11) >receipt; fflush(receipt); next}
         /^FAIL T8 / {printf "T8 guest %s recorder failed. %s\n", shard, substr($0, 9); fflush(); next}

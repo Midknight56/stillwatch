@@ -12,6 +12,9 @@ import sw_msgs as sw
 from t8_receipt import ANSWER_MS, FIELDS, MAX_ATTEMPTS, MAX_VISION_GAP_MS, PER_GUEST, under_load
 
 
+READY_LIMIT_MS = 60_000
+
+
 def now_ms():
     return time.monotonic_ns() // 1_000_000
 
@@ -58,12 +61,12 @@ def release_parts():
 
 def start_fall(fd):
     # Wait for a fresh start between falls. The measured answer window stays fixed.
-    wait_for(lambda: state(fd), standing, now_ms() + 15000, "live standing report")
+    wait_for(lambda: state(fd), standing, now_ms() + READY_LIMIT_MS, "live standing report")
     stamp = now_ms()
     request = Path("fall-request")
     request.touch(exist_ok=False)
     checking = wait_for(lambda: state(fd), lambda value: value[7] == sw.CHECKING,
-                        stamp + 15000, "fall check")
+                        stamp + READY_LIMIT_MS, "fall check")
     wait_for(lambda: not request.exists(), bool, now_ms() + 1000, "accepted fall request")
     report = sw.REPORT_RECORD.unpack(checking[8])
     if not stamp + ANSWER_MS <= checking[6] <= checking[4] + ANSWER_MS:

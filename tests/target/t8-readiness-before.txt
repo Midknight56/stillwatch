@@ -1,0 +1,2 @@
+T8 guest 1 recorder failed. missing live standing report
+After its last recorded fall, the guard returned to normal and started receiving standing reports again.
