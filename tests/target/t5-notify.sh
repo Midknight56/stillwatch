@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-machine=${SW_TEST_MACHINE:-l2-sol-e-1}
-[[ "$machine" =~ ^l2-sol-e-[0-9]+$ ]] || exit 2
+machine=${SW_TEST_MACHINE:-sw-t5}
+[[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 exec 9>"/tmp/stillwatch-t5-l2-sol-e.lock"
 flock -n 9 || { echo 'T5 machine is in use'; exit 1; }
 if systemctl is-active --quiet "qvm-$machine"; then
