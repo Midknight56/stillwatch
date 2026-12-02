@@ -1,0 +1,3 @@
+AssertionError: vision exited when its guard device reopened
+OSError: [Errno 9] Bad file descriptor
+PASS T6 test machine is down

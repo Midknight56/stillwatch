@@ -158,9 +158,13 @@ def shared_room():
         for action in ("room-write", "room-list", "room-create"):
             assert probes.role(mode, role, "7102:7102", action) in probes.DENIED, f"{role} could {action}"
     clear_alert()
-    old = processes()["guard"]
+    old = processes()
+    report_time = wire.HEADER.unpack_from(snapshot()[-1])[4]
     subprocess.run(["slmctl", "-n", probes.MONITOR, "restart sw-guard"], check=True, timeout=20)
-    probes.wait_for(lambda: replaced("guard", old), "guard did not restart after setup save")
+    probes.wait_for(lambda: replaced("guard", old["guard"]), "guard did not restart after setup save")
+    probes.wait_for(lambda: wire.HEADER.unpack_from(snapshot()[-1])[4] > report_time,
+                    "vision did not resume reporting after guard restart")
+    assert processes()["vision"] == old["vision"], "vision exited when its guard device reopened"
     fall(999_999)
     checked = probes.wait_for(lambda: phase(wire.CHECKING), "fall did not start a check")
     wait = checked[6] - checked[4]

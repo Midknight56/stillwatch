@@ -40,6 +40,14 @@ def scripted(path):
             os.close(guard)
 
 
+def close_guard(fd):
+    try:
+        os.close(fd)
+    except OSError as error:
+        if error.errno != errno.EBADF:
+            raise
+
+
 def live(config, device):
     # Scripted playback needs only the standard library and the record layout.
     from frame_slot import FrameSlot, newest_notes
@@ -63,15 +71,22 @@ def live(config, device):
                     observed = vision.observe(jpeg, (width, height), stamp)
                     report = pack_report(seq, stamp, observed)
                     if device != sw.DEVICE or fresh(stamp):
+                        if guard is None:
+                            guard = sw.open_device(device, os.O_WRONLY)
                         try:
                             if os.write(guard, report) != sw.REPORT_RECORD.size:
                                 raise OSError("incomplete report")
                         except OSError as error:
-                            if not (device == sw.DEVICE and error.errno == errno.EINVAL
-                                    and not fresh(stamp)):
+                            if device != sw.DEVICE:
+                                raise
+                            if error.errno in (errno.EBADF, errno.ENODEV, errno.ENXIO):
+                                close_guard(guard)
+                                guard = None
+                            elif error.errno != errno.EINVAL or fresh(stamp):
                                 raise
             finally:
-                os.close(guard)
+                if guard is not None:
+                    close_guard(guard)
 
 
 def fresh(stamp):

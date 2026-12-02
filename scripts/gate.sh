@@ -52,7 +52,7 @@ row() {
 }
 
 secure_row() {
-    local policy=${SW_T6_BASE_POLICY:-} reason command
+    local policy=${SW_T6_BASE_POLICY:-} reason detail command
     local build=(bash policy/build-image.sh "${policy:-BASE_POLICY}" "$work/secure" "$work/secure.key.pub")
     printf -v command '%q ' "${build[@]}"
     printf 'T6 secure build command %s\n' "$command"
@@ -69,6 +69,8 @@ secure_row() {
         return
     else
         reason="Secure image build command exited $?"
+        detail=$(grep -Fx 'Base policy is missing the network ability or system role declarations' "$work/secure.log")
+        if [[ -n "$detail" ]]; then reason="$reason. $detail"; fi
     fi
     printf 'T6 secure result SKIPPED. %s\n' "$reason"
     rows+=("| T6 secure | \`${command% }\` | SKIPPED | $reason |")

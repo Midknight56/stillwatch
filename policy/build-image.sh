@@ -30,8 +30,10 @@ awk '
     }
     {print}
     END {
-        if (!found || !count)
+        if (!found || !count) {
+            print "Base policy is missing the network ability or system role declarations" > "/dev/stderr";
             exit 1;
+        }
         for (i = 1; i <= count; i++)
             print "allow " roles[i] " self:ability { nonroot network/jailroot };";
     }
