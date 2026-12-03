@@ -31,6 +31,8 @@ With vision stopped and busy work on the guard's CPU, T9 measured the time from 
 
 ## Try the demo
 
+The demo shows one fall from start to finish on the family page: a check, the family alert, then the emergency contact alert unless someone taps OK.
+
 From this folder in Ubuntu, with a C compiler, Make and Python installed, run:
 
 ```bash

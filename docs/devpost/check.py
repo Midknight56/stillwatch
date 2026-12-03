@@ -155,10 +155,25 @@ def check(text, readme):
     return errors
 
 
+def dead_links(paths):
+    """Local links in the pages a judge reads must open a file in the repository."""
+    errors = []
+    for page in paths:
+        for match in re.finditer(r"\]\(([^)\s]+)\)", page.read_text(encoding="utf-8")):
+            link = urlsplit(match.group(1))
+            if link.scheme or link.netloc or not link.path:
+                continue
+            target = (page.parent / unquote(link.path)).resolve()
+            if not (target.is_relative_to(ROOT) and target.exists()):
+                errors.append(f"{page.relative_to(ROOT)}: dead link {match.group(1)}")
+    return errors
+
+
 def main():
     draft = FOLDER / "DRAFT.md"
     text = draft.read_text(encoding="utf-8") if draft.exists() else ""
     errors = check(text, (ROOT / "README.md").read_text(encoding="utf-8"))
+    errors += dead_links([ROOT / "README.md", ROOT / "film" / "README.md", draft])
     for error in errors:
         print(f"FAIL: {error}")
     if errors:
