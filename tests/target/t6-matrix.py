@@ -17,6 +17,9 @@ from urllib.request import Request, urlopen
 
 import sw_msgs as wire
 
+# Upper bound while the resume time is being measured on loaded PCs (lead, 3 Dec 2026).
+RESUME_LIMIT_S = 60
+
 
 def load_probes():
     spec = importlib.util.spec_from_file_location("t6_privacy", Path(__file__).with_name("t6-privacy.py"))
@@ -161,10 +164,16 @@ def shared_room():
     clear_alert()
     old = processes()
     report_time = wire.HEADER.unpack_from(snapshot()[-1])[4]
+    restarted = time.monotonic()
     subprocess.run(["slmctl", "-n", probes.MONITOR, "restart sw-guard"], check=True, timeout=20)
     probes.wait_for(lambda: replaced("guard", old["guard"]), "guard did not restart after setup save")
+    guard_back = time.monotonic()
+    # Measure how long live vision takes to reach the new guard, so the limit comes from real runs.
     probes.wait_for(lambda: wire.HEADER.unpack_from(snapshot()[-1])[4] > report_time,
-                    "vision did not resume reporting after guard restart")
+                    "vision did not resume reporting after guard restart", seconds=RESUME_LIMIT_S)
+    resumed = time.monotonic()
+    print(f"T6 vision resumed {round((resumed - guard_back) * 1000)} ms after the guard came back "
+          f"({round((resumed - restarted) * 1000)} ms after the restart request)", flush=True)
     assert processes()["vision"] == old["vision"], "vision exited when its guard device reopened"
     # Live vision keeps sending reports, so the snapshot time moves on. Measure from the fall record itself.
     # The guard starts the answer wait when it handles the record, a few ms after the record's stamp.
