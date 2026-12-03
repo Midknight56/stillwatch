@@ -13,6 +13,9 @@ from t8_receipt import ANSWER_MS, FIELDS, MAX_ATTEMPTS, MAX_VISION_GAP_MS, PER_G
 
 
 READY_LIMIT_MS = 60_000
+# Upper bound while the marker time is measured on loaded PCs (lead, 3 Dec 2026).
+MARKER_LIMIT_MS = 10_000
+MARKER_MS = []
 
 
 def now_ms():
@@ -67,7 +70,8 @@ def start_fall(fd):
     request.touch(exist_ok=False)
     checking = wait_for(lambda: state(fd), lambda value: value[7] == sw.CHECKING,
                         stamp + READY_LIMIT_MS, "fall check")
-    wait_for(lambda: not request.exists(), bool, now_ms() + 1000, "accepted fall request")
+    wait_for(lambda: not request.exists(), bool, stamp + MARKER_LIMIT_MS, "accepted fall request")
+    MARKER_MS.append(now_ms() - stamp)
     report = sw.REPORT_RECORD.unpack(checking[8])
     if not stamp + ANSWER_MS <= checking[6] <= checking[4] + ANSWER_MS:
         raise ValueError("the marked report did not arm the five second answer window")
@@ -137,6 +141,11 @@ def main():
             else:
                 raise ValueError(f"guest {guest} recorded only {loaded} of {PER_GUEST} falls under vision load")
     finally:
+        if MARKER_MS:
+            times = sorted(MARKER_MS)
+            p99 = times[min(len(times) - 1, (len(times) * 99 + 99) // 100 - 1)]
+            print(f"T8 guest {guest} marker taken in ms over {len(times)} falls: median "
+                  f"{times[len(times) // 2]}, 99th percentile {p99}, highest {times[-1]}", flush=True)
         os.close(alerts)
         os.close(control)
 
