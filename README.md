@@ -120,6 +120,8 @@ The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose res
 
 The first fresh clone check found a fault in the T6 setup check itself: it measured the saved wait from a time that moves on with every vision report. After the fix, T6 passed 600 of 600 on the stock image and 600 of 600 on the secure image, with no other test machines running. [Quiet run](evidence/t6-quiet-slot.md), [fresh clone results](evidence/1-z1-fresh-clone.md)
 
+Live vision is slow to come back on a busy PC. After a guard restart it took 5,663 to 12,458 ms to report again, with 9 active test machines. Under T8 load it took up to 657 ms to see a new fall, with 8 active. This is the model on a loaded test PC, not the guard: the guard's countdown error stayed at 18 ms or less against a 100 ms limit in the same runs. The test waits for vision are set from these numbers ([vision timing](evidence/vision-timing.md)).
+
 ## Licence
 
 [Apache 2.0](LICENSE)

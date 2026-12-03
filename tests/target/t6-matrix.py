@@ -17,8 +17,9 @@ from urllib.request import Request, urlopen
 
 import sw_msgs as wire
 
-# Upper bound while the resume time is being measured on loaded PCs (lead, 3 Dec 2026).
-RESUME_LIMIT_S = 60
+# Worst measured vision resume: 12,458 ms with 9 active test machines (evidence/vision-timing.md).
+# Twice the worst. The guard deadline checks below do not depend on this wait.
+RESUME_LIMIT_S = 25
 
 
 def load_probes():
@@ -175,10 +176,17 @@ def shared_room():
     print(f"T6 vision resumed {round((resumed - guard_back) * 1000)} ms after the guard came back "
           f"({round((resumed - restarted) * 1000)} ms after the restart request)", flush=True)
     assert processes()["vision"] == old["vision"], "vision exited when its guard device reopened"
+    # A silent camera past the quiet wait makes the guard ask on its own (UNCERTAIN, timeout, CHECKING).
+    # Clear that check first, so the answer wait below comes from this test's own fall.
+    clear_alert()
+    probes.wait_for(lambda: snapshot()[7] not in {wire.CHECKING, wire.ALERT_FAMILY, wire.ALERT_CONTACT},
+                    "guard kept an open check after the answer")
+    before = snapshot()[5] or 0
     # Live vision keeps sending reports, so the snapshot time moves on. Measure from the fall record itself.
     # The guard starts the answer wait when it handles the record, a few ms after the record's stamp.
     stamp = fall(999_999)
     checked = probes.wait_for(lambda: phase(wire.CHECKING), "fall did not start a check")
+    assert checked[5] != before, "the check did not come from this test's fall"
     wait = checked[6] - stamp
     assert 7000 <= wait <= 7500, f"release guard used {wait} ms after the setup page saved 7000 ms"
     clear_alert()
