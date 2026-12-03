@@ -57,7 +57,7 @@ Check vision with real room footage gathered with consent. Include dim light, pa
 
 ## Upstream project URL
 
-Pending confirmation. README.md names no upstream project.
+N/A. Stillwatch is an original project, not a port.
 
 ## Pull request URL
 

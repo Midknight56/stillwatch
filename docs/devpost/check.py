@@ -28,7 +28,7 @@ FIXED_FIELDS = {
     "Codelab": "pending: codelab comes after the quiet window",
     "Video guide": "pending: live film comes after the quiet window",
 }
-UPSTREAM_PENDING = "Pending confirmation. README.md names no upstream project."
+UPSTREAM_PENDING = "N/A. Stillwatch is an original project, not a port."
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 URL = re.compile(r"\bhttps?://[^\s<>)\]]+", re.I)
 CRITERION = re.compile(r"\*\*(.+?)\.\*\* (.+)")
@@ -130,7 +130,7 @@ def check(text, readme):
         if sections.get(name, "").strip() != value:
             errors.append(f"incorrect placeholder: {name}")
     upstream = sections.get("Upstream project URL", "").strip()
-    # Keep the field visible until the upstream project is confirmed.
+    # Stillwatch is original work, so the field says N/A.
     if upstream != UPSTREAM_PENDING:
         upstream_urls = URL.findall(upstream)
         if len(upstream_urls) != 1 or upstream_urls[0] not in URL.findall(readme):
