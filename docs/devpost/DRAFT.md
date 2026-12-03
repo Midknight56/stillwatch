@@ -67,7 +67,7 @@ Pull request URL: N/A until opened
 
 ## Codelab
 
-[Build the guard and keep the alert when vision stops](../../codelab/a-guard-process-that-still-calls-for-help-when-the-ai-dies/a-guard-process-that-still-calls-for-help-when-the-ai-dies.md)
+[A guard process that still calls for help when the AI dies](../../codelab/a-guard-process-that-still-calls-for-help-when-the-ai-dies/a-guard-process-that-still-calls-for-help-when-the-ai-dies.md)
 
 ## Video guide
 

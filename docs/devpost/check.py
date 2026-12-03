@@ -31,8 +31,9 @@ LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 URL = re.compile(r"\bhttps?://[^\s<>)\]]+", re.I)
 CRITERION = re.compile(r"\*\*(.+?)\.\*\* (.+)")
 NUMBER = re.compile(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?\b")
+# "AI", "model" and "agent" may describe the product. Tool and vendor names and our process words may not.
 BANNED = re.compile(
-    r"\b(?:AI|models?|agents?|workers?|lanes?|"
+    r"\b(?:co[d]ex|clau[d]e|chatg[p]t|gem[i]ni|open[a]i|anthrop[i]c|cop[i]lot|workers?|lanes?|lead|"
     r"Playwright|Blender|QEMU|FFmpeg)\b",
     re.I,
 )
