@@ -1,0 +1,10 @@
+test_check_rejects_a_replaced_still (test_film.FilmTest.test_check_rejects_a_replaced_still) ... ok
+test_rejects_a_missing_relay_receipt (test_film.FilmTest.test_rejects_a_missing_relay_receipt) ... ok
+test_rejects_alert_from_a_different_incident (test_film.FilmTest.test_rejects_alert_from_a_different_incident) ... ok
+test_rejects_late_opening (test_film.FilmTest.test_rejects_late_opening) ... ok
+test_render_and_check (test_film.FilmTest.test_render_and_check) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.716s
+
+OK
