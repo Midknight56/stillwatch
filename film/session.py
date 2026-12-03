@@ -160,7 +160,7 @@ def record_setup(browser, url, output):
         if (page.get_by_label("Family contact").input_value() != "Alex"
                 or page.get_by_label("Emergency contact").input_value() != "Sam"
                 or page.get_by_label("Quiet hours start").input_value() != "22:00"
-                or page.get_by_label("Answer wait in seconds").input_value() != "5"
+                or page.get_by_label("Answer wait in seconds").input_value() != "7"
                 or page.locator("#saved-zones polygon").count() != 1):
             raise ValueError("The local setup page did not show the recording home")
         page.add_style_tag(content="""

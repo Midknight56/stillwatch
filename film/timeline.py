@@ -25,6 +25,8 @@ UNWANTED = re.compile(
 )
 STAMP = r"(\d\d):(\d\d):(\d\d),(\d{3})"
 SCENES = ("01-opening", "02-recovery", "03-phone-ok", "04-inbox", "05-setup", "06-gate")
+RECOVERY_START = 10
+RECOVERY_END = 18
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,7 @@ class Plan:
     question: Question
     question_at: float
     setup: Path
+    recovery_incident: str
 
 
 def milliseconds(fields):
@@ -70,10 +73,11 @@ def read_captions(path):
         if not lines[2] or UNWANTED.search(lines[2]):
             raise ValueError("Invalid caption text")
         captions.append(Caption(start, end, lines[2]))
-    if (len(captions) != len(SCENES) or captions[0].end != 10_000
+    if (len(captions) != len(SCENES) or captions[0].end != RECOVERY_START * 1000
+            or captions[1].end != RECOVERY_END * 1000
             or captions[-2].end - captions[-2].start != 5_000
             or not 60_000 <= captions[-1].end <= 100_000):
-        raise ValueError("Plan six scenes with a ten second opening and five seconds for setup")
+        raise ValueError("Plan six scenes with recovery from 10 to 18 seconds and five seconds for setup")
     return captions
 
 
@@ -201,19 +205,34 @@ def proof_times(events, phone):
     terminal.line(r"report \d+ LYING", "Show the fall report")
     checking, (incident,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the fall check")
     question, _ = terminal.line(r"Question playback started", "Show the live question")
-    terminal.line("Vision process exited", "Show that vision exited")
-    terminal.line(r"Answer countdown: [1-9]\d* s", "Show the countdown after vision exits")
+    vision_exit, _ = terminal.line("Vision process exited", "Show that vision exited")
+    killed, (old_pid,) = terminal.line(r"Guard killed with SIGKILL: PID ([1-9]\d*)", "Show the guard kill")
+    terminal.line("slm: Component 'sw-guard': repair restart", "Show the launch monitor repair log")
+    _, (new_pid,) = terminal.line(r"Launch monitor restarted guard: PID ([1-9]\d*)",
+                                  "Show the launch monitor restart")
+    if old_pid == new_pid:
+        raise ValueError("Show a replacement guard with a different process ID")
+    reload_at, _ = terminal.line(f"Guard reloaded journal: incident {incident}",
+                                 "Show the journal reload for the same incident")
+    terminal.line(r"Answer countdown: [1-9]\d* s", "Show the countdown after the guard restarts")
     alert, _ = terminal.line(f"state {incident} ALERT_FAMILY", "Show the alert for the same incident")
-    terminal.line("Answer deadline met", "Show that the guard kept the deadline")
+    terminal.line(r"Answer deadline met: saved wait [1-9]\d* s", "Show the saved answer deadline met")
     terminal.line(f"alert {incident} FAMILY", "Show the sender alert for the same incident")
     receipt, _ = terminal.line(f"Local family alert receipt: incident {incident}", "Show the local relay receipt")
-    arrival = phone_match(phone, "Family alert", incident, alert - 0.5, 10,
-                          "Show the phone alert in the first 10 seconds")
+    if not RECOVERY_START <= vision_exit <= killed <= receipt < RECOVERY_END:
+        raise ValueError("Show the guard recovery between 10 and 18 seconds")
+    arrival = phone_match(phone, "Family alert", incident, alert - 0.5, RECOVERY_END,
+                          "Show the phone alert in the recovery scene")
     first_pose = next((second for second, _, label, live_id, _, posture, bones in phone
-                       if checking - 0.5 <= second < arrival and label == "Checking"
+                       if checking - 0.5 <= second < RECOVERY_START and label == "Checking"
                        and live_id == incident and posture == "Lying" and len(bones) >= 5), None)
     if first_pose is None:
         raise ValueError("Show the live fall pose and phone check before the alert")
+    phone_match(phone, "Checking", incident, reload_at, arrival,
+                "Show the phone check through the guard restart")
+    if any((label, live_id) != ("Checking", incident)
+           for second, _, label, live_id, *_ in phone if first_pose <= second < arrival):
+        raise ValueError("Keep the phone check through the guard restart for the same incident")
     if not any(second < first_pose and posture == "Standing" and len(bones) >= 5
                for second, _, _, _, _, posture, bones in phone):
         raise ValueError("Show the standing pose before the fall")
@@ -235,7 +254,7 @@ def proof_times(events, phone):
     mail, _ = terminal.line(r"The family did not answer a Stillwatch alert\.[^\r\n]*", "Show the live local inbox message")
     contact_page = phone_match(phone, "Emergency contact alert", mail_id, contact - 0.5, 100,
                                "Show the contact alert on the phone")
-    return first_pose, question, max(arrival, receipt), max(closed, ok), max(contact_page, mail)
+    return first_pose, question, max(arrival, receipt), max(closed, ok), max(contact_page, mail), incident
 
 
 def load(capture, captions):
@@ -251,7 +270,7 @@ def load(capture, captions):
             raise ValueError("Unexpected setup.png image format")
     if phone[0][0] > 0 or phone[-1][0] < captions[-2].start / 1000 - 1:
         raise ValueError("Capture the phone from the opening through the live scenes")
-    first_pose, question_at, recovery, ok, inbox = live
+    first_pose, question_at, recovery, ok, inbox, incident = live
     if question_at + question.seconds > captions[0].end / 1000:
         raise ValueError("Keep the complete live question in the opening")
     film_times = [max(first_pose, question_at), max(recovery, captions[1].start / 1000),
@@ -262,4 +281,4 @@ def load(capture, captions):
         if not caption.start * FPS <= frame * 1000 < caption.end * FPS:
             raise ValueError(f"Show the live proof during scene {index + 1}")
         stills[name] = frame
-    return Plan(events, phone, captions, stills, gate, question, question_at, setup)
+    return Plan(events, phone, captions, stills, gate, question, question_at, setup, incident)

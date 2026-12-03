@@ -4,7 +4,7 @@ A scripted fall starts a live check. Stillwatch asks if the person is OK.
 
 2
 00:00:10,000 --> 00:00:18,000
-Vision stops. The guard keeps counting and alerts on time.
+The guard is killed. The launch monitor restarts it. The same check alerts on time.
 
 3
 00:00:18,000 --> 00:00:32,000

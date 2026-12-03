@@ -20,6 +20,9 @@ from web_setup import store_setup
 
 
 EMAIL = "sam@home.local"
+ANSWER_WAIT = 7
+MONITOR = "/dev/slm-stillwatch-film"
+REPAIR_LINE = "slm: Component 'sw-guard': repair restart"
 LOCAL_HTTP = build_opener(ProxyHandler({}))
 
 
@@ -95,6 +98,72 @@ def launch(cleanup, name, *command):
     return process
 
 
+def launch_monitor(cleanup):
+    directory = Path.cwd()
+    config = directory / "film-guard.xml"
+    config.write_text(f"""<SLM:system>
+    <SLM:component name="sw-guard">
+        <SLM:command>{directory}/sw-local</SLM:command>
+        <SLM:args>{directory}/sw-guard</SLM:args>
+        <SLM:cd>{directory}</SLM:cd>
+        <SLM:priority>18r</SLM:priority>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:waitfor wait="pathname" polltime="50:15000">/dev/stillwatch</SLM:waitfor>
+    </SLM:component>
+    <SLM:component name="sw-notify">
+        <SLM:command>{directory}/sw-notify</SLM:command>
+        <SLM:args>--log</SLM:args>
+        <SLM:cd>{directory}</SLM:cd>
+        <SLM:depend state="session">sw-guard</SLM:depend>
+        <SLM:repair>restart</SLM:repair>
+    </SLM:component>
+    <SLM:component name="sw-delivery">
+        <SLM:command>{directory}/sw-notify</SLM:command>
+        <SLM:args>--relay</SLM:args>
+        <SLM:cd>{directory}</SLM:cd>
+        <SLM:depend state="session">sw-guard</SLM:depend>
+        <SLM:repair>restart</SLM:repair>
+    </SLM:component>
+    <SLM:module name="film">
+        <SLM:member>sw-guard</SLM:member>
+        <SLM:member>sw-notify</SLM:member>
+        <SLM:member>sw-delivery</SLM:member>
+    </SLM:module>
+</SLM:system>
+""")
+    launch(cleanup, "monitor", "slm", "-n", MONITOR, "-VVVVV", "-s", "film", "-x", "film", str(config))
+    wait_for(Path(MONITOR).exists, "The launch monitor did not open")
+
+
+def monitored_guard():
+    listing = subprocess.check_output(["slmctl", "-n", MONITOR, "active -v"], text=True, timeout=1)
+    for row in listing.splitlines():
+        fields = row.split()
+        if fields[:1] == ["sw-guard"] and fields[-3:-1] == ["ACTIVE", "INITIALIZED"]:
+            return int(fields[-1])
+    return None
+
+
+def recover_guard(original):
+    _, incident, deadline, _ = original
+    old = wait_for(monitored_guard, "The launch monitor did not list the guard", 1)
+    require(state() == original, "The guard kill requires an open check")
+    os.kill(old, signal.SIGKILL)
+    print(f"Guard killed with SIGKILL: PID {old}")
+
+    def replacement():
+        pid = monitored_guard()
+        return pid if pid != old else None
+
+    new = wait_for(replacement, "No replacement guard appeared before the answer deadline",
+                   max(0, (deadline - now_ms()) / 1000))
+    mark(REPAIR_LINE, "monitor.out")
+    print(f"Launch monitor restarted guard: PID {new}")
+    require(state() == original, "The guard journal did not restore the open check and deadline")
+    print(f"Guard reloaded journal: incident {incident}")
+    countdown(incident, deadline)
+
+
 def camera(cleanup):
     camera_process = launch(cleanup, "camera", "./sw-camera")
     vision = launch(cleanup, "vision", "./sw-local", sys.executable, "-Bu",
@@ -121,7 +190,7 @@ def frame():
 def fall():
     frame()
     stamp, incident, deadline, _ = phase(wire.CHECKING, limit=1.5)
-    require(deadline - stamp == 5000, "The five second answer wait was not applied")
+    require(deadline - stamp == ANSWER_WAIT * 1000, "The saved answer wait was not applied")
     mark(f"state {incident} CHECKING")
     return incident, deadline
 
@@ -178,7 +247,7 @@ def setup(cleanup):
         "zones": {"BED": [[[0.14, 0.26], [0.44, 0.26], [0.44, 0.56], [0.14, 0.56]]]},
         "contacts": {"family": "Alex", "emergency": "Sam", "email": EMAIL},
         "quiet_hours": {"start": "22:00", "end": "07:00"},
-        "waits": {"pose": 90, "answer": 5, "family": 7},
+        "waits": {"pose": 90, "answer": ANSWER_WAIT, "family": 7},
     })
     launch(cleanup, "relay", sys.executable, "-Bu", "t6-relay.py")
     launch(cleanup, "smtp", sys.executable, "-Bu", "smtp.py", ".")
@@ -198,12 +267,10 @@ def run():
     print("Starting Stillwatch")
     with ExitStack() as cleanup:
         port = setup(cleanup)
-        launch(cleanup, "guard", "./sw-local", str(Path("sw-guard").resolve()))
+        launch_monitor(cleanup)
         uncertain = phase(wire.UNCERTAIN)
         require(uncertain[1] == 0, "The demo needs a fresh Stillwatch home")
         camera_process, vision = camera(cleanup)
-        launch(cleanup, "notify", "./sw-notify", "--log")
-        launch(cleanup, "delivery", "./sw-notify", "--relay")
         launch(cleanup, "voice", sys.executable, "-Bu", "sw-voice", "--speech", "files",
                "--player", str(Path("player.sh").resolve()))
 
@@ -211,28 +278,30 @@ def run():
         frame()
         phase(wire.NORMAL)
         mark("report 1 STANDING")
-        until(start, 3.2)
+        until(start, 5)
         frame()
         stamp, first, deadline, _ = phase(wire.CHECKING, limit=1.5)
-        require(deadline - stamp == 5000, "The five second answer wait was not applied")
+        original = (stamp, first, deadline, wire.CHECKING)
+        wait = (deadline - stamp) // 1000
+        require(deadline - stamp == ANSWER_WAIT * 1000, "The saved answer wait was not applied")
         mark("report 2 LYING")
         mark(f"state {first} CHECKING")
         wait_for(Path("question-started").is_file, "The voice player did not start", 1.5)
         print("Question playback started")
         countdown(first, deadline)
-        for second in (4.3, 5.3, 6.3):
+        for second in (6, 7, 8, 9):
             until(start, second)
             countdown(first, deadline)
-        until(start, 7.3)
+        until(start, 10.2)
         require(vision.poll() is None, "Vision exited before the recovery scene")
         vision.kill()
         vision.wait(timeout=2)
         print("Vision process exited")
-        countdown(first, deadline)
+        recover_guard(original)
         stamp, _, _, _ = phase(wire.ALERT_FAMILY, first)
         require(0 <= stamp - deadline <= 100, "Stillwatch missed its answer deadline")
         mark(f"state {first} ALERT_FAMILY")
-        print("Answer deadline met")
+        print(f"Answer deadline met: saved wait {wait} s")
         mark(f"alert {first} FAMILY", "notify.log")
         wait_for(lambda: alert_receipt(port, first), "The local family alert receipt did not arrive")
         print(f"Local family alert receipt: incident {first}")
@@ -254,7 +323,7 @@ def run():
         phase(wire.NORMAL)
         until(start, 34)
         third, _ = fall()
-        phase(wire.ALERT_FAMILY, third, limit=6)
+        phase(wire.ALERT_FAMILY, third, limit=ANSWER_WAIT + 1)
         mark(f"state {third} ALERT_FAMILY")
         phase(wire.ALERT_CONTACT, third, limit=8)
         mark(f"state {third} ALERT_CONTACT")
