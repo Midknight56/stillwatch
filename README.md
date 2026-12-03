@@ -84,7 +84,7 @@ cp "$sound_work/source/build/x86_64/sndrv-ctrl-virtio_snd.so" "$SW_VOICE_SOUND_D
 cp "$sound_work/source/conf/io_snd_virtio.conf" "$SW_VOICE_SOUND_DIR/"
 ```
 
-The full release test includes T6 on the secure image. Collect and export the base policy using [Prepare the secure test](BUILD.md#prepare-the-secure-test). Without the base policy the secure row is skipped. The guest needs access to its package feed for `python3-mediapipe-cpu` and `whisper.cpp`. T5 starts a local email sink and a local relay. It sends no real email. The test writes its results to `evidence/`. Read every row, including the secure row.
+The full release test includes T6 on the secure image. The gate collects the base policy for that row by itself into `build/policy/` ([Prepare the secure test](BUILD.md#prepare-the-secure-test)). The guest needs access to its package feed for `python3-mediapipe-cpu` and `whisper.cpp`. T5 starts a local email sink and a local relay. It sends no real email. The test writes its results to `evidence/`. Read every row, including the secure row.
 
 ```bash
 ./scripts/gate.sh

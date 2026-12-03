@@ -53,11 +53,20 @@ row() {
 
 secure_row() {
     local policy=${SW_T6_BASE_POLICY:-} reason detail command
+    if [[ -z "$policy" ]]; then
+        # No policy given: collect it once into build/policy (kept for later gates).
+        printf 'T6 secure policy command bash scripts/collect-policy.sh\n'
+        if bash scripts/collect-policy.sh >"$work/policy.log" 2>&1; then
+            policy=$PWD/build/policy/base.policy
+        else
+            printf 'T6 secure policy collection failed: %s\n' "$(tail -1 "$work/policy.log")"
+        fi
+    fi
     local build=(bash policy/build-image.sh "${policy:-BASE_POLICY}" "$work/secure" "$work/secure.key.pub")
     printf -v command '%q ' "${build[@]}"
     printf 'T6 secure build command %s\n' "$command"
     if [[ -z "$policy" ]]; then
-        reason='Set SW_T6_BASE_POLICY to the collected base policy'
+        reason='Base policy collection failed (bash scripts/collect-policy.sh)'
     elif [[ ! -r "$policy" ]]; then
         reason='The collected base policy is unavailable'
     elif ! ssh-keygen -q -t ed25519 -N '' -f "$work/secure.key"; then
