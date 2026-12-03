@@ -1,0 +1,7 @@
+PASS stale vision and silence send one family alert
+PASS pending family alert survives restart, times out and accepts matching ACK
+PASS freshness and quiet deadlines start the answer window
+PASS checking survives restart and matching FINE clears it
+PASS fall opens a new incident and matching HELP sends a family alert
+PASS malformed, late, future and replayed records leave snapshots intact
+PASS test machine is down

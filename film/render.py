@@ -148,7 +148,7 @@ def encode(movie, track, plan):
     captions = plan.captions
     card = gate_frame(plan.gate, captions[-1].text)
     setup = setup_frame(plan.setup, captions[-2].text)
-    plan.question.place(track, plan.question_at, captions[-1].end / 1000)
+    plan.question.place(track, plan.question_at, captions[-1].end / 1000, plan.reply, plan.reply_at)
     caption_index = 0
     with subprocess.Popen(
         ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",

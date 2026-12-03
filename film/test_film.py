@@ -203,6 +203,60 @@ class FilmTest(unittest.TestCase):
         self.frames[6][4] = ""
         self.assert_rejected("phone OK")
 
+    def spoken_receipts(self):
+        self.events[10:11] = [
+            [20.0, "Recorded reply placed: incident 2\r\n"],
+            [24.5, "Answer FINE: incident 2\r\nstate 0 NORMAL\r\n"
+                   "Guard closed incident 2\r\n"],
+        ]
+        self.frames[6][0] = 24.8
+        self.frames[6][2:5] = ["Normal", "", ""]
+        path = self.work / self.frames[6][1]
+        face = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 26)
+        image = Image.new("RGB", (430, 590), "white")
+        draw = ImageDraw.Draw(image)
+        draw.text((30, 20), "Stillwatch", font=face, fill="black")
+        draw.text((30, 100), "Normal", font=face, fill="black")
+        image.save(path)
+        self.save_receipts()
+        with wave.open(str(self.work / "spoken-reply.wav"), "wb") as track:
+            track.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+            track.writeframes(array("h", [3000, 0, -3000, 0] * 4000).tobytes())
+
+    def test_spoken_scene_renders_and_checks(self):
+        self.spoken_receipts()
+        result = self.render()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.run_step("check", self.terminal, self.captions, self.output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.output / "03-spoken-ok.png").is_file())
+
+    def test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap(self):
+        self.spoken_receipts()
+        for old, new, message in (
+            ("Recorded reply placed: incident 2", "Recorded reply placed: incident 1", "recorded reply"),
+            ("Answer FINE: incident 2", "Answer HELP: incident 2", "FINE"),
+            ("Answer FINE: incident 2", "Answer FINE: incident 1", "FINE"),
+            ("state 0 NORMAL", "state 0 UNKNOWN", "Normal"),
+        ):
+            with self.subTest(new=new):
+                original = [event[1] for event in self.events]
+                for event in self.events:
+                    event[1] = event[1].replace(old, new)
+                self.save_receipts()
+                result = self.run_step("check", self.terminal, self.captions, self.output)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                for event, line in zip(self.events, original):
+                    event[1] = line
+        for phase, feedback in (("Unknown", ""), ("Normal", "Your OK was received.")):
+            with self.subTest(phase=phase, feedback=feedback):
+                self.frames[6][2:5] = [phase, "", feedback]
+                self.save_receipts()
+                result = self.run_step("check", self.terminal, self.captions, self.output)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Normal", result.stderr)
+
     def test_rejects_mail_from_another_incident(self):
         self.events[-2][1] = self.events[-2][1].replace("inbox: incident 3", "inbox: incident 9")
         self.assert_rejected("local inbox")

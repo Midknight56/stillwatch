@@ -1,0 +1,73 @@
+Checked 1 audio files: mono, 16 bit, 16000 Hz
+$ ls /dev/snd
+controlC0
+pcmC0D0p
+pcmC0D1c
+pcmPreferredc
+pcmPreferredp
+virtio_mix
+$ arecord -l
+**** List of CAPTURE Hardware Devices ****
+card 0: Virtio Sound [Virtio Sound], device 1: virtio_capture [Virtio Capture]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+Exit: 0
+PASS The live family page showed Checking and Normal for all 10 runs with zero answer posts.
+Recorded reply placed: incident 1
+Answer FINE: incident 1
+state 0 NORMAL
+Guard closed incident 1
+Run 1: 6247 ms from rename to close. 7025 ms since check opened.
+Recorded reply placed: incident 2
+Answer FINE: incident 2
+state 0 NORMAL
+Guard closed incident 2
+Run 2: 6433 ms from rename to close. 7214 ms since check opened.
+Recorded reply placed: incident 3
+Answer FINE: incident 3
+state 0 NORMAL
+Guard closed incident 3
+Run 3: 6502 ms from rename to close. 7291 ms since check opened.
+Recorded reply placed: incident 4
+Answer FINE: incident 4
+state 0 NORMAL
+Guard closed incident 4
+Run 4: 6041 ms from rename to close. 6814 ms since check opened.
+Recorded reply placed: incident 5
+Answer FINE: incident 5
+state 0 NORMAL
+Guard closed incident 5
+Run 5: 6010 ms from rename to close. 6780 ms since check opened.
+Recorded reply placed: incident 6
+Answer FINE: incident 6
+state 0 NORMAL
+Guard closed incident 6
+Run 6: 6506 ms from rename to close. 7279 ms since check opened.
+Recorded reply placed: incident 7
+Answer FINE: incident 7
+state 0 NORMAL
+Guard closed incident 7
+Run 7: 6413 ms from rename to close. 7193 ms since check opened.
+Recorded reply placed: incident 8
+Answer FINE: incident 8
+state 0 NORMAL
+Guard closed incident 8
+Run 8: 7129 ms from rename to close. 7907 ms since check opened.
+Recorded reply placed: incident 9
+Answer FINE: incident 9
+state 0 NORMAL
+Guard closed incident 9
+Run 9: 6074 ms from rename to close. 6853 ms since check opened.
+Recorded reply placed: incident 10
+Answer FINE: incident 10
+state 0 NORMAL
+Guard closed incident 10
+Run 10: 6490 ms from rename to close. 7271 ms since check opened.
+PASS 10 linked replies. Median 6423 ms. Highest 7129 ms.
+
+$ arecord -D hw:0,1 --dump-hw-params -d 1 -c 2 -r 48000 -f S16_LE /tmp/stillwatch-mic-check.wav
+Recording WAVE '/tmp/stillwatch-mic-check.wav' : Signed 16 bit Little Endian, Rate 48000 Hz, Stereo
+The capture command did not return during the probe.
+$ ls -l /tmp/stillwatch-mic-check.wav
+44 bytes. The file held a WAV header and zero audio samples.
+The guest had a capture endpoint. The file audio setup did not deliver live microphone samples.

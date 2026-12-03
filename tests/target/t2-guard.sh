@@ -191,6 +191,8 @@ with open("t2-guard.log", "ab") as log:
         send(answer(checking[5], wire.FINE))
         assert state()[5:] == (0, wire.HEADER.unpack_from(fresh)[4] + FRESH, wire.NORMAL, fresh)
         assert alert() == before_alert
+        fine_line = f"Answer FINE: incident {checking[5]}"
+        assert fine_line in Path("guard.log").read_text().splitlines(), f"Missing {fine_line}"
         print("PASS checking survives restart and matching FINE clears it")
 
         fall = report(80, posture=wire.LYING, fall=1)
@@ -207,6 +209,9 @@ with open("t2-guard.log", "ab") as log:
         assert before <= helped[4] <= now() and helped[4] < fallen[6]
         assert helped[5:8] == (fallen[5], helped[4] + FAMILY_WAIT, wire.ALERT_FAMILY)
         check_alert(helped, wire.FAMILY)
+        answers = [line for line in Path("guard.log").read_text().splitlines()
+                   if line.startswith("Answer ")]
+        assert answers == [fine_line, f"Answer HELP: incident {fallen[5]}"], answers
         send(answer(fallen[5], wire.ACK))
         assert state()[5] == 0
         check_alert(state(), wire.NO_ALERT)

@@ -13,7 +13,7 @@ import tempfile
 from PIL import Image, ImageChops, ImageStat
 
 from render import POSE_AT, POSE_SIZE, extract_frame, pose_panel
-from timeline import FPS, PHONE_AT, PHONE_SIZE, SETUP_AT, SETUP_PANEL_SIZE, SIZE, UNWANTED, load
+from timeline import FPS, PHONE_AT, PHONE_SIZE, SETUP_AT, SETUP_PANEL_SIZE, SIZE, SPOKEN_SCENE, UNWANTED, load
 
 
 def decoded(path):
@@ -55,21 +55,29 @@ def check_audio(movie, plan):
         ["ffmpeg", "-nostdin", "-v", "error", "-i", movie, "-map", "0:a:0",
          "-f", "s16le", "-acodec", "pcm_s16le", "-ar", str(rate), "-ac", str(channels), "-"],
     )
-    start = round(plan.question_at * rate) * channels * 2
-    end = start + len(plan.question.samples)
-    if end > len(actual):
-        raise ValueError("The movie is missing the complete guest question")
-    # Audio encoding is lossy. Compare the source to the decoded, aligned signal.
-    reference = struct.iter_unpack("<h", plan.question.samples)
-    decoded_audio = struct.iter_unpack("<h", actual[start:end])
-    energy, discrepancy = 0, 0
-    for (source,), (sample,) in zip(reference, decoded_audio):
-        energy += source * source
-        discrepancy += (source - sample) ** 2
-    if not energy or discrepancy > energy * 0.40:
-        raise ValueError("The movie audio differs from the captured guest question")
+    passages = [(plan.question_at, plan.question, "guest question")]
+    if plan.reply is not None:
+        passages.append((plan.reply_at, plan.reply, "recorded reply"))
     margin = rate * channels // 4
-    outside = actual[:max(0, start - margin)] + actual[end + margin:]
+    outside = bytearray()
+    previous = 0
+    for at, passage, name in passages:
+        start = round(at * rate) * channels * 2
+        end = start + len(passage.samples)
+        if end > len(actual):
+            raise ValueError(f"The movie is missing the complete {name}")
+        # Audio encoding is lossy. Compare the source to the decoded, aligned signal.
+        reference = struct.iter_unpack("<h", passage.samples)
+        decoded_audio = struct.iter_unpack("<h", actual[start:end])
+        energy, discrepancy = 0, 0
+        for (source,), (sample,) in zip(reference, decoded_audio):
+            energy += source * source
+            discrepancy += (source - sample) ** 2
+        if not energy or discrepancy > energy * 0.40:
+            raise ValueError(f"The movie audio differs from the captured {name}")
+        outside.extend(actual[previous:max(0, start - margin)])
+        previous = end + margin
+    outside.extend(actual[previous:])
     if any(abs(value) > 192 for (value,) in struct.iter_unpack("<h", outside)):
         raise ValueError("Unexpected sound outside the guest question")
 
@@ -97,12 +105,16 @@ def check(capture, captions, output):
                         "ANSWER COUNTDOWN", "ANSWER DEADLINE MET SAVED WAIT",
                         f"LOCAL FAMILY ALERT RECEIPT INCIDENT {plan.recovery_incident}"),
         "03-phone-ok": ("GUARD CLOSED INCIDENT",),
+        SPOKEN_SCENE: (f"RECORDED REPLY PLACED INCIDENT {plan.reply_incident}",
+                       f"ANSWER FINE INCIDENT {plan.reply_incident}",
+                       f"GUARD CLOSED INCIDENT {plan.reply_incident}"),
         "04-inbox": ("LOCAL INBOX", "SAM HOME LOCAL", "SUBJECT STILLWATCH ALERT"),
     }
     phone_words = {
         "01-opening": ("STILLWATCH", "CHECKING"),
         "02-recovery": ("FAMILY ALERT", f"INCIDENT {plan.recovery_incident}"),
         "03-phone-ok": ("YOUR OK WAS RECEIVED",),
+        SPOKEN_SCENE: ("NORMAL",),
         "04-inbox": ("CONTACT ALERT",),
     }
     with tempfile.TemporaryDirectory(prefix="stillwatch-check-") as temporary:
@@ -131,7 +143,8 @@ def check(capture, captions, output):
                 posture, bones = source[-2:]
                 pose = check_panel(image, POSE_AT, POSE_SIZE, pose_panel(posture, bones), "pose")
                 require(pose, ("CAMERA POSE", "LYING"), name)
-    print("PASS Opening, guest sound, recovery, phone OK, local inbox, gate and stills checked.")
+    answer = "spoken OK" if plan.reply is not None else "phone OK"
+    print(f"PASS Opening, guest sound, recovery, {answer}, local inbox, gate and stills checked.")
 
 
 if __name__ == "__main__":

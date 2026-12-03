@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import sys
@@ -164,10 +165,10 @@ def recover_guard(original):
     countdown(incident, deadline)
 
 
-def camera(cleanup):
+def camera(cleanup, script="film-reports.csv"):
     camera_process = launch(cleanup, "camera", "./sw-camera")
     vision = launch(cleanup, "vision", "./sw-local", sys.executable, "-Bu",
-                    "fixture.py", "film-reports.csv")
+                    "fixture.py", script)
     return camera_process, vision
 
 
@@ -193,6 +194,39 @@ def fall():
     require(deadline - stamp == ANSWER_WAIT * 1000, "The saved answer wait was not applied")
     mark(f"state {incident} CHECKING")
     return incident, deadline
+
+
+def spoken_script():
+    script = Path("spoken-reports.csv")
+    header, standing, fall_report, *_ = Path("film-reports.csv").read_text().splitlines()
+    script.write_text("\n".join([header, standing, fall_report] + ["LYING,0,NO_OBJECT,92"] * 30) + "\n")
+    return str(script)
+
+
+def spoken_reply(incident, deadline, refresh):
+    folder = Path("voice-replies")
+    folder.mkdir(mode=0o700, exist_ok=True)
+    staged = folder / "incoming.wav"
+    shutil.copyfile("spoken-reply.wav", staged)
+    require(state()[1:] == (incident, deadline, wire.CHECKING), "The recorded reply needs an open check")
+    placed = now_ms()
+    staged.replace(folder / f"{incident}.wav")
+    print(f"Recorded reply placed: incident {incident}")
+
+    next_pose = placed + 500
+    while now_ms() < deadline:
+        stamp, live_id, _, status = state()
+        if live_id == 0 and status == wire.NORMAL:
+            mark(f"Answer FINE: incident {incident}")
+            mark("state 0 NORMAL")
+            print(f"Guard closed incident {incident}")
+            return stamp - placed
+        require(live_id == incident and status == wire.CHECKING, "The recorded reply did not close its check")
+        if now_ms() >= next_pose:
+            refresh()
+            next_pose = now_ms() + 500
+        time.sleep(0.025)
+    raise ValueError("The recorded reply did not fit the answer wait")
 
 
 def countdown(incident, deadline):
@@ -264,6 +298,7 @@ def setup(cleanup):
 
 def run():
     start = time.monotonic()
+    spoken = Path("spoken-reply.wav").is_file()
     print("Starting Stillwatch")
     with ExitStack() as cleanup:
         port = setup(cleanup)
@@ -309,14 +344,24 @@ def run():
         until(start, 14)
         acknowledge(first)
         close(camera_process)
-        camera(cleanup)
+        camera_process, vision = camera(cleanup, spoken_script() if spoken else "film-reports.csv")
         until(start, 18)
         frame()
         phase(wire.NORMAL)
         until(start, 19)
-        second, _ = fall()
-        wait_for(lambda: state()[1] == 0, "The family page did not close the check", 4.8)
-        print(f"Guard closed incident {second}")
+        second, deadline = fall()
+        if spoken:
+            until(start, 19.75)
+            spoken_reply(second, deadline, frame)
+            while time.monotonic() < start + 32:
+                frame()
+                time.sleep(0.5)
+            close(camera_process)
+            close(vision)
+            camera(cleanup)
+        else:
+            wait_for(lambda: state()[1] == 0, "The family page did not close the check", 4.8)
+            print(f"Guard closed incident {second}")
 
         until(start, 33)
         frame()

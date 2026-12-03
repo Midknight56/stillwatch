@@ -1,0 +1,8 @@
+PASS stale vision and silence send one family alert
+PASS pending family alert survives restart, times out and accepts matching ACK
+PASS freshness and quiet deadlines start the answer window
+Traceback (most recent call last):
+  File "/data/var/tmp/stillwatch/t2.py", line 168, in <module>
+    assert fine_line in Path("guard.log").read_text().splitlines(), f"Missing {fine_line}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Missing Answer FINE: incident 2

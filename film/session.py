@@ -122,6 +122,7 @@ def record_phone(page, family, setup, session, terminal, output, frames):
     if not session.started.wait(timeout=3):
         raise ValueError("The terminal clock did not start")
     tapped = False
+    spoken = (output / "spoken-reply.wav").is_file()
     setup_saved = False
     while True:
         started = session.elapsed()
@@ -132,7 +133,7 @@ def record_phone(page, family, setup, session, terminal, output, frames):
         at = session.elapsed()
         if status == page_state(page):
             save_phone(output, frames, at, status, pixels)
-            if not tapped and 21 <= at < 23 and status[:2] == ["Checking", "2"]:
+            if not spoken and not tapped and 21 <= at < 23 and status[:2] == ["Checking", "2"]:
                 tap_ok(page, family, "2")
                 tapped = True
         if at >= END:
@@ -141,7 +142,7 @@ def record_phone(page, family, setup, session, terminal, output, frames):
             record_setup(page.context.browser, setup, output)
             setup_saved = True
         time.sleep(max(0, started + POLL - session.elapsed()))
-    if not tapped:
+    if not spoken and not tapped:
         raise ValueError("The phone OK was outside its scene")
     (output / "phone.json").write_text(json.dumps(frames) + "\n", encoding="utf-8")
 

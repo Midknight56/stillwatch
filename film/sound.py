@@ -4,6 +4,7 @@
 
 from dataclasses import dataclass
 import struct
+import subprocess
 import wave
 
 
@@ -17,7 +18,7 @@ class Question:
         channels, width, rate = self.params
         return len(self.samples) / (channels * width * rate)
 
-    def place(self, target, second, duration):
+    def place(self, target, second, duration, reply=None, reply_at=None):
         channels, width, rate = self.params
         frame = b"\0" * (channels * width)
         start = round(second * rate)
@@ -26,7 +27,31 @@ class Question:
             raise ValueError("The guest question runs past the film")
         with wave.open(str(target), "wb") as stream:
             stream.setparams((*self.params, 0, "NONE", "not compressed"))
-            stream.writeframes(frame * start + self.samples + frame * tail)
+            stream.writeframes(frame * start + self.samples)
+            if reply is not None:
+                gap = round(reply_at * rate) - start - len(self.samples) // len(frame)
+                tail -= gap + len(reply.samples) // len(frame)
+                if gap < 0 or tail < 0:
+                    raise ValueError("The recorded reply overlaps the question or runs past the film")
+                stream.writeframes(frame * gap + reply.samples)
+            stream.writeframes(frame * tail)
+
+
+def recorded_reply(path, params):
+    with wave.open(str(path), "rb") as stream:
+        frames = stream.getnframes()
+        if stream.getparams()[:3] != (1, 2, 16000) or not 0 < frames <= 96000:
+            raise ValueError("Expected a mono 16 bit recorded reply at 16000 Hz, up to six seconds")
+        samples = stream.readframes(frames)
+        if len(samples) != frames * 2 or not any(samples):
+            raise ValueError("The recorded reply is empty or silent")
+    if params != (1, 2, 16000):
+        channels, _, rate = params
+        samples = subprocess.check_output(
+            ["ffmpeg", "-nostdin", "-v", "error", "-i", path, "-f", "s16le",
+             "-acodec", "pcm_s16le", "-ar", str(rate), "-ac", str(channels), "-"],
+        )
+    return Question(params, samples)
 
 
 def first_question(path):
