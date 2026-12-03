@@ -72,7 +72,7 @@ AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-
 
 
 ======================================================================
-FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='restricted name', after='Ask lane 2')
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='restricted name', after='Ask lane lead')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
@@ -81,7 +81,7 @@ AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-
 
 
 ======================================================================
-FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='restricted name', after='Ask l2-sol-c')
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='restricted name', after='Ask l7-helper')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input

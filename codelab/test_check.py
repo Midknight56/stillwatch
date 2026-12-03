@@ -61,8 +61,8 @@ class LabCheck(unittest.TestCase):
             ("../../BUILD.md", "../../absent.md", "missing repo file"),
             ("Keep the guard running", "Keep the guard check-in running", "dash between words"),
             ("Keep the guard running", "The AI runs here", "restricted name"),
-            ("Keep the guard running", "Ask lane 2", "restricted name"),
-            ("Keep the guard running", "Ask l2-sol-c", "restricted name"),
+            ("Keep the guard running", "Ask lane lead", "restricted name"),
+            ("Keep the guard running", "Ask l7-helper", "restricted name"),
         )
         for before, after, message in cases:
             with self.subTest(message=message, after=after):

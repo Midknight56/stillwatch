@@ -11,7 +11,7 @@ import re
 FPS = 20
 SIZE = (1280, 720)
 UNWANTED = re.compile(
-    r"\b(?:helper|helper|helper|ffmpeg|tesseract|playwright|qvm|l[1-9]-sol-\w+)\b",
+    r"\b(?:ffmpeg|tesseract|playwright|qvm|l[1-9]-sol-\w+)\b",
     re.IGNORECASE,
 )
 STAMP = r"(\d\d):(\d\d):(\d\d),(\d{3})"

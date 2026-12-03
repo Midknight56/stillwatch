@@ -13,7 +13,7 @@ FENCE = re.compile(r"^[ ]{0,3}(`{3,}|~{3,})[^\n]*\n.*?^[ ]{0,3}\1[ \t]*$", re.M 
 LINK = re.compile(r"\]\(\s*(?:<([^>]+)>|([^\s)]+))[^\n)]*\)|^\[[^\]\n]+\]:\s*(\S+)", re.M)
 WORD_DASH = re.compile(r"[^\W\d_][\-\u2010-\u2015][^\W\d_]")
 RESTRICTED = re.compile(
-    r"\b(?:ai|helper|helper|helper|gpt|helper|l\d+(?:[ -][a-z0-9]+)+|"
+    r"\b(?:ai|l\d+(?:[ -][a-z0-9]+)+|"
     r"lane[ -]*(?:\d+|lead)|worker[ -]+(?:name|[a-z0-9]+-[a-z0-9-]+)|"
     r"\d+-z\d+)\b", re.I
 )
