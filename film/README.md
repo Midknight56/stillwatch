@@ -13,7 +13,7 @@ The film runs for 72 seconds. It uses one guest, one live phone page and three c
 
 The first ten seconds preview the recovery check. The replay keeps the pace of the original take. The question comes from the guest sound card. The phone frames come from the live family page. The terminal shows the guest's text in the order received.
 
-The camera feeds the same standing and fall inputs used in the first film. The record shows three distinct checks. The first alert is acknowledged locally to start the next check. The family page offers OK while a check is open. The recorder taps it on Alex's behalf during the next check. The last check uses the local mail inbox and the address sam@example.com.
+The camera feeds the same standing and fall inputs used in the first film. The record shows three distinct checks. The first alert is acknowledged locally to start the next check. The family page offers OK while a check is open. The recorder taps it on Alex's behalf during the next check. The last check uses the local mail inbox and the address sam@home.local.
 
 The T6 totals come from the [latest report with both T6 results](../evidence/gate-20261202-182208.md). The [newest report](../evidence/gate-20261202-190312.md) supplies T8. The card dates each result so the runs can be found.
 

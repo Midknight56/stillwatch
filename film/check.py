@@ -85,7 +85,7 @@ def check(capture, captions, output):
         "02-question": ("QUESTION PLAYBACK STARTED",),
         "03-recovery": ("VISION PROCESS EXITED", "ANSWER COUNTDOWN", "ANSWER DEADLINE MET"),
         "04-phone-ok": ("GUARD CLOSED INCIDENT",),
-        "05-inbox": ("LOCAL INBOX", "SAM EXAMPLE COM", "SUBJECT STILLWATCH ALERT"),
+        "05-inbox": ("LOCAL INBOX", "SAM HOME LOCAL", "SUBJECT STILLWATCH ALERT"),
     }
     phone_words = {
         "01-opening": ("STILLWATCH", "FAMILY ALERT"),

@@ -220,7 +220,7 @@ def proof_times(events, phone):
     terminal.line(f"state {mail_id} ALERT_FAMILY", "Show the last family alert")
     contact, _ = terminal.line(f"state {mail_id} ALERT_CONTACT", "Show the contact escalation")
     terminal.line(f"Local inbox: incident {mail_id}", "Show the local inbox for the last incident")
-    terminal.line(r"To: sam@example\.com", "Show the chosen contact in the local inbox")
+    terminal.line(r"To: sam@home\.local", "Show the chosen contact in the local inbox")
     terminal.line(r"Subject: Stillwatch alert", "Show the live local inbox subject")
     mail, _ = terminal.line(r"The family did not answer a Stillwatch alert\.[^\r\n]*", "Show the live local inbox message")
     contact_page = phone_match(phone, "Emergency contact alert", mail_id, contact - 0.5, 100,

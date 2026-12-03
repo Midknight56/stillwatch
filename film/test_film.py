@@ -45,7 +45,7 @@ class FilmTest(unittest.TestCase):
             [34.1, "state 3 CHECKING\r\n"],
             [39.2, "state 3 ALERT_FAMILY\r\n"],
             [46.2, "state 3 ALERT_CONTACT\r\n"],
-            [47.3, "Local inbox: incident 3\r\nTo: sam@example.com\r\n"
+            [47.3, "Local inbox: incident 3\r\nTo: sam@home.local\r\n"
                    "Subject: Stillwatch alert\r\nThe family did not answer a Stillwatch alert.\r\n"],
             [55.0, "QNX# "],
         ]

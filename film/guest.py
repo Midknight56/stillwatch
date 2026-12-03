@@ -19,7 +19,7 @@ import sw_msgs as wire
 from web_setup import store_setup
 
 
-EMAIL = "sam@example.com"
+EMAIL = "sam@home.local"
 LOCAL_HTTP = build_opener(ProxyHandler({}))
 
 
