@@ -1,0 +1,112 @@
+FFFFFFFFFFFF
+======================================================================
+FAIL: test_empty_file (__main__.LabCheck.test_empty_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 48, in test_empty_file
+    self.assertEqual(result.returncode, 1, result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='missing metadata: authors', after='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='id must match', after='id: wrong')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='exactly one level', after='tags: beginner, advanced')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='missing Duration', after='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='missing repo file', after='../../absent.md')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='dash between words', after='Keep the guard check-in running')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='restricted name', after='The AI runs here')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='restricted name', after='Ask lane 2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_bad_input (__main__.LabCheck.test_rejects_bad_input) (message='restricted name', after='Ask l2-sol-c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 70, in test_rejects_bad_input
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_wrong_filename (__main__.LabCheck.test_rejects_wrong_filename)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 75, in test_rejects_wrong_filename
+    self.assertIn("id must match", result.stdout)
+AssertionError: 'id must match' not found in ''
+
+======================================================================
+FAIL: test_valid_lab (__main__.LabCheck.test_valid_lab)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/test_check.py", line 53, in test_valid_lab
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 2 != 0 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.175s
+
+FAILED (failures=12)

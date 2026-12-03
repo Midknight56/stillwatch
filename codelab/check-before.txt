@@ -1,0 +1,14 @@
+FAIL missing metadata: summary
+FAIL missing metadata: id
+FAIL missing metadata: categories
+FAIL missing metadata: tags
+FAIL missing metadata: status
+FAIL missing metadata: published
+FAIL missing metadata: authors
+FAIL id must match the folder and file name
+FAIL tags must include exactly one level
+FAIL status must be Published
+FAIL authors must be Adrian Ferguson
+FAIL published must be a date in YYYY-MM-DD form
+FAIL missing required title
+FAIL no steps found
