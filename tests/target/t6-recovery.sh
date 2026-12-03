@@ -124,5 +124,8 @@ guest_root "sh /tmp/t6/t6-install.sh $mode $port $relay_port $pose"
 if ! guest_root 'cd /tmp/stillwatch && python3 -Bu t6-privacy.py' ||
    ! QVM_TIMEOUT=1200 guest_root "cd /tmp/stillwatch && python3 -Bu t6-matrix.py $relay_port $trials"; then
     guest_root 'head -35 /tmp/t6-monitor.log; if waitfor /dev/slm-stillwatch 5; then slmctl -n /dev/slm-stillwatch "active -v"; fi' >&2 || :
+    # Keep the guest's own view of the failure: system log lines of the parts and the load at that moment.
+    printf 'Active test machines at failure: %s\n' "$("$root/tools/qvm" list 2>/dev/null | grep -c ' active')" >&2
+    guest_root 'slog2info 2>/dev/null | grep -i -E "vision|guard|camera|frame" | tail -60; pidin -f an 2>/dev/null | grep -E "python3|sw-" | head -20' >&2 || :
     exit 1
 fi
