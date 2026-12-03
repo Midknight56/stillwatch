@@ -1,0 +1,75 @@
+Reply SHA256: 3762a9384e425d7163b26bc84064922347e6efa4c639eccccaf9531f3a2ae837
+PASS Setup page saved and displayed an answer wait of 10 seconds after reload.
+PAGE 1: Checking, then Normal with the incident and OK button hidden.
+PAGE 2: Checking, then Normal with the incident and OK button hidden.
+PAGE 3: Checking, then Normal with the incident and OK button hidden.
+PAGE 4: Checking, then Normal with the incident and OK button hidden.
+PAGE 5: Checking, then Normal with the incident and OK button hidden.
+PAGE 6: Checking, then Normal with the incident and OK button hidden.
+PAGE 7: Checking, then Normal with the incident and OK button hidden.
+PAGE 8: Checking, then Normal with the incident and OK button hidden.
+PAGE 9: Checking, then Normal with the incident and OK button hidden.
+PAGE 10: Checking, then Normal with the incident and OK button hidden.
+PASS The family page sent zero answer posts.
+CHECK 1: stamp 31437, deadline 41437, wait 10000 ms
+Recorded reply placed: incident 1
+Answer FINE: incident 1
+state 0 NORMAL
+Guard closed incident 1
+RESULT 1: rename to FINE 6016 ms, rename to close 6016 ms, deadline margin 3231 ms
+CHECK 2: stamp 39073, deadline 49073, wait 10000 ms
+Recorded reply placed: incident 2
+Answer FINE: incident 2
+state 0 NORMAL
+Guard closed incident 2
+RESULT 2: rename to FINE 6558 ms, rename to close 6558 ms, deadline margin 2679 ms
+CHECK 3: stamp 47259, deadline 57259, wait 10000 ms
+Recorded reply placed: incident 3
+Answer FINE: incident 3
+state 0 NORMAL
+Guard closed incident 3
+RESULT 3: rename to FINE 6730 ms, rename to close 6730 ms, deadline margin 2514 ms
+CHECK 4: stamp 55613, deadline 65613, wait 10000 ms
+Recorded reply placed: incident 4
+Answer FINE: incident 4
+state 0 NORMAL
+Guard closed incident 4
+RESULT 4: rename to FINE 5885 ms, rename to close 5885 ms, deadline margin 3359 ms
+CHECK 5: stamp 63133, deadline 73133, wait 10000 ms
+Recorded reply placed: incident 5
+Answer FINE: incident 5
+state 0 NORMAL
+Guard closed incident 5
+RESULT 5: rename to FINE 5517 ms, rename to close 5517 ms, deadline margin 3720 ms
+CHECK 6: stamp 70279, deadline 80279, wait 10000 ms
+Recorded reply placed: incident 6
+Answer FINE: incident 6
+state 0 NORMAL
+Guard closed incident 6
+RESULT 6: rename to FINE 6258 ms, rename to close 6258 ms, deadline margin 2981 ms
+CHECK 7: stamp 78164, deadline 88164, wait 10000 ms
+Recorded reply placed: incident 7
+Answer FINE: incident 7
+state 0 NORMAL
+Guard closed incident 7
+RESULT 7: rename to FINE 6056 ms, rename to close 6056 ms, deadline margin 3182 ms
+CHECK 8: stamp 85848, deadline 95848, wait 10000 ms
+Recorded reply placed: incident 8
+Answer FINE: incident 8
+state 0 NORMAL
+Guard closed incident 8
+RESULT 8: rename to FINE 6142 ms, rename to close 6142 ms, deadline margin 3096 ms
+CHECK 9: stamp 93624, deadline 103624, wait 10000 ms
+Recorded reply placed: incident 9
+Answer FINE: incident 9
+state 0 NORMAL
+Guard closed incident 9
+RESULT 9: rename to FINE 6169 ms, rename to close 6169 ms, deadline margin 3068 ms
+CHECK 10: stamp 101421, deadline 111421, wait 10000 ms
+Recorded reply placed: incident 10
+Answer FINE: incident 10
+state 0 NORMAL
+Guard closed incident 10
+RESULT 10: rename to FINE 8118 ms, rename to close 8118 ms, deadline margin 1121 ms
+PASS 10 matching FINE replies closed before the saved answer deadline.
+PASS The proof machine is down.
