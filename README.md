@@ -27,6 +27,18 @@ restart, and the guard does not wait for it.
 
 The result: T6 forced 600 restarts on each image and every alert went out with its deadline kept ([stock](tests/target/t6-after-stock.txt), [secure](tests/target/t6-after-typed.txt)). With vision busy, the guard's countdown error was 6 ms or less over 1,000 falls in the newest full release test ([T8](evidence/t8-gate-20261203.txt)).
 
+## Try the demo
+
+From this folder in Ubuntu, with a C compiler, Make and Python installed, run:
+
+```bash
+make demo
+```
+
+Open the printed family page address when it appears. Watch the pose go from standing to lying as the check starts. Tap **I'm OK** during the check, or wait for the family alert and then the emergency contact alert. Press Ctrl+C to stop. Run the command again for a fresh check.
+
+The host demo uses the portable guard and the real family page with scripted pose input. It needs no guest, webcam, sound or external mail service.
+
 ## Run it
 
 Use Ubuntu 24.04 in WSL on Windows. Install the QNX Software Development Platform 8.0 at `~/qnx800` and the QNX 8.0 Quick Start image for QEMU on x86_64. Install Git and Node.js on Windows. The relay test uses Node.js 22.12.0 or newer and its bundled npm. The render script needs Blender 5.2 on Windows. See [BUILD.md](BUILD.md) for paths and setup, and [versions](evidence/sources.md).

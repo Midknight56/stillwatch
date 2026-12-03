@@ -51,6 +51,8 @@ if machine_active; then
     echo 'Choose a machine name that is free.' >&2
     exit 1
 fi
+active=$("$qvm" list | awk '$2 == "active" {count++} END {print count+0}')
+(( active <= 10 )) || { echo 'Wait for a free test machine slot.' >&2; exit 1; }
 exec 9>/tmp/qnx-browser.lock
 flock -n 9 || { echo 'Choose a free browser slot.' >&2; exit 1; }
 free_kb=$(powershell.exe -NoProfile -NonInteractive -Command '(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory' | tr -d '\r')
@@ -71,7 +73,7 @@ if ! make TARGET="$work/parts" qnx >"$take/build.log" 2>&1; then
 fi
 touch "$work/fresh"
 owned=1
-if ! "$qvm" up "$machine" --sound >"$take/boot.log" 2>&1; then
+if ! QVM_MAX=11 "$qvm" up "$machine" --sound >"$take/boot.log" 2>&1; then
     if grep -q 'is already up' "$take/boot.log"; then owned=0; fi
     echo 'See boot.log in the take folder.' >&2
     exit 1
@@ -84,8 +86,8 @@ QVM_TIMEOUT=30 "$qvm" sudo "$machine" 'io-snd -c /tmp/io_snd_virtio.conf </dev/n
 cp film/guest.sh "$work/demo.sh"
 "$qvm" ssh "$machine" 'umask 077 && mkdir /tmp/stillwatch-film /tmp/stillwatch-film/audio'
 "$qvm" put "$machine" "$work"/parts/sw-{camera,guard,local,notify} "$work/demo.sh" \
-    film/{guest.py,player.sh,film-reports.csv} src/common/sw_msgs.py src/vision/sw-vision.py src/voice/sw-voice \
-    src/web/*.{py,html,js,css} src/notify/tests/smtp.py tests/target/{t0-reports.csv,t6-relay.py} \
+    film/{guest.py,fixture.py,player.sh,film-reports.csv} src/common/sw_msgs.py src/voice/sw-voice \
+    src/web/*.{py,html,js,css} src/notify/tests/smtp.py tests/target/t6-relay.py \
     /tmp/stillwatch-film/
 "$qvm" put "$machine" src/voice/audio/question[1-4].wav /tmp/stillwatch-film/audio/
 "$qvm" ssh "$machine" 'cd /tmp/stillwatch-film && chmod 700 sw-camera sw-guard sw-local sw-notify player.sh'

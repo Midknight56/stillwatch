@@ -32,8 +32,8 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'se
 
 
 class Service:
-    def __init__(self, data_dir, room, family_origin, guard_log):
-        self.observer = Observer(data_dir, guard_log)
+    def __init__(self, data_dir, room, family_origin, guard_log, *, observer=None):
+        self.observer = observer if observer is not None else Observer(data_dir, guard_log)
         self.room = room
         self.family_origin = family_origin
         self.setup_lock = threading.Lock()
@@ -162,6 +162,27 @@ class ViewHandler(BaseHTTPRequestHandler):
         self.json(200, {"saved": True})
 
 
+def serve(service, family_port, setup_port, ready=None):
+    with ThreadingHTTPServer(("127.0.0.1", family_port), partial(ViewHandler, "family", service)) as family:
+        with ThreadingHTTPServer(("127.0.0.1", setup_port), partial(ViewHandler, "setup", service)) as setup:
+            stop = threading.Event()
+            observer = threading.Thread(target=service.observer.run, args=(stop,))
+            local_setup = threading.Thread(target=setup.serve_forever, daemon=True)
+            observer.start()
+            local_setup.start()
+            try:
+                if ready:
+                    ready(family.server_port)
+                family.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                stop.set()
+                setup.shutdown()
+                local_setup.join()
+                observer.join()
+
+
 def main():
     directory = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
@@ -181,22 +202,7 @@ def main():
     os.umask(0o077)
     service = Service(args.data_dir, args.room or args.data_dir / "room.json", args.family_origin,
                       args.guard_log)
-    with ThreadingHTTPServer(("127.0.0.1", args.port), partial(ViewHandler, "family", service)) as family:
-        with ThreadingHTTPServer(("127.0.0.1", args.setup_port), partial(ViewHandler, "setup", service)) as setup:
-            stop = threading.Event()
-            observer = threading.Thread(target=service.observer.run, args=(stop,))
-            local_setup = threading.Thread(target=setup.serve_forever, daemon=True)
-            observer.start()
-            local_setup.start()
-            try:
-                family.serve_forever()
-            except KeyboardInterrupt:
-                pass
-            finally:
-                stop.set()
-                setup.shutdown()
-                local_setup.join()
-                observer.join()
+    serve(service, args.port, args.setup_port)
 
 
 if __name__ == "__main__":

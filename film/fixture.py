@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Adrian Ferguson
+"""Turn scripted camera notes into pose reports for the film and host demo."""
+
+import csv
+import os
+import sys
+
+import sw_msgs as wire
+
+
+STANDING = {
+    0: (500, 205), 7: (470, 222), 8: (530, 222),
+    11: (440, 315), 12: (560, 312), 13: (408, 408), 14: (583, 409),
+    15: (407, 503), 16: (587, 505), 23: (463, 516), 24: (539, 516),
+    25: (461, 659), 26: (546, 657), 27: (455, 809), 28: (552, 805),
+    31: (434, 837), 32: (576, 827),
+}
+LYING = {
+    0: (203, 650), 7: (221, 629), 8: (221, 671),
+    11: (310, 608), 12: (304, 688), 13: (348, 570), 14: (354, 746),
+    15: (410, 558), 16: (416, 754), 23: (502, 624), 24: (510, 686),
+    25: (648, 639), 26: (639, 723), 27: (782, 652), 28: (777, 740),
+    31: (806, 636), 32: (816, 741),
+}
+POSES = {"STANDING": (wire.STANDING, STANDING), "LYING": (wire.LYING, LYING)}
+
+
+def report(row, sequence, stamp):
+    posture, joints = POSES[row["posture"]]
+    missing = (wire.MISSING_POINT,) * 2
+    points = [value for index in range(wire.POINT_COUNT) for value in joints.get(index, missing)]
+    return wire.REPORT_RECORD.pack(
+        wire.REPORT_RECORD.size, wire.REPORT, wire.VERSION, sequence, stamp,
+        posture, int(row["fall"]), wire.NO_OBJECT, int(row["confidence"]), *points,
+    )
+
+
+def play(path):
+    with open(path, newline="") as script, open(wire.FRAME_FIFO, "rb") as frames:
+        rows = iter(csv.DictReader(script))
+        guard = wire.open_device(wire.DEVICE, os.O_WRONLY)
+        try:
+            while note := frames.read(wire.FRAME_RECORD.size):
+                size, kind, version, sequence, stamp, length, width, height = wire.FRAME_RECORD.unpack(note)
+                if (size, kind, version, length, width, height) != (
+                        wire.FRAME_RECORD.size, wire.FRAME, wire.VERSION, 0, 0, 0):
+                    raise ValueError("Invalid camera note")
+                row = next(rows, None)
+                if row is None:
+                    raise ValueError("More camera notes than fixture poses")
+                payload = report(row, sequence, stamp)
+                if os.write(guard, payload) != len(payload):
+                    raise OSError("Incomplete pose report")
+        finally:
+            os.close(guard)
+
+
+if __name__ == "__main__":
+    play(sys.argv[1])

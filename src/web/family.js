@@ -107,8 +107,10 @@ function updateButton() {
 
 function render(state) {
     current = state;
-    updateText(element("health"), state.health);
-    element("health").dataset.health = healthStyles[state.health] || "waiting";
+    const health = state.incident !== "0" && state.health === "Last pose is old"
+        ? "Camera paused" : state.health;
+    updateText(element("health"), health);
+    element("health").dataset.health = healthStyles[health] || "waiting";
     updateText(element("phase"), state.state);
     element("phase").dataset.active = state.incident !== "0";
     element("incident").hidden = state.incident === "0";

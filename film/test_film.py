@@ -15,6 +15,7 @@ import wave
 
 from PIL import Image, ImageDraw, ImageFont
 
+from layout import SETUP_SIZE
 
 FILM = Path(__file__).resolve().parent
 ROOT = FILM.parent
@@ -50,18 +51,21 @@ class FilmTest(unittest.TestCase):
             [55.0, "QNX# "],
         ]
         self.frames = [
-            [0, "phone/0000.png", "Unknown", "", ""],
-            [3.5, "phone/0001.png", "Checking", "1", ""],
-            [8.8, "phone/0002.png", "Family alert", "1", ""],
-            [19.5, "phone/0003.png", "Checking", "2", ""],
-            [21.8, "phone/0004.png", "Unknown", "", "Your OK was received."],
-            [34.6, "phone/0005.png", "Checking", "3", "Your OK was received."],
-            [46.8, "phone/0006.png", "Emergency contact alert", "3", "Your OK was received."],
-            [55.5, "phone/0007.png", "Emergency contact alert", "3", "Your OK was received."],
+            [0, "phone/0000.png", "Unknown", "", "", "No pose yet", []],
+            [2.2, "phone/0008.png", "Normal", "", "", "Standing",
+             [[480, y, 500, y + 100] for y in range(250, 750, 100)]],
+            [3.5, "phone/0001.png", "Checking", "1", "", "Lying",
+             [[x, 640, x + 100, 660] for x in range(250, 750, 100)]],
+            [8.8, "phone/0002.png", "Family alert", "1", "", "Lying", []],
+            [19.5, "phone/0003.png", "Checking", "2", "", "Lying", []],
+            [21.8, "phone/0004.png", "Unknown", "", "Your OK was received.", "Lying", []],
+            [34.6, "phone/0005.png", "Checking", "3", "", "Lying", []],
+            [46.8, "phone/0006.png", "Emergency contact alert", "3", "", "Lying", []],
+            [55.5, "phone/0007.png", "Emergency contact alert", "3", "", "Lying", []],
         ]
         (self.work / "phone").mkdir()
         face = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 26)
-        for _, frame, phase, incident, feedback in self.frames:
+        for _, frame, phase, incident, feedback, *_ in self.frames:
             image = Image.new("RGB", (430, 590), "white")
             draw = ImageDraw.Draw(image)
             draw.text((30, 20), "Stillwatch", font=face, fill="black")
@@ -70,6 +74,11 @@ class FilmTest(unittest.TestCase):
                 draw.text((30, 150), f"Incident {incident}", font=face, fill="black")
             draw.text((30, 200), feedback, font=face, fill="black")
             image.save(self.work / frame)
+        image = Image.new("RGB", SETUP_SIZE, "white")
+        draw = ImageDraw.Draw(image)
+        for index, label in enumerate(("Home setup", "Room zones", "Contacts", "Quiet hours", "Answer wait")):
+            draw.text((30, 20 + 80 * index), label, font=face, fill="black")
+        image.save(self.work / "setup.png")
         self.gate = self.work / "gate"
         self.gate.mkdir()
         for report in (ROOT / "evidence").glob("gate-*.md"):
@@ -109,10 +118,10 @@ class FilmTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         result = self.run_step("check", self.terminal, self.captions, self.output)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for stem in ("01-opening", "02-question", "03-recovery", "04-phone-ok",
-                     "05-inbox", "06-gate"):
+        for stem in ("01-opening", "02-recovery", "03-phone-ok", "04-inbox",
+                     "05-setup", "06-gate"):
             self.assertTrue((self.output / f"{stem}.png").is_file(), stem)
-        (self.output / "04-phone-ok.png").write_bytes(
+        (self.output / "03-phone-ok.png").write_bytes(
             (self.output / "01-opening.png").read_bytes()
         )
         result = self.run_step("check", self.terminal, self.captions, self.output)
@@ -120,15 +129,30 @@ class FilmTest(unittest.TestCase):
         self.assertIn("differs from the film", result.stderr)
 
     def test_rejects_a_phone_alert_after_the_opening(self):
-        self.frames[2][0] = 10.1
+        self.frames[3][0] = 10.1
         self.assert_rejected("phone alert in the first 10 seconds")
+
+    def test_opening_keeps_the_question_on_the_live_clock(self):
+        from timeline import load
+
+        plan = load(self.terminal, self.captions)
+        self.assertEqual(plan.question_at, 3.5)
+        self.assertLess(plan.question_at + plan.question.seconds, 10)
+
+    def test_requires_the_local_setup_capture(self):
+        (self.work / "setup.png").unlink(missing_ok=True)
+        self.assert_rejected("setup.png")
+
+    def test_rejects_an_opening_without_a_standing_pose(self):
+        self.frames[1][-1] = []
+        self.assert_rejected("standing pose before the fall")
 
     def test_rejects_a_recovery_alert_for_a_different_incident(self):
         self.events[6][1] = self.events[6][1].replace("alert 1", "alert 2")
         self.assert_rejected("same incident")
 
     def test_rejects_missing_phone_ok(self):
-        self.frames[4][4] = ""
+        self.frames[5][4] = ""
         self.assert_rejected("phone OK")
 
     def test_rejects_mail_from_another_incident(self):
