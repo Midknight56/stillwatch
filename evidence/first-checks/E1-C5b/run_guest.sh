@@ -6,7 +6,7 @@ videos=$3
 labels=$4
 output=$5
 references=${6:-}
-guest=l2-sol-d-1
+guest=stillwatch-g4-1
 remote=/tmp/e1-c5b
 here=$(dirname "$0")
 

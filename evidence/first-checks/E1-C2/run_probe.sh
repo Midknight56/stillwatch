@@ -4,7 +4,7 @@ cd -- "$(dirname -- "$0")"
 
 mode=${1:?use local or guest}
 seconds=${2:-60}
-machine=l2-sol-b-1
+machine=stillwatch-g2-1
 case "$mode" in
     local) host=127.0.0.1 ;;
     guest) host=10.0.2.2 ;;

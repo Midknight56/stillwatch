@@ -3,7 +3,7 @@ set -euo pipefail
 
 scratch=$1
 manifest=${2:-"$scratch/frames.log"}
-guest=l2-sol-d-1
+guest=stillwatch-g4-1
 remote=/tmp/e1-c5
 here=$(dirname "$0")
 

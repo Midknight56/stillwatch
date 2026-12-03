@@ -6,7 +6,7 @@ qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/tool
 cd "$(dirname "$0")/../../.."
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 
-machine=l2-sol-e-1
+machine=stillwatch-g5-1
 remote=/tmp/stillwatch
 work=$(mktemp -d)
 server=

@@ -21,7 +21,7 @@ Check that `secpol -Q` reports an active policy on the new guest. Use the typed 
 The kit image used in T6 has the private frame reader and a fixed test pose result. It exercises the release role rules and recovery.
 
 ```bash
-SW_TEST_MACHINE=l2-sol-e-2 SW_T6_MODE=typed SW_T6_POSE=fixture \
+SW_TEST_MACHINE=stillwatch-g5-2 SW_T6_MODE=typed SW_T6_POSE=fixture \
     SW_T6_WEB_REF=9b842e7 QVM_IMG="$secure_build_dir/output" \
     SW_T6_IMAGE_KEY="$private_key" bash tests/target/t6-recovery.sh
 ```

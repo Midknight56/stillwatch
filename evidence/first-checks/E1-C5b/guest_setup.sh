@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -eo pipefail
-guest=l2-sol-d-1
+guest=stillwatch-g4-1
 scratch=$1
 mkdir -p "$scratch"
 source ~/qnx800/qnxsdp-env.sh

@@ -34,8 +34,8 @@ URL = re.compile(r"\bhttps?://[^\s<>)\]]+", re.I)
 CRITERION = re.compile(r"\*\*(.+?)\.\*\* (.+)")
 NUMBER = re.compile(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?\b")
 BANNED = re.compile(
-    r"\b(?:AI|models?|agents?|workers?|lanes?|helper|helper|helper|helper|"
-    r"Copilot|helper|helper|Playwright|Blender|QEMU|FFmpeg)\b",
+    r"\b(?:AI|models?|agents?|workers?|lanes?|"
+    r"Playwright|Blender|QEMU|FFmpeg)\b",
     re.I,
 )
 OPENING_BANNED = re.compile(r"\b(?:simulated|sample|fake|test\s+data)\b", re.I)

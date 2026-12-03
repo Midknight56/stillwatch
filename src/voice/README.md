@@ -20,4 +20,4 @@ Run T4 in WSL. It reuses the C4 recording recipe, including the Windows voices, 
 bash tests/target/t4-voice.sh
 ```
 
-The four local files were generated with eSpeak NG. To rebuild them in WSL with eSpeak NG and SoX, run `python3 -B src/voice/make-audio.py`.
+The four local files were built with eSpeak NG. To rebuild them in WSL with eSpeak NG and SoX, run `python3 -B src/voice/make-audio.py`.

@@ -19,7 +19,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 receipt=$work/t8.csv
-machine=${SW_TEST_MACHINE:-l2-sol-e-1}
+machine=${SW_TEST_MACHINE:-stillwatch-g5-1}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,28}$ ]] || exit 2
 active_guests() { "$root/tools/qvm" list | awk '$2 == "active" {n++} END {print n+0}'; }
 start=$(active_guests)

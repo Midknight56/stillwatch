@@ -9,7 +9,7 @@ set -u
 
 receipt=${1:?receipt path required}
 shard=${2:?guest number required}
-machine=${SW_TEST_MACHINE:-l2-sol-e-1}
+machine=${SW_TEST_MACHINE:-stillwatch-g5-1}
 videos=${SW_T3_VIDEOS:-$PWD/clips/out}
 references=${SW_T3_REFERENCES:-$PWD/clips/out/empty}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2

@@ -6,7 +6,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 python3 -B src/voice/tests/test_voice.py
 
-machine=${SW_TEST_MACHINE:-l2-sol-f-1}
+machine=${SW_TEST_MACHINE:-stillwatch-g6-1}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 exec 9>"/tmp/stillwatch-t4-${machine}.lock"
 flock -n 9 || { echo 'T4 machine is in use'; exit 1; }

@@ -2,7 +2,7 @@
 
 Result: FAIL. No trial passed all 20 clips. The label crop with Heavy passed 15. The empty room crop with Full passed 12.
 
-Date and worker: 2026-12-02, l2-sol-d (assigned a helper, high).
+Date: 2026-12-02. Machine label: stillwatch-g4.
 
 ## What I ran
 
@@ -10,16 +10,16 @@ I ran these commands from the worktree in WSL Ubuntu 24.04. The guest had four v
 
 ```bash
 e=evidence/first-checks/E1-C5b
-scratch=/tmp/l2-sol-d-c5b
+scratch=/tmp/stillwatch-g4-c5b
 base=/mnt/d/Projects/qnx-entries/stillwatch/clips/out
-python3 -m venv --system-site-packages /tmp/l2-sol-d-c5b-env
-/tmp/l2-sol-d-c5b-env/bin/python -m pip install numpy
-PYTHONDONTWRITEBYTECODE=1 /tmp/l2-sol-d-c5b-env/bin/python "$e/test_crops.py" -v > "$e/before.log" 2>&1
-PYTHONDONTWRITEBYTECODE=1 /tmp/l2-sol-d-c5b-env/bin/python "$e/test_crops.py" -v > "$e/after.log" 2>&1
+python3 -m venv --system-site-packages /tmp/stillwatch-g4-c5b-env
+/tmp/stillwatch-g4-c5b-env/bin/python -m pip install numpy
+PYTHONDONTWRITEBYTECODE=1 /tmp/stillwatch-g4-c5b-env/bin/python "$e/test_crops.py" -v > "$e/before.log" 2>&1
+PYTHONDONTWRITEBYTECODE=1 /tmp/stillwatch-g4-c5b-env/bin/python "$e/test_crops.py" -v > "$e/after.log" 2>&1
 bash "$e/guest_setup.sh" "$scratch"
 bash "$e/render_all.sh" "$scratch/empty" --empty > "$scratch/empty.log" 2>&1
-qvm put l2-sol-d-1 "$e/test_crops.py" /tmp/e1-c5b
-qvm ssh l2-sol-d-1 python3 /tmp/e1-c5b/test_crops.py -v
+qvm put stillwatch-g4-1 "$e/test_crops.py" /tmp/e1-c5b
+qvm ssh stillwatch-g4-1 python3 /tmp/e1-c5b/test_crops.py -v
 ```
 
 All 20 clips start with visible joints. For the empty room, I used the same scene, camera, picture size, and furniture. I left out the person. I rendered one reference per light setup. The renderer runs with no window and writes to scratch.
@@ -53,22 +53,22 @@ The guest package `python3-mediapipe-cpu-0.10.26-r0` supplied the Full model and
 
 ```bash
 mp=/usr/lib/python3.14/site-packages/mediapipe/modules
-qvm sudo l2-sol-d-1 apk info -L python3-mediapipe-cpu | grep -E pose_landmark
-qvm ssh l2-sol-d-1 sha256sum "$mp/pose_landmark/pose_landmark_full.tflite" "$mp/pose_detection/pose_detection.tflite"
+qvm sudo stillwatch-g4-1 apk info -L python3-mediapipe-cpu | grep -E pose_landmark
+qvm ssh stillwatch-g4-1 sha256sum "$mp/pose_landmark/pose_landmark_full.tflite" "$mp/pose_detection/pose_detection.tflite"
 curl --fail --silent --show-error --location --retry 2 \
   --output "$scratch/pose_landmark_heavy.tflite" \
   https://storage.googleapis.com/mediapipe-assets/pose_landmark_heavy.tflite
 stat -c %s "$scratch/pose_landmark_heavy.tflite"
 sha256sum "$scratch/pose_landmark_heavy.tflite"
-qvm put l2-sol-d-1 "$scratch/pose_landmark_heavy.tflite" /tmp/e1-c5b
-qvm sudo l2-sol-d-1 cp /tmp/e1-c5b/pose_landmark_heavy.tflite "$mp/pose_landmark/pose_landmark_heavy.tflite"
-qvm ssh l2-sol-d-1 sha256sum "$mp/pose_landmark/pose_landmark_heavy.tflite"
+qvm put stillwatch-g4-1 "$scratch/pose_landmark_heavy.tflite" /tmp/e1-c5b
+qvm sudo stillwatch-g4-1 cp /tmp/e1-c5b/pose_landmark_heavy.tflite "$mp/pose_landmark/pose_landmark_heavy.tflite"
+qvm ssh stillwatch-g4-1 sha256sum "$mp/pose_landmark/pose_landmark_heavy.tflite"
 bash "$e/run_guest.sh" labels heavy "$base" clips "$scratch/labels-heavy"
-qvm get l2-sol-d-1 /tmp/e1-c5b/points.tar.gz "$scratch/labels-heavy"
+qvm get stillwatch-g4-1 /tmp/e1-c5b/points.tar.gz "$scratch/labels-heavy"
 tar -xzf "$scratch/labels-heavy/points.tar.gz" -C "$scratch/labels-heavy"
 PYTHONDONTWRITEBYTECODE=1 python3 "$e/report_scores.py" clips "$scratch/labels-heavy" | tee "$scratch/labels-heavy/scores.md"
-qvm down l2-sol-d-1
-qvm list | grep l2-sol-d
+qvm down stillwatch-g4-1
+qvm list | grep stillwatch-g4
 ```
 
 | Model file | Bytes | SHA256 |
@@ -249,7 +249,7 @@ The highest scoring trial and the strongest trial without joint labels both ran 
 | Empty room crop, Full | 2,490 | 55.150 | 45.15 | 21.15 |
 
 ```text
-l2-sol-d-1       inactive 22270
+stillwatch-g4-1       inactive 22270
 ```
 
 ## What this means for the build

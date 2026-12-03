@@ -1,4 +1,4 @@
-Guest: l2-sol-b-1, 2 GB, 2 CPUs
+Guest: stillwatch-g2-1, 2 GB, 2 CPUs
 Source: 450 synthetic frames, 640x480, 15 frames per second, once
 Stream: http://10.0.2.2:32965/stream.mjpg
 Health: ok

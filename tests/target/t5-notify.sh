@@ -7,7 +7,7 @@ cd "$root"
 
 machine=${SW_TEST_MACHINE:-sw-t5}
 [[ "$machine" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
-exec 9>"/tmp/stillwatch-t5-l2-sol-e.lock"
+exec 9>"/tmp/stillwatch-t5-stillwatch-g5.lock"
 flock -n 9 || { echo 'T5 machine is in use'; exit 1; }
 if systemctl is-active --quiet "qvm-$machine"; then
     echo 'T5 needs a fresh test machine'

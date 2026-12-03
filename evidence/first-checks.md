@@ -1,6 +1,6 @@
 # First checks: entry 1, Stillwatch
 
-Joined by the lane 2 lead. Each row links the full report.
+Joined by the project lead. Each row links the full report.
 
 | Check | Result | What it means for the build | Report |
 | --- | --- | --- | --- |

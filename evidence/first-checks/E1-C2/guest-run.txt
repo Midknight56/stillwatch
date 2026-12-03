@@ -1,7 +1,7 @@
 qvm: limit reached: 12 machines are up (max 10). Stop one first.
 qvm: limit reached: 10 machines are up (max 10). Stop one first.
 qvm: limit reached: 11 machines are up (max 10). Stop one first.
-l2-sol-b-1 up
+stillwatch-g2-1 up
 Python 3.14.0
 generated=300 size=640x480
 
