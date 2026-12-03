@@ -63,7 +63,7 @@ secure_row() {
     elif ! ssh-keygen -q -t ed25519 -N '' -f "$work/secure.key"; then
         reason='Could not prepare the disposable guest key'
     elif "${build[@]}" >"$work/secure.log" 2>&1; then
-        row 'T6 secure' $'^PASS typed launch uses an active boot policy$\n^PASS 600 distinct incidents, family alerts and preserved deadlines$' \
+        row 'T6 secure' $'^PASS typed launch uses an active boot policy$\n^PASS release guard used the seven second answer wait saved through web setup$\n^PASS 600 distinct incidents, family alerts and preserved deadlines$' \
             env SW_TEST_MACHINE="$prefix-t6-sec" SW_T6_MODE=typed SW_T6_POSE=fixture SW_T6_TRIALS=100 \
             QVM_IMG="$work/secure/output" SW_T6_IMAGE_KEY="$work/secure.key" bash tests/target/t6-recovery.sh
         return
