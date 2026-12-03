@@ -49,6 +49,10 @@ Start in UNKNOWN. The default freshness window is 2 seconds. Quiet time is 10 se
 
 The guard never asks vision to reply. A timer can advance an incident when vision stops. The family page and notifier read small records. Local delivery uses an incident and level as the duplicate check. Package 1-B persists the incident counter, current phase and alert for recovery.
 
+The guard sets its dispatch thread to round robin priority 18 before opening the devices and arming the timer. This keeps the launcher's release value and puts deadline work above vision at 8 and the notifier at 12. Round robin lets other ready threads at the same priority take a turn. The journal writer stays at priority 10 because writing the file can wait. The live checkpoint is already visible when the writer receives the update. The guard channel keeps its own priority when clients send messages. The `--test-low-priority` switch sets only the dispatch thread to 8.
+
+T9 runs both guard settings in one guest. A test load at priority 16 shares the guard's virtual CPU. The load leaves short gaps while scripted vision reports the fall. The test stops vision with `SIGSTOP` after the guard opens the incident. The load then runs continuously across the deadline and receipt limit. The notifier and local relay can run on the other virtual CPU. The elapsed time starts at the scripted fall frame and ends when the local relay receives the matching signed family alert from the notifier. Both use the guest's monotonic clock. The test allows 750 ms after the 5,000 ms answer window for receipt. The 99th percentile uses the nearest rank among received alerts.
+
 ## Product decisions and present scope
 
 Use the packaged Python pose model and a four CPU guest for pose checks. A fast descent that ends still on the floor can trigger a check. Lying on the bed or sofa alone cannot. Use synthetic labeled clips for testing. The guard alone decides when to alert.

@@ -1,0 +1,12 @@
+First run with the original guard and a low launch priority.
+FAIL Stillwatch low trial 1 missed the 5750 ms limit
+The relay received trial 1 at 6306 ms. This run stopped after the failure was recorded.
+
+Low setting in the paired run. The CSV contains this run.
+T9 start: 10 active test machines
+T9 low verified 100 vision stops and round robin guard priority 8
+T9 answer window 5000 ms. Receipt margin 750 ms. Workload priority 16.
+T9 low: 0 of 100 alerts by 5750 ms. 100 late, 0 missing.
+T9 low fall to local family relay in ms: median 6322, 99th percentile 6387, highest 6392.
+FAIL T9 low guard missed the family receipt limit
+T9 end: 9 active test machines
