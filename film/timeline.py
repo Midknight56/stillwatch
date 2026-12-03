@@ -104,7 +104,8 @@ class TerminalProof:
         self.offset = 0
 
     def line(self, pattern, error):
-        found = re.compile(rf"(?m)^(?:{pattern})\r?$").search(self.raw, self.offset)
+        # The guest can echo a typed line as "\r\r\n", so allow more than one carriage return.
+        found = re.compile(rf"(?m)^(?:{pattern})\r*$").search(self.raw, self.offset)
         if not found:
             raise ValueError(error)
         self.offset = found.end()

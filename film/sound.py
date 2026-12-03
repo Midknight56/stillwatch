@@ -44,7 +44,8 @@ def first_question(path):
                 last = block
             if first is not None:
                 blocks.append(data)
-                if block - last >= 60:
+                # Half a second of quiet ends the question; the next prompt follows 0.8 s later.
+                if block - last >= 25:
                     break
         if first is None or not 25 <= last - first <= 225:
             raise ValueError("The guest WAV has no audible question of the expected length")

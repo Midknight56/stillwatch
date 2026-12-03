@@ -64,7 +64,13 @@ def phase(expected, incident=None, limit=4):
             return stamp, live_id, deadline, current
         return None
 
-    return wait_for(snapshot, "The expected Stillwatch state did not arrive", limit)
+    try:
+        return wait_for(snapshot, "The expected Stillwatch state did not arrive", limit)
+    except ValueError:
+        # Name the state the guard holds, so a failed take says why.
+        stamp, live_id, deadline, current = state()
+        raise ValueError(f"The expected Stillwatch state did not arrive: wanted {expected}, "
+                         f"incident {incident}; guard has state {current}, incident {live_id}") from None
 
 
 def mark(line, path="guard.log"):
@@ -92,7 +98,7 @@ def launch(cleanup, name, *command):
 def camera(cleanup):
     camera_process = launch(cleanup, "camera", "./sw-camera")
     vision = launch(cleanup, "vision", "./sw-local", sys.executable, "-Bu",
-                    "sw-vision.py", "t0-reports.csv")
+                    "sw-vision.py", "film-reports.csv")
     return camera_process, vision
 
 
