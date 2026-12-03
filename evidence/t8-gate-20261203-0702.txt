@@ -1,0 +1,14 @@
+GATE START 05:52 AM active guests: 9 free 29 GB main c6a4039 Real clip result in honest limits and its own evidence page
+T8 command env SW_TEST_MACHINE=stillwatch-g11-t8 bash tests/target/t8-load.sh 
+T8 start: 11 active test machines
+T8 limits at 11 active test machines: 1000 falls, a 5000 ms answer window, and 0 to 100 ms countdown error on every fall
+T8 guest 4 marker taken in ms over 256 falls: median 68, 99th percentile 248, highest 402
+T8 guest 1 marker taken in ms over 258 falls: median 68, 99th percentile 353, highest 583
+T8 guest 2 marker taken in ms over 258 falls: median 69, 99th percentile 394, highest 856
+T8 guest 3 marker taken in ms over 257 falls: median 69, 99th percentile 313, highest 522
+T8 end: 7 active test machines
+T8 1029 observed falls. Countdown error in ms (11 active at start, 7 active at end): lowest 0, median 1, 99th percentile 5, highest 21
+T8 also checked 29 falls outside the vision load targets
+T8 1000 falls. Countdown error in ms (11 active at start, 7 active at end): lowest 0, median 1, 99th percentile 1, highest 16
+T8 result PASS. T8 1000 falls. Countdown error in ms (11 active at start, 7 active at end): lowest 0, median 1, 99th percentile 1, highest 16 / PASS T8 1000 falls, at least 68 camera frames and 27 vision reports per fall
+GATE END rc=0 07:02 AM active guests: 5

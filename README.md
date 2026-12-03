@@ -4,13 +4,13 @@ A home fall check and family alert for QNX 8.0 ([versions](evidence/sources.md))
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** A small guard process keeps its own countdown. If vision stops or crashes after a check starts, the guard can still send the family alert. T6 kept the deadlines and sent the alerts through 600 of 600 forced restarts on the stock image and 600 of 600 on the secure image. The secure image run feeds a fixed pose result, so every restart lands in the same check and the countdown is the only thing under test. [Check it](evidence/gate-20261203-040958.md)
+**Technological Implementation.** A small guard process keeps its own countdown. If vision stops or crashes after a check starts, the guard can still send the family alert. T6 kept the deadlines and sent the alerts through 600 of 600 forced restarts on the stock image and 600 of 600 on the secure image. The secure image run feeds a fixed pose result, so every restart lands in the same check and the countdown is the only thing under test. [Check it](evidence/gate-20261203-070255.md)
 
-**Design.** The family phone page shows the alert and lets a family member mark it OK. A local setup page saves the contacts, room zones, quiet hours and waits. T5 saw 1 email in the local sink when no answer came. [Check it](evidence/gate-20261203-040958.md)
+**Design.** The family phone page shows the alert and lets a family member mark it OK. A local setup page saves the contacts, room zones, quiet hours and waits. T5 saw 1 email in the local sink when no answer came. [Check it](evidence/gate-20261203-070255.md)
 
 **Potential Impact.** An older person can have a fall while their family is away. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls), [quote](evidence/sources.md)). Stillwatch asks if they are OK, then alerts their family if they ask for help or give no answer. It detected 6 of 6 scripted falls with 0 false alarms in T3. [Check it](src/vision/tests/t3-d3-try-2.txt)
 
-**Innovation & AI Creativity.** Vision uses body pose and room zones to tell a fall from a rest on a bed or sofa. The AI reports what it sees and the guard decides when to alert. In the newest full release test, with vision processing frames, the guard's countdown error was 1 ms at the 99th percentile and 6 ms at worst across 1,000 falls, with 11 active test guests at the start and 9 at the end. [Check it](evidence/t8-gate-20261203.txt)
+**Innovation & AI Creativity.** Vision uses body pose and room zones to tell a fall from a rest on a bed or sofa. The AI reports what it sees and the guard decides when to alert. In the newest full release test, with vision processing frames, the guard's countdown error was 1 ms at the 99th percentile and 16 ms at worst across 1,000 falls, with 11 active test guests at the start and 7 at the end. [Check it](evidence/t8-gate-20261203-0702.txt)
 
 ## In short
 
@@ -25,9 +25,9 @@ restart, and the guard does not wait for it.
 - The guard serves alerts and replies as paths through a resource manager, so the other parts use plain open, read and write ([guard.c](src/guard/qnx/guard.c#L457)).
 - The launch monitor restarts a part that stops ([start.sh](launcher/start.sh)). The secure image gives each part only the rights it needs ([build-image.sh](policy/build-image.sh)).
 
-The result: T6 forced 600 restarts on each image and every alert went out with its deadline kept ([stock](tests/target/t6-after-stock.txt), [secure](tests/target/t6-after-typed.txt)). With vision busy, the guard's countdown error was 6 ms or less over 1,000 falls in the newest full release test ([T8](evidence/t8-gate-20261203.txt)).
+The result: T6 forced 600 restarts on each image and every alert went out with its deadline kept ([stock](tests/target/t6-after-stock.txt), [secure](tests/target/t6-after-typed.txt)). With vision busy, the guard's countdown error was 16 ms or less over 1,000 falls in the newest full release test ([T8](evidence/t8-gate-20261203-0702.txt)).
 
-With vision stopped and busy work on the guard's CPU, T9 measured the time from a scripted fall to the local family relay on one QNX guest. At low priority, the median was 6,322 ms and 0 of 100 alerts reached the relay within 5,750 ms ([low priority](tests/target/t9-priority-before.txt)). At release priority, the median was 5,049.5 ms and 100 of 100 alerts reached it within the same limit ([release priority](tests/target/t9-priority-after.txt)).
+With vision stopped and busy work on the guard's CPU, T9 measured the time from a scripted fall to the local family relay on one QNX guest. In the newest full release test, at low priority the median was 6,322 ms and 0 of 100 alerts reached the relay within 5,750 ms. At release priority the median was 5,050 ms and 100 of 100 alerts reached it within the same limit ([T9 lines](evidence/t9-gate-20261203-0702.txt)).
 
 ## Try the demo
 
@@ -120,10 +120,10 @@ The full release test includes T6 on the secure image. The gate collects the bas
 | Claim | Where to look |
 | --- | --- |
 | T6 sent 600 of 600 family alerts and kept the deadlines on each image | [Stock test](tests/target/t6-after-stock.txt), [secure test](tests/target/t6-after-typed.txt), [quiet run after the check fix](evidence/t6-quiet-slot.md) |
-| T5 sent 1 email to the local sink | [Release test](evidence/gate-20261203-040958.md), T5 row |
+| T5 sent 1 email to the local sink | [Release test](evidence/gate-20261203-070255.md), T5 row |
 | T3 detected 6 of 6 falls with 0 false alarms | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
-| T8 checked 1,000 falls under vision load in the newest full release test. Stillwatch countdown error was 0 ms at the median, 1 ms at the 99th percentile and 6 ms at the highest. There were 11 active test guests at the start and 9 at the end. | [T8 lines](evidence/t8-gate-20261203.txt), [release test](evidence/gate-20261203-040958.md) |
-| T9 used a 5,000 ms answer window and a 750 ms receipt margin. The 99th percentile was 6,387 ms at low priority and 5,101 ms at release priority. | [Low summary](tests/target/t9-priority-before.txt), [low data](tests/target/t9-priority-before.csv), [release summary](tests/target/t9-priority-after.txt), [release data](tests/target/t9-priority-after.csv) |
+| T8 checked 1,000 falls under vision load in the newest full release test. Stillwatch countdown error was 1 ms at the median, 1 ms at the 99th percentile and 16 ms at the highest. There were 11 active test guests at the start and 7 at the end. | [T8 lines](evidence/t8-gate-20261203-0702.txt), [release test](evidence/gate-20261203-070255.md) |
+| T9 used a 5,000 ms answer window and a 750 ms receipt margin. In the newest full release test the 99th percentile was 6,356 ms at low priority and 5,101 ms at release priority. | [T9 lines](evidence/t9-gate-20261203-0702.txt), [release test](evidence/gate-20261203-070255.md), [first paired run data](tests/target/t9-priority-after.csv) |
 | Vision rules used 40 tuning clips. T3 scored 20 held out clips. | [Clip checks](evidence/tune-clips.md) |
 | T3 scored evening cup use at 21 of 33, all cup use at 53 of 66, and standing at 1,131 of 1,324 | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
 
@@ -136,7 +136,7 @@ On 160 public clips ([GMDCSA24](https://github.com/ekramalam/GMDCSA24-A-Dataset-
 
 The simulated sofa case scored `unknown=120/120`. The sofa hides both hips and the legs, which the standing check needs. We plan to test whether visible upper body points across several frames can recover the standing pose without adding false alarms. [T3 scores](src/vision/tests/t3-d3-try-2.txt), [sofa labels](clips/sofa_occlusion.labels.json)
 
-The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check runs on a shared test PC. The headline uses the 1,000 falls that met the vision load target. Counting all 1,015 observed falls of that run, the highest countdown error was 10 ms ([T8 lines](evidence/t8-gate-20261203.txt)). An earlier T8 run with 2 active guests at the start and 5 at the end had 3 ms at worst over its 1,000 target falls and 19 ms over all 1,011 observed falls ([earlier T8](tests/target/t8-after.txt), [data](tests/target/t8-after.csv)).
+The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check runs on a shared test PC. The headline uses the 1,000 falls that met the vision load target. Counting all 1,029 observed falls of that run, the highest countdown error was 21 ms ([T8 lines](evidence/t8-gate-20261203-0702.txt)). The previous full release test had 6 ms at worst over its 1,000 target falls ([previous T8](evidence/history/t8-gate-20261203.txt)). An earlier T8 run with 2 active guests at the start and 5 at the end had 3 ms at worst over its 1,000 target falls and 19 ms over all 1,011 observed falls ([earlier T8](tests/target/t8-after.txt), [data](tests/target/t8-after.csv)).
 
 The first fresh clone check found a fault in the T6 setup check itself: it measured the saved wait from a time that moves on with every vision report. After the fix, T6 passed 600 of 600 on the stock image and 600 of 600 on the secure image, with no other test machines running. [Quiet run](evidence/t6-quiet-slot.md), [fresh clone results](evidence/1-z1-fresh-clone.md)
 
