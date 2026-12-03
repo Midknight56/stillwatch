@@ -84,3 +84,5 @@ The test subtracts the snapshot time from the deadline. The guard can publish a 
 | T8 | Stopped with status 130 ahead of the shared quiet window. The fresh countdown run is incomplete. |
 
 The script exited 1 and reported 2 failed of 12 rows, counting the stop as a failure. No new countdown figure is reported here. The final machine list showed 0 active guests out of the 19 names used by these checks.
+
+Update, 3 Dec 2026: this record used driver revision 63d02899. The README now pins driver revision a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096 for every voice test, and T4 passed on it ([T4 on a42d7f78](t4-driver-a42d7f78.txt)).

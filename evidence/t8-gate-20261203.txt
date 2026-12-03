@@ -1,0 +1,14 @@
+T8 lines from the full release test of 3 Dec 2026 04:09 (evidence/gate-20261203-040958.md), copied unchanged from its run log.
+
+T8 command env SW_TEST_MACHINE=stillwatch-g13-t8 bash tests/target/t8-load.sh 
+T8 start: 11 active test machines
+T8 limits at 11 active test machines: 1000 falls, a 5000 ms answer window, and 0 to 100 ms countdown error on every fall
+T8 guest 1 marker taken in ms over 253 falls: median 68, 99th percentile 314, highest 451
+T8 guest 2 marker taken in ms over 254 falls: median 68, 99th percentile 156, highest 409
+T8 guest 3 marker taken in ms over 253 falls: median 67, 99th percentile 216, highest 473
+T8 guest 4 marker taken in ms over 255 falls: median 68, 99th percentile 209, highest 414
+T8 end: 9 active test machines
+T8 1015 observed falls. Countdown error in ms (11 active at start, 9 active at end): lowest 0, median 0, 99th percentile 1, highest 10
+T8 also checked 15 falls outside the vision load targets
+T8 1000 falls. Countdown error in ms (11 active at start, 9 active at end): lowest 0, median 0, 99th percentile 1, highest 6
+T8 result PASS. T8 1000 falls. Countdown error in ms (11 active at start, 9 active at end): lowest 0, median 0, 99th percentile 1, highest 6 / PASS T8 1000 falls, at least 68 camera frames and 14 vision reports per fall
