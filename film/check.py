@@ -127,7 +127,7 @@ def check(capture, captions, output):
                 raise ValueError(f"{name} differs from the film")
             if name == "06-gate":
                 require(image, ("STILLWATCH RELEASE CHECKS", "T6 STOCK IMAGE", "T6 SECURE IMAGE",
-                                "600 OF 600", "T8 UNDER VISION LOAD"), name)
+                                "600 OF 600", "T8 UNDER VISION LOAD", "QEMU TEST MACHINES"), name)
                 continue
             if name == "05-setup":
                 source = decoded(plan.setup).resize(SETUP_PANEL_SIZE, Image.Resampling.LANCZOS)

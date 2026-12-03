@@ -132,6 +132,8 @@ def gate_frame(rows, caption):
         draw.rectangle((65, y, 1215, y + 63), fill="#1c3037")
         for x, value in zip((85, 515, 1065), row):
             draw.text((x, y + 20), value, font=font("Sans", 21), fill="#f7f4ed")
+    # The times are Stillwatch on emulated machines, never a timing of the system itself.
+    draw.text((85, 580), "Measured on QEMU test machines on a shared test PC.", font=font("Sans", 20), fill="#c9d6d2")
     return image.tobytes()
 
 

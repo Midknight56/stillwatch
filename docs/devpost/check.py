@@ -34,7 +34,7 @@ NUMBER = re.compile(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?\b")
 # "AI", "model" and "agent" may describe the product. Tool and vendor names and our process words may not.
 BANNED = re.compile(
     r"\b(?:co[d]ex|clau[d]e|chatg[p]t|gem[i]ni|open[a]i|anthrop[i]c|cop[i]lot|workers?|lanes?|lead|"
-    r"Playwright|Blender|QEMU|FFmpeg)\b",
+    r"Playwright|Blender|FFmpeg)\b",
     re.I,
 )
 OPENING_BANNED = re.compile(r"\b(?:simulated|sample|fake|test\s+data)\b", re.I)
