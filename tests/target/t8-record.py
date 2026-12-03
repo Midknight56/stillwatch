@@ -13,8 +13,9 @@ from t8_receipt import ANSWER_MS, FIELDS, MAX_ATTEMPTS, MAX_VISION_GAP_MS, PER_G
 
 
 READY_LIMIT_MS = 60_000
-# Upper bound while the marker time is measured on loaded PCs (lead, 3 Dec 2026).
-MARKER_LIMIT_MS = 10_000
+# Worst measured marker time: 657 ms with 8 active test machines (evidence/vision-timing.md).
+# A gate run with 12 active went past the old 1,000 ms. About four times the worst.
+MARKER_LIMIT_MS = 3_000
 MARKER_MS = []
 
 

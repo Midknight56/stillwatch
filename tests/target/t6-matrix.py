@@ -17,8 +17,9 @@ from urllib.request import Request, urlopen
 
 import sw_msgs as wire
 
-# Upper bound while the resume time is being measured on loaded PCs (lead, 3 Dec 2026).
-RESUME_LIMIT_S = 60
+# Worst measured vision resume: 12,458 ms with 9 active test machines (evidence/vision-timing.md).
+# Twice the worst. The guard deadline checks below do not depend on this wait.
+RESUME_LIMIT_S = 25
 
 
 def load_probes():
