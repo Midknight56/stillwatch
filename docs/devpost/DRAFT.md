@@ -1,0 +1,72 @@
+# Stillwatch
+
+Stillwatch spots a possible fall at home, asks if the person is OK and alerts family if they need help or give no answer.
+<!-- 121 characters -->
+
+## Judging criteria at a glance
+
+**Technological Implementation.** The guard keeps its own countdown and sent family alerts on schedule through 600 forced restarts on each image. [Check it](../../evidence/gate-20261202-182208.md)
+
+**Design.** Family can mark an alert OK on a phone. The setup page saves contacts, room zones, quiet hours and waits. The check delivered 1 email to the local inbox when nobody replied. [Check it](../../evidence/gate-20261202-182208.md)
+
+**Potential Impact.** An older person who falls may be unable to reach a phone. Stillwatch asks them if they are OK and can alert their family. It detected all 6 scripted falls. [Check it](../../src/vision/tests/t3-d3-try-2.txt)
+
+**Innovation & AI Creativity.** Body pose and room zones help tell a fall from a rest on a bed or sofa. Vision reports what it sees and the guard makes the alert decision. The highest Stillwatch countdown error was 3 ms among falls that met the vision load target. [Check it](../../tests/target/t8-after.txt)
+
+## In short
+
+Stillwatch is a home fall check and family alert for QNX 8.0 ([README.md](../../README.md)). It asks the person if they are OK after a possible fall. Family can acknowledge the alert from a phone.
+
+## What it does
+
+The camera and vision parts keep pictures inside the home. The family page shows a stick figure, the alert and its history. It receives no camera pictures or speech recordings. [Privacy](../../PRIVACY.md)
+
+If the person asks for help or gives no answer, the guard alerts family. If family gives no reply, it alerts the emergency contact they chose. [Design](../../DESIGN.md)
+
+## How it was built
+
+The QNX resource manager gives the guard local paths for reading alerts and writing replies. A timer sends a pulse to the guard when a wait ends. See [guard.c](../../src/guard/qnx/guard.c).
+
+The system launch monitor starts and restarts parts. See [start.sh](../../launcher/start.sh). The secure image assigns each part a role with its own permissions. See [roles.policy](../../policy/roles.policy).
+
+The camera puts its newest frame in shared memory for local vision. See [camera.c](../../src/camera/camera.c). The QNX C compiler, qcc, builds the guest programs. See [Makefile](../../Makefile).
+
+## Challenges
+
+A new vision report could move the time used by the setup check during an open incident. We changed the check to measure the saved wait from the fall record. The restart checks then passed on both images. [Quiet run](../../evidence/t6-quiet-slot.md)
+
+Cup use in evening light was the weakest vision case. Vision scored it correctly in 21 of 33 frames. The clips came from a virtual room. We used no footage from real homes. [Vision scores](../../src/vision/tests/t3-d3-try-2.txt)
+
+The phone delivery check used a local inbox. The secure restart check used a fixed pose result, and the countdown result above covers the falls that met the vision load target. [Limits](../../README.md#honest-limits)
+
+## What we learned
+
+The guard can finish a check even while another part restarts. A saved incident and a guard owned countdown kept alerts moving through forced restarts. [Quiet run](../../evidence/t6-quiet-slot.md)
+
+## What is next
+
+Check vision with real room footage gathered with consent. Include dim light, partly hidden bodies and common ways to sit or rest. Check alert delivery on family phones outside the local setup.
+
+## Built with
+
+- QNX
+- C
+- Python
+- HTML
+- JavaScript
+
+## Upstream project URL
+
+Pending confirmation. README.md names no upstream project.
+
+## Pull request URL
+
+Pull request URL: N/A until opened
+
+## Codelab
+
+pending: codelab comes after the quiet window
+
+## Video guide
+
+pending: live film comes after the quiet window
