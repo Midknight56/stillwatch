@@ -4,9 +4,9 @@ A home fall check and family alert for QNX 8.0 ([versions](evidence/sources.md))
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** A small guard process keeps its own countdown. If vision stops or crashes after a check starts, the guard can still send the family alert. T6 kept the deadlines and sent the alerts through 600 of 600 forced restarts on the stock image and 600 of 600 on the secure image. [Check it](evidence/gate-20261202-182208.md)
+**Technological Implementation.** A small guard process keeps its own countdown. If vision stops or crashes after a check starts, the guard can still send the family alert. T6 kept the deadlines and sent the alerts through 600 of 600 forced restarts on the stock image and 600 of 600 on the secure image. [Check it](evidence/gate-20261203-040958.md)
 
-**Design.** The family phone page shows the alert and lets a family member mark it OK. A local setup page saves the contacts, room zones, quiet hours and waits. T5 saw 1 email in the local sink when no answer came. [Check it](evidence/gate-20261202-182208.md)
+**Design.** The family phone page shows the alert and lets a family member mark it OK. A local setup page saves the contacts, room zones, quiet hours and waits. T5 saw 1 email in the local sink when no answer came. [Check it](evidence/gate-20261203-040958.md)
 
 **Potential Impact.** An older person can have a fall while their family is away. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls), [quote](evidence/sources.md)). Stillwatch asks if they are OK, then alerts their family if they ask for help or give no answer. It detected 6 of 6 scripted falls with 0 false alarms in T3. [Check it](src/vision/tests/t3-d3-try-2.txt)
 
@@ -106,7 +106,7 @@ The full release test includes T6 on the secure image. The gate collects the bas
 | Claim | Where to look |
 | --- | --- |
 | T6 sent 600 of 600 family alerts and kept the deadlines on each image | [Stock test](tests/target/t6-after-stock.txt), [secure test](tests/target/t6-after-typed.txt), [quiet run after the check fix](evidence/t6-quiet-slot.md) |
-| T5 sent 1 email to the local sink | [Release test](evidence/gate-20261202-182208.md), T5 row |
+| T5 sent 1 email to the local sink | [Release test](evidence/gate-20261203-040958.md), T5 row |
 | T3 detected 6 of 6 falls with 0 false alarms | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
 | T8 checked 1,000 falls under vision load. Stillwatch countdown error was 0 ms at the lowest, median and 99th percentile, and 3 ms at the highest. There were 2 active test guests at the start and 5 at the end. | [T8 summary](tests/target/t8-after.txt), [T8 data](tests/target/t8-after.csv) |
 | Vision rules used 40 tuning clips. T3 scored 20 held out clips. | [Clip checks](evidence/tune-clips.md) |
@@ -116,7 +116,7 @@ The full release test includes T6 on the secure image. The gate collects the bas
 
 Cup use in evening light was the weakest vision case. T3 scored it at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. The tests used no footage from real homes ([T3 scores](evidence/1-z1-before.txt)).
 
-The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check ran on a shared test PC with 2 active guests at the start and 5 at the end. The T8 summary includes falls outside the vision load target ([T8](tests/target/t8-after.txt)).
+The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check ran on a shared test PC with 2 active guests at the start and 5 at the end. In the latest full release test, with 11 active at the start and 9 at the end, the highest countdown error was 6 ms ([release test](evidence/gate-20261203-040958.md)). The T8 summary includes falls outside the vision load target ([T8](tests/target/t8-after.txt)).
 
 The first fresh clone check found a fault in the T6 setup check itself: it measured the saved wait from a time that moves on with every vision report. After the fix, T6 passed 600 of 600 on the stock image and 600 of 600 on the secure image, with no other test machines running. [Quiet run](evidence/t6-quiet-slot.md), [fresh clone results](evidence/1-z1-fresh-clone.md)
 
