@@ -95,6 +95,7 @@ def check_family(browser):
     guest("help")
     expect(page.locator("#phase")).to_have_text("Family alert")
     expect(page.locator("#alerts")).to_contain_text("Family alert")
+    expect(page.locator("#answer-result")).to_have_text("")
     expect(ok).to_be_hidden()
     assert page.request.get(family + "/api/setup").status == 404
     assert page.request.get(family + "/private-reference.png").status == 404

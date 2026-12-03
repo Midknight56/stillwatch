@@ -262,7 +262,9 @@ def run():
         print(f"Local inbox: incident {third}")
         print(f"To: {message['To']}")
         print(f"Subject: {message['Subject']}")
-        print(message.get_payload().strip())
+        # One sentence per line keeps the body inside the 70 column terminal.
+        for sentence in message.get_payload().strip().split(". "):
+            print(sentence if sentence.endswith(".") else sentence + ".")
         until(start, 56)
 
 

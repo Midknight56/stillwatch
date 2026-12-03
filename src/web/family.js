@@ -33,6 +33,8 @@ function changed(key, data) {
 
 function drawPose(points, health) {
     element("pose").dataset.old = health !== "Pose current";
+    // A report without joints has nothing to draw, so hide the empty figure.
+    element("pose").closest("figure").hidden = !points.some(Boolean);
     if (!changed("pose", points)) return;
     const content = document.createDocumentFragment();
     for (const [a, b] of bones) {
@@ -116,6 +118,12 @@ function render(state) {
     updateText(element("object"), state.pose?.object || "");
     element("fall").hidden = !state.pose?.fall;
     if (!chosenDay) day.value = state.day;
+    const feedback = element("answer-result");
+    if (feedback.dataset.incident && feedback.dataset.incident !== state.incident) {
+        // The message belongs to an earlier check.
+        feedback.textContent = "";
+        delete feedback.dataset.incident;
+    }
     drawPose(state.pose?.points || [], state.health);
     renderTimeline(state.timeline);
     renderAlerts(state.alerts);
@@ -154,6 +162,7 @@ async function answer() {
     sending = true;
     updateButton();
     feedback.textContent = "Sending your OK.";
+    feedback.dataset.incident = incident;
     try {
         const response = await fetch("/api/answer", {
             method: "POST", headers: {"Content-Type": "application/json"},
