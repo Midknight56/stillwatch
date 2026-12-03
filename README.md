@@ -16,6 +16,17 @@ A home fall check and family alert for QNX 8.0.
 
 Stillwatch helps an older person living alone and their family. A fall can leave the person unable to reach their phone. On QNX 8.0, Stillwatch looks for a fall, asks if the person is OK and can send a family alert. It sent all 600 alerts in the stock image restart test.
 
+## Why QNX 8.0
+
+The guard is the one part that must never miss its deadline, so it runs as its own small process. Vision can stop or
+restart, and the guard does not wait for it.
+
+- The answer countdown is a QNX timer that sends a pulse to the guard's own channel when the wait ends ([guard.c](src/guard/qnx/guard.c#L407)).
+- The guard serves alerts and replies as paths through a resource manager, so the other parts use plain open, read and write ([guard.c](src/guard/qnx/guard.c#L433)).
+- The launch monitor restarts a part that stops ([start.sh](launcher/start.sh)). The secure image gives each part only the rights it needs ([build-image.sh](policy/build-image.sh)).
+
+The result: T6 forced 600 restarts on each image and every alert went out with its deadline kept. With vision busy, the guard's countdown error stayed at 3 ms or less over 1,000 falls (T8).
+
 ## Run it
 
 Use Ubuntu 24.04 in WSL on Windows. Install the QNX Software Development Platform 8.0 at `~/qnx800` and the QNX 8.0 Quick Start image for QEMU on x86_64. Install Git and Node.js on Windows. The relay test uses Node.js 22.12.0 or newer and its bundled npm. The render script needs Blender 5.2 on Windows. See [BUILD.md](BUILD.md) for paths and setup.
