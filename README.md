@@ -2,6 +2,8 @@
 
 A home fall check and family alert for QNX 8.0 ([versions](evidence/sources.md)).
 
+Watch the film: 69 seconds of a live run, with the [scene guide](film/README.md), [captions](evidence/film/captions.srt) and [six stills](evidence/film/).
+
 ## Judging criteria at a glance
 
 **Technological Implementation.** A small guard process keeps its own countdown. If vision stops or crashes after a check starts, the guard can still send the family alert. T6 kept the deadlines and sent the alerts through 600 of 600 forced restarts on the stock image and 600 of 600 on the secure image. The secure image run feeds a fixed pose result, so every restart lands in the same check and the countdown is the only thing under test. [Check it](evidence/gate-20261203-163441.md)
@@ -132,7 +134,7 @@ The full release test includes T6 on the secure image. The gate collects the bas
 
 ## Honest limits
 
-In the simulator, T3 scored evening cup use at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. [T3 scores](evidence/1-z1-before.txt)
+In the simulator, T3 scored evening cup use at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. [T3 scores](src/vision/tests/t3-d3-try-2.txt)
 
 On 160 public clips ([GMDCSA24](https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos), MIT licence) the current simple vision found 7 of 79 falls with 0 false alarms; it misses falls in dim light ([scores](evidence/1-real-clips.md)). The vision part is replaceable; the guard, delivery and recovery claims do not depend on it.
 

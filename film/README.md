@@ -13,7 +13,7 @@ The film runs for 69 seconds. It shows a live Stillwatch run with scripted pose 
 
 The camera supplies scripted input. The pose panel draws the same points that reach the live family page. The phone, terminal and question run on the same clock. The question comes from the guest sound card. The inbox stays local.
 
-The last card uses the [release test](../evidence/gate-20261203-070255.md). The [T6 stock result](../tests/target/t6-after-stock.txt) records 600 incidents with family alerts and preserved deadlines.
+The last card uses the [release test](../evidence/gate-20261203-163441.md), the same one the README quotes. The six stills are in [evidence/film](../evidence/film/). The [T6 stock result](../tests/target/t6-after-stock.txt) records 600 incidents with family alerts and preserved deadlines.
 
 ## Record a take
 
