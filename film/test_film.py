@@ -36,10 +36,14 @@ class FilmTest(unittest.TestCase):
             [0.4, "QNX# sh /tmp/stillwatch-film/demo.sh\r\nStarting Stillwatch\r\n"],
             [3.3, "report 2 LYING\r\nstate 1 CHECKING\r\n"],
             [3.5, "Question playback started\r\n"],
-            [7.1, "Vision process exited\r\n"],
-            [7.2, "Answer countdown: 1 s\r\n"],
-            [8.4, "state 1 ALERT_FAMILY\r\nAnswer deadline met\r\nalert 1 FAMILY\r\n"],
-            [9.0, "Local family alert receipt: incident 1\r\n"],
+            [10.1, "Vision process exited\r\n"],
+            [10.2, "Guard killed with SIGKILL: PID 42\r\n"
+                   "slm: Component 'sw-guard': repair restart\r\n"
+                   "Launch monitor restarted guard: PID 43\r\n"
+                   "Guard reloaded journal: incident 1\r\n"
+                   "Answer countdown: 2 s\r\n"],
+            [12.6, "state 1 ALERT_FAMILY\r\nAnswer deadline met: saved wait 7 s\r\nalert 1 FAMILY\r\n"],
+            [12.8, "Local family alert receipt: incident 1\r\n"],
             [15, "Local alert acknowledged: incident 1\r\n"],
             [19.2, "state 2 CHECKING\r\n"],
             [21.5, "state 0 UNKNOWN\r\nGuard closed incident 2\r\n"],
@@ -56,7 +60,8 @@ class FilmTest(unittest.TestCase):
              [[480, y, 500, y + 100] for y in range(250, 750, 100)]],
             [3.5, "phone/0001.png", "Checking", "1", "", "Lying",
              [[x, 640, x + 100, 660] for x in range(250, 750, 100)]],
-            [8.8, "phone/0002.png", "Family alert", "1", "", "Lying", []],
+            [10.3, "phone/0009.png", "Checking", "1", "", "Lying", []],
+            [12.7, "phone/0002.png", "Family alert", "1", "", "Lying", []],
             [19.5, "phone/0003.png", "Checking", "2", "", "Lying", []],
             [21.8, "phone/0004.png", "Unknown", "", "Your OK was received.", "Lying", []],
             [34.6, "phone/0005.png", "Checking", "3", "", "Lying", []],
@@ -128,9 +133,52 @@ class FilmTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("differs from the film", result.stderr)
 
-    def test_rejects_a_phone_alert_after_the_opening(self):
-        self.frames[3][0] = 10.1
-        self.assert_rejected("phone alert in the first 10 seconds")
+    def test_rejects_a_phone_alert_after_recovery(self):
+        self.frames[4][0] = 18.1
+        self.assert_rejected("phone alert in the recovery scene")
+
+    def test_requires_guard_recovery_receipts(self):
+        from timeline import proof_times
+
+        original = self.events[5][1]
+        for line, replacement, message in (
+            ("Guard killed with SIGKILL: PID 42\r\n", "", "Show the guard kill"),
+            ("slm: Component 'sw-guard': repair restart\r\n", "", "Show the launch monitor repair log"),
+            ("Launch monitor restarted guard: PID 43\r\n", "", "Show the launch monitor restart"),
+            ("Launch monitor restarted guard: PID 43", "Launch monitor restarted guard: PID 42",
+             "replacement guard"),
+            ("Guard reloaded journal: incident 1", "Guard reloaded journal: incident 2",
+             "journal reload for the same incident"),
+        ):
+            with self.subTest(line=line, replacement=replacement):
+                self.events[5][1] = original.replace(line, replacement)
+                with self.assertRaisesRegex(ValueError, message):
+                    proof_times(self.events, self.frames)
+
+    def test_rejects_the_old_vision_only_take(self):
+        from timeline import proof_times
+
+        self.events[4:8] = [
+            [7.1, "Vision process exited\r\n"],
+            [7.2, "Answer countdown: 1 s\r\n"],
+            [8.4, "state 1 ALERT_FAMILY\r\nAnswer deadline met\r\nalert 1 FAMILY\r\n"],
+            [9.0, "Local family alert receipt: incident 1\r\n"],
+        ]
+        del self.frames[3]
+        self.frames[3][0] = 8.8
+        with self.assertRaisesRegex(ValueError, "Show the guard kill"):
+            proof_times(self.events, self.frames)
+        self.save_receipts()
+        result = self.run_step("check", self.terminal, self.captions, self.output)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Show the guard kill", result.stderr)
+
+    def test_requires_phone_check_through_recovery(self):
+        from timeline import proof_times
+
+        self.frames[3][3] = "2"
+        with self.assertRaisesRegex(ValueError, "phone check through the guard restart"):
+            proof_times(self.events, self.frames)
 
     def test_opening_keeps_the_question_on_the_live_clock(self):
         from timeline import load
@@ -152,7 +200,7 @@ class FilmTest(unittest.TestCase):
         self.assert_rejected("same incident")
 
     def test_rejects_missing_phone_ok(self):
-        self.frames[5][4] = ""
+        self.frames[6][4] = ""
         self.assert_rejected("phone OK")
 
     def test_rejects_mail_from_another_incident(self):

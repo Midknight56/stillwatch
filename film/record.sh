@@ -56,8 +56,8 @@ active=$("$qvm" list | awk '$2 == "active" {count++} END {print count+0}')
 exec 9>/tmp/qnx-browser.lock
 flock -n 9 || { echo 'Choose a free browser slot.' >&2; exit 1; }
 free_kb=$(powershell.exe -NoProfile -NonInteractive -Command '(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory' | tr -d '\r')
-[[ "$free_kb" =~ ^[0-9]+$ ]] && (( free_kb >= 8 * 1024 * 1024 )) ||
-    { echo 'The recording needs 8 GB of free Windows memory'; exit 1; }
+[[ "$free_kb" =~ ^[0-9]+$ ]] && (( free_kb >= 16 * 1024 * 1024 )) ||
+    { echo 'The recording needs 16 GB of free Windows memory'; exit 1; }
 if pgrep -f '[c]hrome-headless-shell' >/dev/null; then
     echo 'Choose a free browser slot.' >&2
     exit 1
@@ -80,7 +80,14 @@ if ! QVM_MAX=11 "$qvm" up "$machine" --sound >"$take/boot.log" 2>&1; then
 fi
 
 "$qvm" put "$machine" "$sound_driver" "$sound_setup" /tmp/
-"$qvm" sudo "$machine" 'slay -f io-snd 2>/dev/null; cp /tmp/sndrv-ctrl-virtio_snd.so /usr/lib/ && chmod 755 /usr/lib/sndrv-ctrl-virtio_snd.so'
+"$qvm" sudo "$machine" '
+    set -e
+    for pid in $(pidin -f an | awk "\$2 ~ /(^|\\/)io-snd\$/ && \$1 ~ /^[0-9]+\$/ {print \$1}"); do
+        kill -TERM "$pid"
+    done
+    cp /tmp/sndrv-ctrl-virtio_snd.so /usr/lib/
+    chmod 755 /usr/lib/sndrv-ctrl-virtio_snd.so
+'
 QVM_TIMEOUT=30 "$qvm" sudo "$machine" 'io-snd -c /tmp/io_snd_virtio.conf </dev/null >/tmp/vsnd-start.log 2>&1 & waitfor /dev/snd/controlC0 15'
 "$qvm" sudo "$machine" 'mkdir -p /tmp/stillwatch'
 cp film/guest.sh "$work/demo.sh"

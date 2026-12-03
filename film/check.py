@@ -35,8 +35,8 @@ def words(image):
 
 
 def require(image, expected, name):
-    visible = words(image)
-    if any(value not in visible for value in expected):
+    visible = f" {words(image)} "
+    if any(f" {value} " not in visible for value in expected):
         raise ValueError(f"The live receipt is unreadable in {name}")
 
 
@@ -91,13 +91,17 @@ def check(capture, captions, output):
 
     terminal_words = {
         "01-opening": ("CHECKING", "LYING", "QUESTION PLAYBACK STARTED"),
-        "02-recovery": ("VISION PROCESS EXITED", "ANSWER COUNTDOWN", "ANSWER DEADLINE MET"),
+        "02-recovery": ("VISION PROCESS EXITED", "GUARD KILLED WITH SIGKILL", "REPAIR RESTART",
+                        "LAUNCH MONITOR RESTARTED GUARD",
+                        f"GUARD RELOADED JOURNAL INCIDENT {plan.recovery_incident}",
+                        "ANSWER COUNTDOWN", "ANSWER DEADLINE MET SAVED WAIT",
+                        f"LOCAL FAMILY ALERT RECEIPT INCIDENT {plan.recovery_incident}"),
         "03-phone-ok": ("GUARD CLOSED INCIDENT",),
         "04-inbox": ("LOCAL INBOX", "SAM HOME LOCAL", "SUBJECT STILLWATCH ALERT"),
     }
     phone_words = {
         "01-opening": ("STILLWATCH", "CHECKING"),
-        "02-recovery": ("FAMILY ALERT",),
+        "02-recovery": ("FAMILY ALERT", f"INCIDENT {plan.recovery_incident}"),
         "03-phone-ok": ("YOUR OK WAS RECEIVED",),
         "04-inbox": ("CONTACT ALERT",),
     }

@@ -5,7 +5,7 @@ The film runs for 69 seconds. It shows a live Stillwatch run with scripted pose 
 | Film time | What you see and hear |
 | --- | --- |
 | 00:00 to 00:10 | The camera pose changes from standing to lying. The check starts and the family page shows the same incident. Stillwatch asks if the person is OK while the check is active. |
-| 00:10 to 00:18 | Vision has stopped. The guard keeps its deadline. The terminal shows the alert and the local relay receipt. The phone shows the same alert. |
+| 00:10 to 00:18 | Vision stops. The demo kills the guard. The launch monitor restarts it. The guard reloads its journal, the file that saves the check. The same incident keeps its saved wait and alerts on time. The terminal shows the local receipt. The family page keeps the same incident badge and shows the alert. |
 | 00:18 to 00:32 | Alex taps I'm OK on the family page during the next check. The page confirms the tap and the guard closes the incident. |
 | 00:32 to 00:56 | Nobody answers the last check. The local inbox receives an email for Sam. The phone shows the emergency contact alert. |
 | 00:56 to 01:01 | The local setup page shows contacts, room zones, quiet hours and waits. |
@@ -13,7 +13,7 @@ The film runs for 69 seconds. It shows a live Stillwatch run with scripted pose 
 
 The camera supplies scripted input. The pose panel draws the same points that reach the live family page. The phone, terminal and question run on the same clock. The question comes from the guest sound card. The inbox stays local.
 
-The last card uses the [release test](../evidence/gate-20261203-070255.md).
+The last card uses the [release test](../evidence/gate-20261203-070255.md). The [T6 stock result](../tests/target/t6-after-stock.txt) records 600 incidents with family alerts and preserved deadlines.
 
 ## Record a take
 
