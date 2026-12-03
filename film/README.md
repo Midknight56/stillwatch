@@ -1,26 +1,34 @@
 # Stillwatch film
 
-The film is 20 seconds of one live guest terminal. It opens after boot and file copy. It shows the prompt, the guest identity and a real fall check. There is no title card or sound.
+The film runs for 72 seconds. It uses one guest, one live phone page and three checks. Alex is the family member. Sam is the chosen contact.
 
-| Clip | Seconds | What the live terminal shows | Guest command or action | Caption |
-| --- | --- | --- | --- | --- |
-| 01. Fall and alert | 0 to 10 | A fresh guest starts Stillwatch. Standing changes to a scripted fall. The guard starts a check and raises the family alert while vision is paused. | `uname -a` once, then `sh /tmp/stillwatch-film/demo.sh`. The demo script starts the product, feeds the two pose inputs and pauses vision once it sees the check. | A scripted fall starts a check. The guard alerts with vision paused. |
-| 02. Receipt | 10 to 20 | The same terminal shows the local relay receipt for that incident. | The same demo script reads the local relay after the alert. | The local relay receives one family alert for this check. |
+| Film time | What you see and hear |
+| --- | --- |
+| 00:00 to 00:10 | The guest terminal shows its identity once, then Stillwatch starts and detects a fall. The family page changes from Checking to Family alert. |
+| 00:10 to 00:15 | The same check replays from second two with its guest sound. Stillwatch asks, "Are you okay or do you need help?" |
+| 00:15 to 00:25 | The vision process exits during the answer countdown. The guard keeps its deadline. The terminal shows the alert and the local relay receipt. The phone shows that same incident. |
+| 00:25 to 00:39 | On a new check, Alex taps I'm OK on the family page. The page confirms the tap and the guard closes the incident. |
+| 00:39 to 01:04 | Nobody answers the last check. The terminal shows the message the local inbox received for Sam. The phone shows the contact alert. |
+| 01:04 to 01:12 | The final card shows the saved T6 and T8 results with their report times. |
 
-The pose values come from the packaged fall fixture. The camera process sends its frame notices, and the vision process reads the scripted poses. The guard and sender run on the guest. The guest uses a five second answer wait and sends to a local test relay. The relay counts the signed alert. No home footage, voice recording or real contact is used.
+The first ten seconds preview the recovery check. The replay keeps the pace of the original take. The question comes from the guest sound card. The phone frames come from the live family page. The terminal shows the guest's text in the order received.
 
-## After the quiet window
+The camera feeds the same standing and fall inputs used in the first film. The record shows three distinct checks. The first alert is acknowledged locally to start the next check. The family page offers OK while a check is open. The recorder taps it on Alex's behalf during the next check. The last check uses the local mail inbox and the address sam@home.local.
 
-Use PowerShell from the repository root. Follow [BUILD.md](../BUILD.md) for the kit and fresh stock image. In WSL install `ffmpeg`, `tesseract-ocr`, `python3-pil` and `fonts-dejavu-core` if they are missing. Set `QVM_IMG` in the WSL environment if the image is outside the default path.
+The T6 totals come from the [latest report with both T6 results](../evidence/gate-20261202-182208.md). The [newest report](../evidence/gate-20261202-190312.md) supplies T8. The card dates each result so the runs can be found.
+
+## Record after the quiet window
+
+Use PowerShell from the repository root. Follow [BUILD.md](../BUILD.md) for the kit and a fresh stock image. Use the headless browser and Python environment from the T7 web test. Install the film packages `ffmpeg`, `tesseract-ocr`, `python3-pil` and `fonts-dejavu-core` in WSL. The recorder uses the T4 sound files. Set `SW_VOICE_SOUND_DIR` in WSL if those files are outside the shared sound folder. Set `QVM_IMG` if the stock image is outside the default path.
 
 ```powershell
-wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh record stillwatch-g1 take01'
+wsl.exe -d Ubuntu-24.04 -- bash -lc 'SW_TEST_PYTHON=$HOME/.venvs/sw-t7/bin/python bash film/make.sh record stillwatch-g1 take01'
 wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh render take01'
 wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh check take01'
 ```
 
-Use a free machine name and a new take name when recording again. The recorder closes the named guest when it exits. Render and check use the saved take. They open no guest or window.
+Use a free machine name and a new take name each time. Set `SW_TEST_CHROME` in WSL if the browser is outside the T7 default path. The recorder checks for a free browser slot. It closes its guest and then saves the card's sound file.
 
-Each take goes under `D:/Projects/qnx-entries/_data/stillwatch/film/`. It holds `terminal.raw`, `terminal.json`, a copy of the planned captions, `stillwatch.mp4` and three stills. The renderer keeps the text and its order. It holds the last frame to the end of the film. The check reads the terminal receipts, verifies the movie length, reads text from the stills and compares each still with its frame in the movie.
+Each take goes under `D:/Projects/qnx-entries/_data/stillwatch/film/`. The take keeps the terminal capture, original phone frames, guest WAV, captions, gate reports, movie and six stills. The check compares the movie sound and phone frames with the take. It checks the words in the key frames and checks each still against the movie.
 
-Run the host tests during the quiet window with `bash film/make.sh test` in WSL. They use made up terminal text in temporary files.
+Run the host checks with `bash film/make.sh test` in WSL. They render a test take with invented inputs and check that it has all six scenes. They also exercise missing or late receipts and silent sound. The live take is due after the quiet window.

@@ -1,7 +1,23 @@
 1
 00:00:00,000 --> 00:00:10,000
-A scripted fall starts a check. The guard alerts with vision paused.
+A fall starts a check. The family page shows the alert.
 
 2
-00:00:10,000 --> 00:00:20,000
-The local relay receives one family alert for this check.
+00:00:10,000 --> 00:00:15,000
+Replaying the check with sound. Are you okay or do you need help?
+
+3
+00:00:15,000 --> 00:00:25,000
+Vision stops. The guard keeps counting and alerts on time.
+
+4
+00:00:25,000 --> 00:00:39,000
+On the next check, the family taps OK. The guard closes the incident.
+
+5
+00:00:39,000 --> 00:01:04,000
+Nobody answers the last check. The chosen contact gets an email in the local inbox.
+
+6
+00:01:04,000 --> 00:01:12,000
+Stillwatch release checks. The dates identify the saved results.
