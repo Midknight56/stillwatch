@@ -12,6 +12,11 @@ usage() {
 
 case "${1:-}:$#" in
     test:1)
+        bash -n film/make.sh
+        bash -n film/record.sh
+        sh -n film/guest.sh
+        sh -n film/player.sh
+        python3 -B -c 'from pathlib import Path; [compile(path.read_bytes(), str(path), "exec") for path in Path("film").glob("*.py")]'
         exec python3 -B -m unittest discover -s film -v
         ;;
     record:3|render:2|check:2)

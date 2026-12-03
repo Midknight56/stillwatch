@@ -1,6 +1,6 @@
 # Copyright 2026 Adrian Ferguson
 # SPDX-License-Identifier: Apache-2.0
-"""Render the recorded terminal and a single caption line."""
+"""Lay out the captured terminal and phone frames, then add the last card."""
 
 from collections import deque
 from functools import lru_cache
@@ -11,7 +11,7 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from timeline import FPS, SIZE, load
+from timeline import FPS, PHONE_AT, SIZE, load
 
 
 @lru_cache
@@ -20,10 +20,10 @@ def font(name, size):
 
 
 class Terminal:
-    columns = 92
+    columns = 70
 
     def __init__(self):
-        self.lines = deque([[]], maxlen=18)
+        self.lines = deque([[]], maxlen=22)
         self.column = 0
 
     def write(self, chunk):
@@ -46,18 +46,69 @@ class Terminal:
                 line[self.column] = char
                 self.column += 1
 
-    def frame(self, caption):
-        image = Image.new("RGB", SIZE, "#101c22")
-        draw = ImageDraw.Draw(image)
-        draw.text((32, 17), "Stillwatch", font=font("Sans-Bold", 24), fill="#a8efcb")
-        draw.rectangle((24, 58, 1255, 633), fill="#081216")
-        for index, line in enumerate(self.lines):
-            draw.text((40, 73 + 30 * index), "".join(line),
-                      font=font("SansMono", 21), fill="#f7f4ed")
-        if draw.textlength(caption, font=font("Sans", 25)) > 1200:
-            raise ValueError("Caption does not fit on one line")
-        draw.text((640, 671), caption, anchor="mm", font=font("Sans", 25), fill="#f7f4ed")
-        return image.tobytes()
+
+class Playback:
+    def __init__(self, plan):
+        self.plan = plan
+        self.reset()
+
+    def reset(self):
+        self.terminal = Terminal()
+        self.text_index = 0
+        self.phone_index = -1
+        self.previous = -1
+        self.cached = None
+
+    def video_frame(self, second, caption):
+        if second < self.previous:
+            self.reset()
+        self.previous = second
+        terminal, phone = self.plan.terminal, self.plan.phone
+        while self.text_index < len(terminal) and terminal[self.text_index][0] <= second:
+            self.terminal.write(terminal[self.text_index][1])
+            self.text_index += 1
+        while self.phone_index + 1 < len(phone) and phone[self.phone_index + 1][0] <= second:
+            self.phone_index += 1
+        key = self.text_index, self.phone_index, caption
+        if self.cached is None or self.cached[0] != key:
+            self.cached = key, live_frame(self.terminal, phone[self.phone_index][1], caption)
+        return self.cached[1]
+
+
+def base(caption):
+    image = Image.new("RGB", SIZE, "#101c22")
+    draw = ImageDraw.Draw(image)
+    face = font("Sans", 23)
+    if draw.textlength(caption, font=face) > 1200:
+        raise ValueError("Caption does not fit on one line")
+    draw.text((640, 675), caption, anchor="mm", font=face, fill="#f7f4ed")
+    return image, draw
+
+
+def live_frame(terminal, phone, caption):
+    image, draw = base(caption)
+    draw.text((26, 16), "Stillwatch", font=font("Sans-Bold", 24), fill="#a8efcb")
+    draw.text((824, 20), "Family page", font=font("Sans-Bold", 20), fill="#a8efcb")
+    draw.rectangle((24, 56, 800, 645), fill="#081216")
+    for index, line in enumerate(terminal.lines):
+        draw.text((37, 69 + 25 * index), "".join(line),
+                  font=font("SansMono", 18), fill="#f7f4ed")
+    with Image.open(phone) as page:
+        image.paste(page.convert("RGB"), PHONE_AT)
+    return image.tobytes()
+
+
+def gate_frame(rows, caption):
+    image, draw = base(caption)
+    draw.text((65, 56), "Stillwatch release checks", font=font("Sans-Bold", 44), fill="#a8efcb")
+    for x, name in ((85, "Check"), (515, "Result"), (1065, "Saved report")):
+        draw.text((x, 152), name, font=font("Sans-Bold", 21), fill="#a8efcb")
+    for index, row in enumerate(rows):
+        y = 194 + index * 75
+        draw.rectangle((65, y, 1215, y + 63), fill="#1c3037")
+        for x, value in zip((85, 515, 1065), row):
+            draw.text((x, y + 20), value, font=font("Sans", 21), fill="#f7f4ed")
+    return image.tobytes()
 
 
 def extract_frame(movie, frame, destination):
@@ -68,48 +119,50 @@ def extract_frame(movie, frame, destination):
     )
 
 
-def encode(movie, events, captions):
-    terminal = Terminal()
-    pending = iter(events)
-    event = next(pending, None)
+def encode(movie, track, plan):
+    playback = Playback(plan)
+    captions = plan.captions
+    card = gate_frame(plan.gate, captions[-1].text)
+    plan.question.place(track, plan.question_at, captions[-1].end / 1000)
     caption_index = 0
-    pixels = None
     with subprocess.Popen(
         ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-         "-s", f"{SIZE[0]}x{SIZE[1]}", "-r", str(FPS), "-i", "-", "-an",
+         "-s", f"{SIZE[0]}x{SIZE[1]}", "-r", str(FPS), "-i", "-", "-i", track,
          "-c:v", "libx264", "-threads", "2", "-preset", "fast", "-crf", "16",
-         "-pix_fmt", "yuv420p", "-movflags", "+faststart", movie],
+         "-c:a", "aac", "-b:a", "160k", "-pix_fmt", "yuv420p", "-movflags", "+faststart", movie],
         stdin=subprocess.PIPE,
     ) as encoder:
         with encoder.stdin as stream:
             for frame in range(captions[-1].end * FPS // 1000):
                 millis = frame * 1000 // FPS
-                while event is not None and event[0] <= millis / 1000:
-                    terminal.write(event[1])
-                    pixels = None
-                    event = next(pending, None)
                 if millis >= captions[caption_index].end:
                     caption_index += 1
-                    pixels = None
-                if pixels is None:
-                    pixels = terminal.frame(captions[caption_index].text)
+                if caption_index == len(captions) - 1:
+                    pixels = card
+                else:
+                    second = millis / 1000
+                    if caption_index:
+                        second -= plan.replay_shift
+                    pixels = playback.video_frame(second, captions[caption_index].text)
                 stream.write(pixels)
         if encoder.wait():
             raise ValueError("Video encoding did not finish")
 
 
 def render(capture, caption_path, output):
-    events, captions, stills = load(capture, caption_path)
+    plan = load(capture, caption_path)
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".render-", dir=output) as temporary:
         work = Path(temporary)
         movie = work / "stillwatch.mp4"
-        encode(movie, events, captions)
-        for name, frame in stills.items():
+        track = work / "aligned.wav"
+        encode(movie, track, plan)
+        track.unlink()
+        for name, frame in plan.stills.items():
             extract_frame(movie, frame, work / f"{name}.png")
         for path in work.iterdir():
             path.replace(output / path.name)
-    print("PASS Film and stills rendered.")
+    print("PASS Product film and six stills rendered.")
 
 
 if __name__ == "__main__":

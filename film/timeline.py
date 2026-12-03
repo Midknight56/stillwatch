@@ -1,20 +1,29 @@
 # Copyright 2026 Adrian Ferguson
 # SPDX-License-Identifier: Apache-2.0
-"""Read the capture and verify the order of the live receipts."""
+"""Read the take and link the film scenes to live receipts."""
 
 from dataclasses import dataclass
 import json
 import math
+from pathlib import Path
 import re
+
+from PIL import Image
+
+from sound import Question, first_question
 
 
 FPS = 20
 SIZE = (1280, 720)
+PHONE_SIZE = (430, 590)
+PHONE_AT = (824, 56)
+REPLAY_FROM = 2
 UNWANTED = re.compile(
-    r"\b(?:helper|helper|helper|ffmpeg|tesseract|playwright|qvm|l[1-9]-sol-\w+)\b",
-    re.IGNORECASE,
+    r"\b(?:helper|helper|helper|ffmpeg|tesseract|playwright|qvm|l[1-9]-sol-\w+|"
+    r"lane [0-9]+|worker [0-9]+|simulated|sample|fake)\b", re.IGNORECASE,
 )
 STAMP = r"(\d\d):(\d\d):(\d\d),(\d{3})"
+SCENES = ("01-opening", "02-question", "03-recovery", "04-phone-ok", "05-inbox", "06-gate")
 
 
 @dataclass(frozen=True)
@@ -22,6 +31,21 @@ class Caption:
     start: int
     end: int
     text: str
+
+
+@dataclass(frozen=True)
+class Plan:
+    terminal: list
+    phone: list
+    captions: list
+    stills: dict
+    gate: list
+    question: Question
+    question_at: float
+
+    @property
+    def replay_shift(self):
+        return self.captions[1].start / 1000 - REPLAY_FROM
 
 
 def milliseconds(fields):
@@ -48,75 +72,180 @@ def read_captions(path):
         if not lines[2] or UNWANTED.search(lines[2]):
             raise ValueError("Invalid caption text")
         captions.append(Caption(start, end, lines[2]))
-    if captions[-1].end > 120_000:
-        raise ValueError("The film exceeds two minutes")
+    if (len(captions) != len(SCENES) or captions[0].end != 10_000
+            or not 60_000 <= captions[-1].end <= 100_000):
+        raise ValueError("Plan six scenes and 60 to 100 seconds, with a ten second opening")
     return captions
 
 
-def read_events(path):
+def read_events(path, fields):
     events = json.loads(path.read_text(encoding="utf-8"))
     previous = 0
     if not isinstance(events, list) or not events:
-        raise ValueError("No terminal capture")
+        raise ValueError(f"No capture in {path.name}")
     for event in events:
-        if not isinstance(event, list) or len(event) != 2:
-            raise ValueError("Invalid terminal event")
-        second, chunk = event
+        if not isinstance(event, list) or len(event) != fields:
+            raise ValueError(f"Invalid event in {path.name}")
+        second, *values = event
         if (type(second) not in (int, float) or not math.isfinite(second)
-                or second < previous or not isinstance(chunk, str)
-                or any(not char.isprintable() and char not in "\r\n\t\b" for char in chunk)):
-            raise ValueError("Invalid terminal event")
+                or second < previous or any(not isinstance(value, str) for value in values)):
+            raise ValueError(f"Invalid event in {path.name}")
         previous = second
-    if UNWANTED.search("".join(chunk for _, chunk in events)):
-        raise ValueError("Blocked text in the terminal capture")
     return events
 
 
-def proof_frames(events, duration):
-    raw = "".join(chunk for _, chunk in events)
-    opening = "".join(chunk for second, chunk in events if second < min(10, duration))
-    lead = re.search(r"(?m)^QNX# uname -a\r?\nQNX [^\r\n]+\r?$", opening)
-    check = re.search(r"(?m)^state ([1-9][0-9]*) CHECKING\r?$", opening)
-    if not lead or not check or lead.end() >= check.start() or raw.count("QNX# uname -a") != 1:
-        raise ValueError("Show the guest and the fall check in the first 10 seconds")
-    incident = check[1]
-    recovery = re.search(
-        rf"(?m)^Vision paused\r?$.*?^state {incident} ALERT_FAMILY\r?$"
-        rf".*?^alert {incident} FAMILY\r?$", raw[check.end():], re.DOTALL,
-    )
-    if not recovery:
-        raise ValueError("Show the pause and family alert for the same incident")
-    recovery_end = check.end() + recovery.end()
-    if recovery_end > len(opening):
-        raise ValueError("Show the family alert in the first 10 seconds")
-    receipt = re.search(rf'(?m)^\{{"sw-{incident}-1": 1\}}\r?$', raw[recovery_end:])
-    if not receipt:
-        raise ValueError("The local relay receipt is missing")
-    if events[-1][0] >= duration:
-        raise ValueError("The terminal recording runs past the last caption")
+class TerminalProof:
+    def __init__(self, events):
+        self.events = events
+        self.raw = "".join(chunk for _, chunk in events)
+        if (UNWANTED.search(self.raw)
+                or any(not char.isprintable() and char not in "\r\n\t\b" for char in self.raw)):
+            raise ValueError("Blocked text in the terminal capture")
+        self.offset = 0
 
-    def frame_after(offset):
-        for second, chunk in events:
-            offset -= len(chunk)
-            if offset <= 0:
-                # Leave one complete frame after the receipt arrives.
-                return math.ceil(second * FPS) + 1
-        raise ValueError("Missing terminal receipt")
+    def line(self, pattern, error):
+        found = re.compile(rf"(?m)^(?:{pattern})\r?$").search(self.raw, self.offset)
+        if not found:
+            raise ValueError(error)
+        self.offset = found.end()
+        remaining = self.offset
+        for second, chunk in self.events:
+            remaining -= len(chunk)
+            if remaining <= 0:
+                return second, found.groups()
+        raise ValueError(error)
 
-    frames = {
-        "01-opening": frame_after(check.end()),
-        "02-alert": frame_after(recovery_end),
-        "03-receipt": frame_after(recovery_end + receipt.end()),
-    }
-    if frames["02-alert"] >= 10 * FPS:
-        raise ValueError("Show the family alert in the first 10 seconds")
-    if any(frame >= duration * FPS for frame in frames.values()):
-        raise ValueError("Leave time to show each receipt")
+
+def read_phone(path):
+    events = read_events(path, 5)
+    frames = []
+    seen = set()
+    for second, name, phase, incident, feedback in events:
+        image_path = path.parent / name
+        if (not re.fullmatch(r"phone/[0-9]{4}\.png", name) or name in seen
+                or not re.fullmatch(r"[0-9]{0,20}", incident)
+                or UNWANTED.search(f"{phase} {feedback}")):
+            raise ValueError("Invalid phone frame")
+        with Image.open(image_path) as image:
+            if image.format != "PNG" or image.size != PHONE_SIZE:
+                raise ValueError("Unexpected phone image format")
+        seen.add(name)
+        frames.append((second, image_path, phase, incident, feedback))
     return frames
 
 
+def phone_match(frames, phase, incident, after, before, error, feedback=None):
+    for second, _, label, live_id, response in frames:
+        if (after <= second < before and label == phase and live_id == incident
+                and (feedback is None or response == feedback)):
+            return second
+    raise ValueError(error)
+
+
+def evidence_rows(path):
+    return {
+        fields[0]: (fields[2], fields[3])
+        for row in path.read_text(encoding="utf-8").splitlines() if row.startswith("|")
+        if len(fields := [part.strip() for part in row.strip("|").split("|", 3)]) == 4
+    }
+
+
+def read_gate(directory):
+    reports = sorted(directory.glob("gate-*.md"), reverse=True)
+    family = re.compile(r"PASS (\d+) distinct incidents, family alerts and preserved deadlines")
+    t6 = None
+    for path in reports:
+        rows = evidence_rows(path)
+        stock, secure = (rows.get(f"T6 {image}", ("", "")) for image in ("stock", "secure"))
+        if stock[0] == secure[0] == "PASS":
+            counts = [family.search(row[1]) for row in (stock, secure)]
+            if all(count and count[1] == "600" for count in counts):
+                t6 = path
+                break
+    if not reports or t6 is None:
+        raise ValueError("Missing passing T6 gate receipts for both images")
+    status, receipt = evidence_rows(reports[0]).get("T8", ("", ""))
+    load = re.search(r"PASS T8 (\d+) falls, at least (\d+) camera frames and (\d+) vision reports per fall", receipt)
+    error = re.search(r"99th percentile (\d+), highest (\d+)", receipt)
+    if status != "PASS" or not load or not error:
+        raise ValueError("Missing T8 gate receipts in the newest report")
+    return [
+        ("T6 stock image", "600 of 600 alerts on time", report_stamp(t6)),
+        ("T6 secure image", "600 of 600 alerts on time", report_stamp(t6)),
+        ("T8 under vision load", f"{int(load[1]):,} falls", report_stamp(reports[0])),
+        ("Stillwatch countdown error", f"99th percentile {error[1]} ms. Highest {error[2]} ms.", ""),
+        ("Per fall", f"At least {load[2]} camera frames and {load[3]} vision reports", ""),
+    ]
+
+
+def report_stamp(path: Path):
+    match = re.fullmatch(r"gate-\d{4}(\d\d)(\d\d)-(\d\d)(\d\d)\d\d\.md", path.name)
+    if not match:
+        raise ValueError("Invalid gate report date")
+    month, day, hour, minute = match.groups()
+    names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    return f"{int(day)} {names[int(month) - 1]}, {hour}:{minute}"
+
+
+def proof_times(events, phone):
+    terminal = TerminalProof(events)
+    terminal.line(r"QNX# uname -a", "Show the guest identity")
+    if terminal.raw.count("QNX# uname -a") != 1:
+        raise ValueError("Show the guest identity once")
+    terminal.line(r"QNX [^\r\n]+", "Show the guest identity")
+    terminal.line(r"Starting Stillwatch", "Show Stillwatch starting")
+    terminal.line(r"report \d+ LYING", "Show the fall report")
+    checking, (incident,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the fall check")
+    question, _ = terminal.line(r"Question playback started", "Show the live question")
+    terminal.line("Vision process exited", "Show that vision exited")
+    terminal.line(r"Answer countdown: [1-9]\d* s", "Show the countdown after vision exits")
+    alert, _ = terminal.line(f"state {incident} ALERT_FAMILY", "Show the alert for the same incident")
+    terminal.line("Answer deadline met", "Show that the guard kept the deadline")
+    terminal.line(f"alert {incident} FAMILY", "Show the sender alert for the same incident")
+    receipt, _ = terminal.line(f"Local family alert receipt: incident {incident}", "Show the local relay receipt")
+    arrival = phone_match(phone, "Family alert", incident, alert - 0.5, 10,
+                          "Show the phone alert in the first 10 seconds")
+    phone_match(phone, "Checking", incident, checking - 0.5, arrival,
+                "Show the phone checking before the alert")
+    terminal.line(f"Local alert acknowledged: incident {incident}", "Show the local alert acknowledgement")
+    second, (ok_id,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the next check")
+    closed, _ = terminal.line(f"Guard closed incident {ok_id}", "Show the guard close the phone OK")
+    phone_match(phone, "Checking", ok_id, second - 0.5, closed, "Show the phone OK check")
+    third, (mail_id,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the last check")
+    ok = next((second for second, _, phase, live_id, feedback in phone
+               if closed - 0.5 <= second < third and not live_id
+               and phase in ("Normal", "Unknown") and feedback == "Your OK was received."), None)
+    if ok is None or len({incident, ok_id, mail_id}) != 3:
+        raise ValueError("Show the phone OK on a separate check")
+    terminal.line(f"state {mail_id} ALERT_FAMILY", "Show the last family alert")
+    contact, _ = terminal.line(f"state {mail_id} ALERT_CONTACT", "Show the contact escalation")
+    terminal.line(f"Local inbox: incident {mail_id}", "Show the local inbox for the last incident")
+    terminal.line(r"To: sam@example\.com", "Show the chosen contact in the local inbox")
+    terminal.line(r"Subject: Stillwatch alert", "Show the live local inbox subject")
+    mail, _ = terminal.line(r"The family did not answer a Stillwatch alert\.[^\r\n]*", "Show the live local inbox message")
+    contact_page = phone_match(phone, "Emergency contact alert", mail_id, contact - 0.5, 100,
+                               "Show the contact alert on the phone")
+    return [arrival, question, max(arrival, receipt), max(closed, ok), max(contact_page, mail)]
+
+
 def load(capture, captions):
-    events = read_events(capture)
+    events = read_events(capture, 2)
     captions = read_captions(captions)
-    duration = captions[-1].end / 1000
-    return events, captions, proof_frames(events, duration)
+    phone = read_phone(capture.parent / "phone.json")
+    live = proof_times(events, phone)
+    question = first_question(capture.parent / "guest.wav")
+    gate = read_gate(capture.parent / "gate")
+    shift = captions[1].start / 1000 - REPLAY_FROM
+    if phone[0][0] > 0 or phone[-1][0] < captions[-1].start / 1000 - shift - 1:
+        raise ValueError("Capture the phone from the opening through the live scenes")
+    if live[1] + shift + question.seconds > captions[1].end / 1000:
+        raise ValueError("Keep the complete live question within the sound scene")
+    film_times = [live[0], *(second + shift for second in live[1:]), captions[-1].start / 1000 + 1]
+    stills = {}
+    for index, (name, second, caption) in enumerate(zip(SCENES, film_times, captions)):
+        # The sound still shows the question while it plays.
+        frame = math.ceil(second * FPS) + 1
+        if not caption.start * FPS <= frame * 1000 < caption.end * FPS:
+            raise ValueError(f"Show the live proof during scene {index + 1}")
+        stills[name] = frame
+    return Plan(events, phone, captions, stills, gate, question, film_times[1])

@@ -1,0 +1,12 @@
+test_rejects_a_phone_alert_after_the_opening (test_film.FilmTest.test_rejects_a_phone_alert_after_the_opening) ... ok
+test_rejects_a_recovery_alert_for_a_different_incident (test_film.FilmTest.test_rejects_a_recovery_alert_for_a_different_incident) ... ok
+test_rejects_mail_from_another_incident (test_film.FilmTest.test_rejects_mail_from_another_incident) ... ok
+test_rejects_missing_gate_receipts (test_film.FilmTest.test_rejects_missing_gate_receipts) ... ok
+test_rejects_missing_phone_ok (test_film.FilmTest.test_rejects_missing_phone_ok) ... ok
+test_rejects_silent_guest_wav (test_film.FilmTest.test_rejects_silent_guest_wav) ... ok
+test_render_and_check_split_screen_sound_receipts_and_gate (test_film.FilmTest.test_render_and_check_split_screen_sound_receipts_and_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 17.131s
+
+OK

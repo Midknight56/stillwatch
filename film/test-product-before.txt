@@ -1,0 +1,71 @@
+test_rejects_a_phone_alert_after_the_opening (test_film.FilmTest.test_rejects_a_phone_alert_after_the_opening) ... FAIL
+test_rejects_a_recovery_alert_for_a_different_incident (test_film.FilmTest.test_rejects_a_recovery_alert_for_a_different_incident) ... ok
+test_rejects_mail_from_another_incident (test_film.FilmTest.test_rejects_mail_from_another_incident) ... FAIL
+test_rejects_missing_gate_receipts (test_film.FilmTest.test_rejects_missing_gate_receipts) ... FAIL
+test_rejects_missing_phone_ok (test_film.FilmTest.test_rejects_missing_phone_ok) ... FAIL
+test_rejects_silent_guest_wav (test_film.FilmTest.test_rejects_silent_guest_wav) ... FAIL
+test_render_and_check_split_screen_sound_receipts_and_gate (test_film.FilmTest.test_render_and_check_split_screen_sound_receipts_and_gate) ... FAIL
+
+======================================================================
+FAIL: test_rejects_a_phone_alert_after_the_opening (test_film.FilmTest.test_rejects_a_phone_alert_after_the_opening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 124, in test_rejects_a_phone_alert_after_the_opening
+    self.assert_rejected("phone alert in the first 10 seconds")
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 105, in assert_rejected
+    self.assertIn(message, result.stderr)
+AssertionError: 'phone alert in the first 10 seconds' not found in 'Show the pause and family alert for the same incident\n'
+
+======================================================================
+FAIL: test_rejects_mail_from_another_incident (test_film.FilmTest.test_rejects_mail_from_another_incident)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 136, in test_rejects_mail_from_another_incident
+    self.assert_rejected("local inbox")
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 105, in assert_rejected
+    self.assertIn(message, result.stderr)
+AssertionError: 'local inbox' not found in 'Show the pause and family alert for the same incident\n'
+
+======================================================================
+FAIL: test_rejects_missing_gate_receipts (test_film.FilmTest.test_rejects_missing_gate_receipts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 145, in test_rejects_missing_gate_receipts
+    self.assert_rejected("gate receipts")
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 105, in assert_rejected
+    self.assertIn(message, result.stderr)
+AssertionError: 'gate receipts' not found in 'Show the pause and family alert for the same incident\n'
+
+======================================================================
+FAIL: test_rejects_missing_phone_ok (test_film.FilmTest.test_rejects_missing_phone_ok)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 132, in test_rejects_missing_phone_ok
+    self.assert_rejected("phone OK")
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 105, in assert_rejected
+    self.assertIn(message, result.stderr)
+AssertionError: 'phone OK' not found in 'Show the pause and family alert for the same incident\n'
+
+======================================================================
+FAIL: test_rejects_silent_guest_wav (test_film.FilmTest.test_rejects_silent_guest_wav)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 140, in test_rejects_silent_guest_wav
+    self.assert_rejected("no audible question")
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 105, in assert_rejected
+    self.assertIn(message, result.stderr)
+AssertionError: 'no audible question' not found in 'Show the pause and family alert for the same incident\n'
+
+======================================================================
+FAIL: test_render_and_check_split_screen_sound_receipts_and_gate (test_film.FilmTest.test_render_and_check_split_screen_sound_receipts_and_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z5/film/test_film.py", line 109, in test_render_and_check_split_screen_sound_receipts_and_gate
+    self.assertEqual(result.returncode, 0, result.stderr)
+AssertionError: 1 != 0 : Show the pause and family alert for the same incident
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.103s
+
+FAILED (failures=6)
