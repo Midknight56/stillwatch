@@ -67,8 +67,7 @@ The [clip check](../../tests/target/t3-vision.sh) runs vision on known frames. I
 ```bash
 blender=${STILLWATCH_BLENDER:-/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}
 sim/fetch_assets.sh
-"$blender" -b -t 4 --factory-startup --python-exit-code 1 \
-    --python "$(wslpath -w "$PWD/sim/render.py")" --
+sim/render_all.sh
 python3 sim/test_labels.py
 mkdir -p clips/out/empty
 "$blender" -b -t 4 --factory-startup --python-exit-code 1 \

@@ -7,5 +7,6 @@ if [[ ! -x "$blender" ]]; then
     exit 1
 fi
 sim/fetch_assets.sh
-script=$(wslpath -m "$PWD/sim/render.py")
+# A Windows style path works for clones on a Windows drive and inside the WSL file system.
+script=$(wslpath -w "$PWD/sim/render.py")
 exec "$blender" -b -t 4 --factory-startup --python-exit-code 1 --python "$script" -- "$@"
