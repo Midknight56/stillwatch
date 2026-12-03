@@ -16,6 +16,17 @@ A home fall check and family alert for QNX 8.0.
 
 Stillwatch helps an older person living alone and their family. A fall can leave the person unable to reach their phone. On QNX 8.0, Stillwatch looks for a fall, asks if the person is OK and can send a family alert. It sent all 600 alerts in the stock image restart test.
 
+## Why QNX 8.0
+
+The guard is the one part that must never miss its deadline, so it runs as its own small process. Vision can stop or
+restart, and the guard does not wait for it.
+
+- The answer countdown is a QNX timer that sends a pulse to the guard's own channel when the wait ends ([guard.c](src/guard/qnx/guard.c#L407)).
+- The guard serves alerts and replies as paths through a resource manager, so the other parts use plain open, read and write ([guard.c](src/guard/qnx/guard.c#L433)).
+- The launch monitor restarts a part that stops ([start.sh](launcher/start.sh)). The secure image gives each part only the rights it needs ([build-image.sh](policy/build-image.sh)).
+
+The result: T6 forced 600 restarts on each image and every alert went out with its deadline kept. With vision busy, the guard's countdown error stayed at 3 ms or less over 1,000 falls (T8).
+
 ## Run it
 
 Use Ubuntu 24.04 in WSL on Windows. Install the QNX Software Development Platform 8.0 at `~/qnx800` and the QNX 8.0 Quick Start image for QEMU on x86_64. Install Git and Node.js on Windows. The relay test uses Node.js 22.12.0 or newer and its bundled npm. The render script needs Blender 5.2 on Windows. See [BUILD.md](BUILD.md) for paths and setup.
@@ -84,7 +95,7 @@ cp "$sound_work/source/build/x86_64/sndrv-ctrl-virtio_snd.so" "$SW_VOICE_SOUND_D
 cp "$sound_work/source/conf/io_snd_virtio.conf" "$SW_VOICE_SOUND_DIR/"
 ```
 
-The full release test includes T6 on the secure image. Collect and export the base policy using [Prepare the secure test](BUILD.md#prepare-the-secure-test). Without the base policy the secure row is skipped. The guest needs access to its package feed for `python3-mediapipe-cpu` and `whisper.cpp`. T5 starts a local email sink and a local relay. It sends no real email. The test writes its results to `evidence/`. Read every row, including the secure row.
+The full release test includes T6 on the secure image. The gate collects the base policy for that row by itself into `build/policy/` ([Prepare the secure test](BUILD.md#prepare-the-secure-test)). The guest needs access to its package feed for `python3-mediapipe-cpu` and `whisper.cpp`. T5 starts a local email sink and a local relay. It sends no real email. The test writes its results to `evidence/`. Read every row, including the secure row.
 
 ```bash
 ./scripts/gate.sh

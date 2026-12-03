@@ -70,28 +70,14 @@ tools/qvm down test-1
 
 ## Prepare the secure test
 
-Run this from the Stillwatch checkout after loading the kit environment. It creates an open image in WSL so the running guest can report the base rules. The release test uses those rules to build its own secure image. Keep the images and private key outside the checkout.
+The release test needs the base security policy for the T6 secure row. The gate collects it by itself the first time
+it runs and keeps it in `build/policy/base.policy` for later runs. To collect it on its own, load the kit environment
+and run this from the Stillwatch checkout. It builds an open image in `build/policy/open`, boots it once with
+`tools/qvm`, saves the rules the running guest reports and stops the guest.
 
 ```bash
-policy_work=$(mktemp -d)
-ssh-keygen -q -t ed25519 -N '' -f "$policy_work/guest-key"
-mkdir "$policy_work/open"
-(
-    set -e
-    cd "$policy_work/open"
-    mkqnximage --noprompt --type=qemu --boot-mode=qemu --graphics=no \
-        --python=yes --slm=yes --secpol=open --ssh-ident="$policy_work/guest-key.pub"
-)
-(
-    set -e
-    machine=stillwatch-policy-$$
-    trap 'tools/qvm down "$machine" >/dev/null' EXIT
-    QVM_IMG="$policy_work/open/output" tools/qvm up "$machine" >/dev/null
-    port=$(tools/qvm info "$machine" | sed -n 's/^ssh_port=\([0-9]*\).*/\1/p')
-    ssh -n -i "$policy_work/guest-key" -o BatchMode=yes -o StrictHostKeyChecking=no \
-        -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -p "$port" \
-        root@127.0.0.1 cat /dev/secpolgenerate/policy >"$policy_work/base.policy"
-    test -s "$policy_work/base.policy"
-)
-export SW_T6_BASE_POLICY="$policy_work/base.policy"
+source ~/qnx800/qnxsdp-env.sh
+bash scripts/collect-policy.sh
 ```
+
+Add `--fresh` to collect it again. To use a policy you saved elsewhere, set `SW_T6_BASE_POLICY` to its path.
