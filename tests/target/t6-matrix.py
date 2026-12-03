@@ -167,10 +167,11 @@ def shared_room():
                     "vision did not resume reporting after guard restart")
     assert processes()["vision"] == old["vision"], "vision exited when its guard device reopened"
     # Live vision keeps sending reports, so the snapshot time moves on. Measure from the fall record itself.
+    # The guard starts the answer wait when it handles the record, a few ms after the record's stamp.
     stamp = fall(999_999)
     checked = probes.wait_for(lambda: phase(wire.CHECKING), "fall did not start a check")
     wait = checked[6] - stamp
-    assert wait == 7000, f"release guard used {wait} ms after the setup page saved 7000 ms"
+    assert 7000 <= wait <= 7500, f"release guard used {wait} ms after the setup page saved 7000 ms"
     clear_alert()
     print("PASS release guard used the seven second answer wait saved through web setup")
 
