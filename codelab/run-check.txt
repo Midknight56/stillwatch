@@ -1,0 +1,9 @@
+Before updating the lab output
+FAIL: test_published_lab_has_run_output (test_check.LabCheck.test_published_lab_has_run_output)
+AssertionError: True is not false : published output still has placeholders
+FAILED (failures=1)
+
+After updating the lab output
+PASS codelab metadata, steps, links and wording
+Ran 5 tests
+OK

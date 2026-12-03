@@ -43,6 +43,11 @@ class LabCheck(unittest.TestCase):
         return subprocess.run([sys.executable, str(CHECKER), str(lab)],
                               capture_output=True, text=True)
 
+    def test_published_lab_has_run_output(self):
+        lab = CHECKER.parent / LAB / f"{LAB}.md"
+        content = lab.read_text(encoding="utf-8")
+        self.assertFalse("<!-- output from" in content, "published output still has placeholders")
+
     def test_empty_file(self):
         result = self.run_check("")
         self.assertEqual(result.returncode, 1, result.stderr)
