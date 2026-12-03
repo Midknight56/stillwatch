@@ -9,7 +9,7 @@ Stillwatch spots a possible fall at home, asks if the person is OK and alerts fa
 
 **Design.** Family can mark an alert OK on a phone. The setup page saves contacts, room zones, quiet hours and waits. The check delivered 1 email to the local inbox when nobody replied. [Check it](../../evidence/gate-20261202-182208.md)
 
-**Potential Impact.** An older person who falls may be unable to reach a phone. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls)). Stillwatch asks them if they are OK and can alert their family. It detected all 6 scripted falls. [Check it](../../src/vision/tests/t3-d3-try-2.txt)
+**Potential Impact.** An older person who falls may be unable to reach a phone. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls), [quote](../../evidence/sources.md)). Stillwatch asks them if they are OK and can alert their family. It detected all 6 scripted falls. [Check it](../../src/vision/tests/t3-d3-try-2.txt)
 
 **Innovation & AI Creativity.** Body pose and room zones help tell a fall from a rest on a bed or sofa. Vision reports what it sees and the guard makes the alert decision. The highest Stillwatch countdown error was 3 ms among falls that met the vision load target. [Check it](../../tests/target/t8-after.txt)
 

@@ -1,6 +1,6 @@
 # Stillwatch
 
-A home fall check and family alert for QNX 8.0.
+A home fall check and family alert for QNX 8.0 ([versions](evidence/sources.md)).
 
 ## Judging criteria at a glance
 
@@ -8,13 +8,13 @@ A home fall check and family alert for QNX 8.0.
 
 **Design.** The family phone page shows the alert and lets a family member mark it OK. A local setup page saves the contacts, room zones, quiet hours and waits. T5 saw 1 email in the local sink when no answer came. [Check it](evidence/gate-20261202-182208.md)
 
-**Potential Impact.** An older person can have a fall while their family is away. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls)). Stillwatch asks if they are OK, then alerts their family if they ask for help or give no answer. It detected 6 of 6 scripted falls with 0 false alarms in T3. [Check it](src/vision/tests/t3-d3-try-2.txt)
+**Potential Impact.** An older person can have a fall while their family is away. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls), [quote](evidence/sources.md)). Stillwatch asks if they are OK, then alerts their family if they ask for help or give no answer. It detected 6 of 6 scripted falls with 0 false alarms in T3. [Check it](src/vision/tests/t3-d3-try-2.txt)
 
 **Innovation & AI Creativity.** Vision uses body pose and room zones to tell a fall from a rest on a bed or sofa. The AI reports what it sees and the guard decides when to alert. With vision processing frames, the guard's countdown error was at most 3 ms across 1,000 falls, with 2 active test guests at the start and 5 at the end. [Check it](tests/target/t8-after.txt)
 
 ## In short
 
-Stillwatch helps an older person living alone and their family. A fall can leave the person unable to reach their phone. On QNX 8.0, Stillwatch looks for a fall, asks if the person is OK and can send a family alert. It sent all 600 alerts in the stock image restart test.
+Stillwatch helps an older person living alone and their family. A fall can leave the person unable to reach their phone. On QNX 8.0, Stillwatch looks for a fall, asks if the person is OK and can send a family alert. It sent all 600 alerts in the stock image restart test ([T6 stock](tests/target/t6-after-stock.txt), [versions](evidence/sources.md)).
 
 ## Why QNX 8.0
 
@@ -25,11 +25,11 @@ restart, and the guard does not wait for it.
 - The guard serves alerts and replies as paths through a resource manager, so the other parts use plain open, read and write ([guard.c](src/guard/qnx/guard.c#L433)).
 - The launch monitor restarts a part that stops ([start.sh](launcher/start.sh)). The secure image gives each part only the rights it needs ([build-image.sh](policy/build-image.sh)).
 
-The result: T6 forced 600 restarts on each image and every alert went out with its deadline kept. With vision busy, the guard's countdown error stayed at 3 ms or less over 1,000 falls (T8).
+The result: T6 forced 600 restarts on each image and every alert went out with its deadline kept ([stock](tests/target/t6-after-stock.txt), [secure](tests/target/t6-after-typed.txt)). With vision busy, the guard's countdown error stayed at 3 ms or less over 1,000 falls ([T8](tests/target/t8-after.txt)).
 
 ## Run it
 
-Use Ubuntu 24.04 in WSL on Windows. Install the QNX Software Development Platform 8.0 at `~/qnx800` and the QNX 8.0 Quick Start image for QEMU on x86_64. Install Git and Node.js on Windows. The relay test uses Node.js 22.12.0 or newer and its bundled npm. The render script needs Blender 5.2 on Windows. See [BUILD.md](BUILD.md) for paths and setup.
+Use Ubuntu 24.04 in WSL on Windows. Install the QNX Software Development Platform 8.0 at `~/qnx800` and the QNX 8.0 Quick Start image for QEMU on x86_64. Install Git and Node.js on Windows. The relay test uses Node.js 22.12.0 or newer and its bundled npm. The render script needs Blender 5.2 on Windows. See [BUILD.md](BUILD.md) for paths and setup, and [versions](evidence/sources.md).
 
 In WSL, set `repository` to the Git URL of this repository. Clone under a Windows drive so the Windows render and relay commands can read the files.
 
@@ -114,9 +114,9 @@ The full release test includes T6 on the secure image. The gate collects the bas
 
 ## Honest limits
 
-Cup use in evening light was the weakest vision case. T3 scored it at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. The tests used no footage from real homes.
+Cup use in evening light was the weakest vision case. T3 scored it at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. The tests used no footage from real homes ([T3 scores](evidence/1-z1-before.txt)).
 
-The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check ran on a shared test PC with 2 active guests at the start and 5 at the end. The T8 summary includes falls outside the vision load target.
+The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check ran on a shared test PC with 2 active guests at the start and 5 at the end. The T8 summary includes falls outside the vision load target ([T8](tests/target/t8-after.txt)).
 
 The first fresh clone check found a fault in the T6 setup check itself: it measured the saved wait from a time that moves on with every vision report. After the fix, T6 passed 600 of 600 on the stock image and 600 of 600 on the secure image, with no other test machines running. [Quiet run](evidence/t6-quiet-slot.md), [fresh clone results](evidence/1-z1-fresh-clone.md)
 
