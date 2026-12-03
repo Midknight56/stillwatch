@@ -5,6 +5,7 @@ set -o pipefail
 cd "$(dirname "$0")/.." || exit 1
 source ~/qnx800/qnxsdp-env.sh >/dev/null || exit 1
 set -u
+source scripts/timing-lock.sh
 
 prefix=${SW_GATE_MACHINE_PREFIX:-sw-gate-$$}
 [[ "$prefix" =~ ^[a-z0-9][a-z0-9-]{0,21}$ ]] || exit 2
@@ -98,17 +99,21 @@ row T4 '^PASS speech recognition heard all four recorded fallback questions exac
     env SW_TEST_MACHINE="$prefix-t4" bash tests/target/t4-voice.sh
 row T5 $'^PASS escalation sent one local email to the chosen contact$\n^Home cap: request 101 of 100 refused with HTTP 429[.]$\n^Relay cap: request 1001 of 1000 refused with HTTP 429[.]$' \
     env SW_TEST_MACHINE="$prefix-t5" bash -c 'bash tests/target/t5-notify.sh && cd src/notify/tests/out/relay/worker && cmd.exe /d /c npm run test:worker -- --silent=false'
+timing_lock
 row 'T6 stock' $'^PASS release guard used the seven second answer wait saved through web setup$\n^PASS 600 distinct incidents, family alerts and preserved deadlines$' \
     env SW_TEST_MACHINE="$prefix-t6" SW_T6_MODE=stock SW_T6_POSE=live SW_T6_TRIALS=100 bash tests/target/t6-recovery.sh
 secure_row
+timing_unlock
 row T7 '^PASS large phone, local zones, contacts, quiet hours, saved waits and history after restart$' \
     env SW_TEST_MACHINE="$prefix-t7" SW_TEST_PYTHON="${SW_TEST_PYTHON:-$HOME/.venvs/sw-t7/bin/python}" bash tests/target/t7-web.sh
 row Settings '^PASS blank saved email uses the local fallback$' \
     env SW_TEST_MACHINE="$prefix-settings" bash tests/target/t-settings.sh
+timing_lock
 row T8 $'^T8 1000 falls[.] Countdown error in ms \\([0-9]+ active at start, [0-9]+ active at end\\): lowest [0-9]+, median [0-9]+([.]5)?, 99th percentile [0-9]+, highest [0-9]+$\n^PASS T8 1000 falls, at least [0-9]+ camera frames and [0-9]+ vision reports per fall$' \
     env SW_TEST_MACHINE="$prefix-t8" bash tests/target/t8-load.sh
 row T9 $'^FAIL T9 low guard missed the family receipt limit$\n^T9 release fall to local family relay in ms: .+$\n^PASS T9 release guard met the family receipt limit$' \
     bash tests/target/t9-priority.sh
+timing_unlock
 
 mkdir -p evidence || exit 1
 {

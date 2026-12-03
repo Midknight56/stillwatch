@@ -16,6 +16,7 @@ release: qnx $(TARGET)/sw-web
 test: host
 	$(HOST)/test_foundation
 	cd tests/host/py && python3 -B -m unittest
+	bash tests/host/test-timing-lock.sh
 
 demo: $(HOST)/demo-guard.so
 	@python3 -B scripts/demo.py $(HOST)/demo-guard.so
