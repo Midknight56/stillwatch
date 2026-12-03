@@ -94,7 +94,7 @@ The full release test includes T6 on the secure image. Collect and export the ba
 
 | Claim | Where to look |
 | --- | --- |
-| T6 sent 600 of 600 family alerts and kept the deadlines on each image | [Stock test](tests/target/t6-after-stock.txt), [secure test](tests/target/t6-after-typed.txt) |
+| T6 sent 600 of 600 family alerts and kept the deadlines on each image | [Stock test](tests/target/t6-after-stock.txt), [secure test](tests/target/t6-after-typed.txt), [quiet run after the check fix](evidence/t6-quiet-slot.md) |
 | T5 sent 1 email to the local sink | [Release test](evidence/gate-20261202-182208.md), T5 row |
 | T3 detected 6 of 6 falls with 0 false alarms | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
 | T8 checked 1,000 falls under vision load. Stillwatch countdown error was 0 ms at the lowest, median and 99th percentile, and 3 ms at the highest. There were 2 active test guests at the start and 5 at the end. | [T8 summary](tests/target/t8-after.txt), [T8 data](tests/target/t8-after.csv) |
