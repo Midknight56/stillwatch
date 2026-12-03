@@ -107,7 +107,7 @@ Cup use in evening light was the weakest vision case. T3 scored it at 21 of 33 f
 
 The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check ran on a shared test PC with 2 active guests at the start and 5 at the end. The T8 summary includes falls outside the vision load target.
 
-In the fresh clone check, a stock T6 setup assertion stopped the restart test. The 600 stock alerts above come from the earlier release run. [Fresh clone results](evidence/1-z1-fresh-clone.md)
+The first fresh clone check found a fault in the T6 setup check itself: it measured the saved wait from a time that moves on with every vision report. After the fix, T6 passed 600 of 600 on the stock image and 600 of 600 on the secure image, with no other test machines running. [Quiet run](evidence/t6-quiet-slot.md), [fresh clone results](evidence/1-z1-fresh-clone.md)
 
 ## Licence
 
