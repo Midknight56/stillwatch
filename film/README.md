@@ -1,6 +1,6 @@
 # Stillwatch film
 
-The film runs for 69 seconds. It shows a live Stillwatch run with scripted pose input, the family page and the local setup page. Alex is the family member. Sam is the emergency contact.
+[Watch the film](../evidence/film/stillwatch.mp4). It runs for 69 seconds. It shows a live Stillwatch run with scripted pose input, the family page and the local setup page. Alex is the family member. Sam is the emergency contact.
 
 | Film time | What you see and hear |
 | --- | --- |

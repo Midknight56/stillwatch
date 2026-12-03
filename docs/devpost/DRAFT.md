@@ -23,6 +23,8 @@ The camera and vision parts keep pictures inside the home. The family page shows
 
 If the person asks for help or gives no answer, the guard alerts family. If family gives no reply, it alerts the emergency contact they chose. [Design](../../DESIGN.md)
 
+The [scene guide](../../film/README.md) lists what each part of the film shows.
+
 ## How it was built
 
 The QNX resource manager gives the guard local paths for reading alerts and writing replies. A timer sends a pulse to the guard when a wait ends. See [guard.c](../../src/guard/qnx/guard.c).
@@ -65,8 +67,8 @@ Pull request URL: N/A until opened
 
 ## Codelab
 
-[Run the demo](../../README.md#try-the-demo)
+[Build the guard and keep the alert when vision stops](../../codelab/a-guard-process-that-still-calls-for-help-when-the-ai-dies/a-guard-process-that-still-calls-for-help-when-the-ai-dies.md)
 
 ## Video guide
 
-[Watch the film with this guide](../../film/README.md)
+[Watch the 69 second film](../../evidence/film/stillwatch.mp4)

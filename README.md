@@ -2,7 +2,7 @@
 
 A home fall check and family alert for QNX 8.0 ([versions](evidence/sources.md)).
 
-Watch the film: 69 seconds of a live run, with the [scene guide](film/README.md), [captions](evidence/film/captions.srt) and [six stills](evidence/film/).
+Watch the film: [69 seconds of a live run](evidence/film/stillwatch.mp4), with the [scene guide](film/README.md), [captions](evidence/film/captions.srt) and [six stills](evidence/film/).
 
 ## Judging criteria at a glance
 
@@ -100,7 +100,7 @@ export SW_TEST_CHROME="$PLAYWRIGHT_BROWSERS_PATH/chromium_headless_shell-1228/ch
 test -x "$SW_TEST_CHROME"
 ```
 
-The T4 voice test also needs the companion [sound driver source](https://github.com/Midknight56/qnx-virtio-snd). Set `sound_repository` to its Git URL or to a local copy. Windows needs the Microsoft David Desktop and Microsoft Zira Desktop voices. These steps build the driver in a temporary folder. The test records all sound to a file.
+The T4 voice test also needs the companion [sound driver source](https://github.com/Midknight56/qnx-virtio-snd). That repository is private until the entry is published. Set `sound_repository` to its Git URL or to a local copy. Windows needs the Microsoft David Desktop and Microsoft Zira Desktop voices. These steps build the driver in a temporary folder. The test records all sound to a file.
 
 ```bash
 sound_work=$(mktemp -d)
@@ -127,7 +127,7 @@ The full release test includes T6 on the secure image. The gate collects the bas
 | T5 sent 1 email to the local sink | [Release test](evidence/gate-20261203-163441.md), T5 row |
 | T3 detected 6 of 6 falls with 0 false alarms | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
 | T8 checked 1,000 falls under vision load in the newest full release test. Stillwatch countdown error was 1 ms at the median, 1 ms at the 99th percentile and 22 ms at the highest. There were 3 active test guests at the start and 4 at the end. | [T8 lines](evidence/t8-gate-20261203-1634.txt), [release test](evidence/gate-20261203-163441.md) |
-| T9 used a 5,000 ms answer window and a 750 ms receipt margin. In the newest full release test the 99th percentile was 6,705 ms at low priority and 5,094 ms at release priority. | [T9 lines](evidence/t9-gate-20261203-1634.txt), [release test](evidence/gate-20261203-163441.md), [first paired run data](tests/target/t9-priority-after.csv) |
+| T9 used a 5,000 ms answer window and a 750 ms receipt margin. In the newest full release test the 99th percentile was 6,705 ms at low priority and 5,094 ms at release priority. | [T9 lines](evidence/t9-gate-20261203-1634.txt), [release test](evidence/gate-20261203-163441.md), first paired run data: [release half](tests/target/t9-priority-after.csv), [low half](tests/target/t9-priority-before.csv) |
 | Vision rules used 40 tuning clips. T3 scored 20 held out clips. | [Clip checks](evidence/tune-clips.md) |
 | T3 scored evening cup use at 21 of 33, all cup use at 53 of 66, and standing at 1,131 of 1,324 | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
 
@@ -144,7 +144,7 @@ The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose res
 
 The first fresh clone check found a fault in the T6 setup check itself: it measured the saved wait from a time that moves on with every vision report. After the fix, T6 passed 600 of 600 on the stock image and 600 of 600 on the secure image, with no other test machines running. [Quiet run](evidence/t6-quiet-slot.md), [fresh clone results](evidence/1-z1-fresh-clone.md)
 
-Live vision is slow to come back on a busy PC. After a guard restart it took 5,663 to 12,458 ms to report again, with 9 active test machines. Under T8 load it took up to 657 ms to see a new fall, with 8 active. This is the model on a loaded test PC, not the guard: the guard's countdown error stayed at 18 ms or less against a 100 ms limit in the same runs. The test waits for vision are set from these numbers ([vision timing](evidence/vision-timing.md)).
+Live vision is slow to come back on a busy PC. After a guard restart it took 5,663 to 12,458 ms to report again, with 9 active test machines. Under T8 load it took up to 657 ms to see a new fall, with 8 active. This is the model on a loaded test PC, not the guard. In a separate release run the same night, the guard's countdown error stayed at 18 ms or less against a 100 ms limit. The test waits for vision are set from these numbers ([vision timing](evidence/vision-timing.md)).
 
 ## Licence
 
