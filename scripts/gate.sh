@@ -102,6 +102,7 @@ row T5 $'^PASS escalation sent one local email to the chosen contact$\n^Home cap
 timing_lock
 row 'T6 stock' $'^PASS release guard used the seven second answer wait saved through web setup$\n^PASS 600 distinct incidents, family alerts and preserved deadlines$' \
     env SW_TEST_MACHINE="$prefix-t6" SW_T6_MODE=stock SW_T6_POSE=live SW_T6_TRIALS=100 bash tests/target/t6-recovery.sh
+timing_lock
 secure_row
 timing_unlock
 row T7 '^PASS large phone, local zones, contacts, quiet hours, saved waits and history after restart$' \
@@ -111,6 +112,7 @@ row Settings '^PASS blank saved email uses the local fallback$' \
 timing_lock
 row T8 $'^T8 1000 falls[.] Countdown error in ms \\([0-9]+ active at start, [0-9]+ active at end\\): lowest [0-9]+, median [0-9]+([.]5)?, 99th percentile [0-9]+, highest [0-9]+$\n^PASS T8 1000 falls, at least [0-9]+ camera frames and [0-9]+ vision reports per fall$' \
     env SW_TEST_MACHINE="$prefix-t8" bash tests/target/t8-load.sh
+timing_lock
 row T9 $'^FAIL T9 low guard missed the family receipt limit$\n^T9 release fall to local family relay in ms: .+$\n^PASS T9 release guard met the family receipt limit$' \
     bash tests/target/t9-priority.sh
 timing_unlock
