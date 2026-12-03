@@ -1,0 +1,214 @@
+T3 real clips
+Source: GMDCSA24, MIT licence
+https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos
+Sample rate: 15 frames per second. Pose and report code: same as T3.
+Runtime: Ubuntu host with MediaPipe 0.10.21 and the Full pose model.
+Frames are 640 pixels wide with the source aspect ratio.
+This run checks saved clips outside the target guest.
+Room setup SHA256: 9d500b371016cd8f93902d8cadf51f16b8ad7f7b880b7ca8279156848313a48d
+Fall window: labelled start through labelled end plus one second, inclusive.
+Dim light: Night or lights off in the source. Partly hidden: source description.
+Posture counts clear standing, walking, sitting and sleeping labels outside fall spans.
+Walking counts as standing. Sleeping counts as lying. Unknown counts as incorrect.
+Missing, invalid and conflicting posture labels are skipped. There are no object settings.
+Camera pitch defaults to zero. Furniture zones are estimates from the room views.
+A fall clip without a time span stays in the total and has no hit assigned.
+
+Subject 1 bed with red curtain: empty frame from ADL/05.mp4 at 0.2 s
+Subject 1 blue door with front chair: no empty frame found. Background estimated from 5 samples.
+Subject 1 blue door open floor: no empty frame found. Background estimated from 7 samples.
+Subject 1 blue door left chair: no empty frame found. Background estimated from 5 samples.
+Subject 1 blue door profile chair: no empty frame found. Background estimated from 5 samples.
+Subject 1 blue door open floor standard frame: no empty frame found. Background estimated from 6 samples.
+Subject 1 blue door profile chair standard frame: no empty frame found. Background estimated from 5 samples.
+Subject 2 red rug room in daytime: no empty frame found. Background estimated from 7 samples.
+Subject 2 red rug room at night: empty frame from ADL/18.mp4 at 11.2 s
+Subject 2 red rug room at night standard frame: no empty frame found. Background estimated from 5 samples.
+Subject 2 striped rug room: no empty frame found. Background estimated from 7 samples.
+Subject 3 red rug second daytime set: no empty frame found. Background estimated from 7 samples.
+Subject 3 red rug second night set: no empty frame found. Background estimated from 7 samples.
+Subject 3 red rug second night set standard frame: no empty frame found. Background estimated from 6 samples.
+Subject 3 striped rug second set: no empty frame found. Background estimated from 7 samples.
+Subject 4 dark room through doorway: empty frame from Fall/04.mp4 at 0.4 s
+Subject 4 dark room standard frame: empty frame from Fall/03.mp4 at 0 s
+Subject 4 lit room through doorway: empty frame from Fall/16.mp4 at 0.2 s
+Subject 4 lit room with chair: no empty frame found. Background estimated from 5 samples.
+Subject 4 lit room standard frame: no empty frame found. Background estimated from 6 samples.
+
+Subject 1/ADL/01.mp4 bed with red curtain dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=125/125 posture=0/107 reports_ms=none
+Subject 1/ADL/02.mp4 bed with red curtain dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=25/101 posture=66/76 reports_ms=none
+Subject 1/ADL/03.mp4 bed with red curtain dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=99/101 posture=2/84 reports_ms=none
+Subject 1/ADL/04.mp4 bed with red curtain dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=65/88 posture=12/61 reports_ms=none
+Subject 1/ADL/05.mp4 bed with red curtain dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=119/159 posture=35/135 reports_ms=none
+Subject 1/ADL/06.mp4 bed with red curtain dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=161/184 posture=8/31 reports_ms=none
+Subject 1/ADL/07.mp4 blue door with front chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=114/114 posture=0/106 reports_ms=none
+Subject 1/ADL/08.mp4 blue door open floor dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=24/95 posture=71/91 reports_ms=none
+Subject 1/ADL/09.mp4 blue door open floor dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/75 posture=61/61 reports_ms=none
+Subject 1/ADL/10.mp4 blue door open floor dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/59 posture=46/46 reports_ms=none
+Subject 1/ADL/11.mp4 blue door with front chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=140/140 posture=0/122 reports_ms=none
+Subject 1/ADL/12.mp4 blue door with front chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=110/110 posture=0/106 reports_ms=none
+Subject 1/ADL/13.mp4 blue door profile chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=9/95 posture=69/84 reports_ms=none
+Subject 1/ADL/14.mp4 blue door profile chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=16/88 posture=53/68 reports_ms=none
+Subject 1/ADL/15.mp4 blue door profile chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=40/108 posture=56/69 reports_ms=none
+Subject 1/ADL/16.mp4 blue door profile chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/53 posture=20/46 reports_ms=none
+Subject 1/Fall/01.mp4 blue door with front chair dim=0 hidden=1 labelled=1 hit=0 false=0 unknown=103/103 posture=0/51 reports_ms=none
+Subject 1/Fall/02.mp4 blue door with front chair dim=0 hidden=1 labelled=1 hit=0 false=0 unknown=96/96 posture=0/29 reports_ms=none
+Subject 1/Fall/03.mp4 blue door with front chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=89/89 posture=0/38 reports_ms=none
+Subject 1/Fall/04.mp4 blue door with front chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=75/75 posture=0/34 reports_ms=none
+Subject 1/Fall/05.mp4 blue door left chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=1/88 posture=27/27 reports_ms=none
+Subject 1/Fall/06.mp4 blue door left chair dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=0/86 posture=32/32 reports_ms=3400
+Subject 1/Fall/07.mp4 blue door left chair dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=1/78 posture=16/16 reports_ms=2533
+Subject 1/Fall/08.mp4 blue door open floor dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=0/66 posture=12/12 reports_ms=2266
+Subject 1/Fall/09.mp4 blue door open floor dim=0 hidden=1 labelled=1 hit=1 false=0 unknown=7/68 posture=10/10 reports_ms=2200
+Subject 1/Fall/10.mp4 blue door open floor dim=0 hidden=1 labelled=1 hit=1 false=0 unknown=1/68 posture=11/11 reports_ms=2133
+Subject 1/Fall/11.mp4 blue door open floor dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=92/92 posture=0/15 reports_ms=none
+Subject 1/Fall/12.mp4 blue door open floor dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=104/104 posture=0/28 reports_ms=none
+Subject 1/Fall/13.mp4 blue door open floor standard frame dim=0 hidden=1 labelled=1 hit=0 false=0 unknown=12/65 posture=0/5 reports_ms=none
+Subject 1/Fall/14.mp4 blue door open floor standard frame dim=0 hidden=1 labelled=1 hit=0 false=0 unknown=62/86 posture=0/4 reports_ms=none
+Subject 1/Fall/15.mp4 blue door profile chair standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=53/91 posture=26/27 reports_ms=none
+Subject 1/Fall/16.mp4 blue door profile chair dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=9/92 posture=42/42 reports_ms=4133
+Subject 2/ADL/01.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=142/171 posture=15/162 reports_ms=none
+Subject 2/ADL/02.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=66/177 posture=29/166 reports_ms=none
+Subject 2/ADL/03.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=50/180 posture=62/144 reports_ms=none
+Subject 2/ADL/04.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=92/118 posture=8/106 reports_ms=none
+Subject 2/ADL/05.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=32/163 posture=109/147 reports_ms=none
+Subject 2/ADL/06.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/162 posture=96/96 reports_ms=none
+Subject 2/ADL/07.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=195/195 posture=0/195 reports_ms=none
+Subject 2/ADL/08.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=110/205 posture=0/72 reports_ms=none
+Subject 2/ADL/09.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=86/165 posture=56/142 reports_ms=none
+Subject 2/ADL/10.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=64/114 posture=15/74 reports_ms=none
+Subject 2/ADL/11.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=136/150 posture=14/124 reports_ms=none
+Subject 2/ADL/12.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=19/115 posture=60/63 reports_ms=none
+Subject 2/ADL/13.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=21/73 posture=39/54 reports_ms=none
+Subject 2/ADL/14.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=147/166 posture=19/152 reports_ms=none
+Subject 2/ADL/15.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=157/179 posture=4/166 reports_ms=none
+Subject 2/ADL/16.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=167/174 posture=0/31 reports_ms=none
+Subject 2/ADL/17.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=151/175 posture=17/97 reports_ms=none
+Subject 2/ADL/18.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=47/175 posture=128/166 reports_ms=none
+Subject 2/ADL/19.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=151/170 posture=6/161 reports_ms=none
+Subject 2/ADL/20.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=175/175 posture=0/159 reports_ms=none
+Subject 2/ADL/21.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=46/158 posture=86/151 reports_ms=none
+Subject 2/ADL/22.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=157/182 posture=0/15 reports_ms=none
+Subject 2/ADL/23.mp4 red rug room at night standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=36/110 posture=57/106 reports_ms=none
+Subject 2/Fall/01.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=96/96 posture=0/13 reports_ms=none
+Subject 2/Fall/02.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=127/127 posture=0/40 reports_ms=none
+Subject 2/Fall/03.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=106/106 posture=0/0 reports_ms=none
+Subject 2/Fall/04.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=154/154 posture=0/47 reports_ms=none
+Subject 2/Fall/05.mp4 red rug room in daytime dim=0 hidden=1 labelled=1 hit=0 false=0 unknown=68/68 posture=0/11 reports_ms=none
+Subject 2/Fall/06.mp4 red rug room in daytime dim=0 hidden=1 labelled=1 hit=0 false=0 unknown=98/98 posture=0/29 reports_ms=none
+Subject 2/Fall/07.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=68/68 posture=0/26 reports_ms=none
+Subject 2/Fall/08.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=91/91 posture=0/46 reports_ms=none
+Subject 2/Fall/09.mp4 red rug room in daytime dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=85/85 posture=0/26 reports_ms=none
+Subject 2/Fall/10.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=168/168 posture=0/28 reports_ms=none
+Subject 2/Fall/11.mp4 red rug room at night dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=159/159 posture=0/20 reports_ms=none
+Subject 2/Fall/12.mp4 red rug room at night standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=70/184 posture=104/104 reports_ms=none
+Subject 2/Fall/13.mp4 red rug room at night standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=87/134 posture=18/38 reports_ms=none
+Subject 2/Fall/14.mp4 red rug room at night standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=80/169 posture=49/49 reports_ms=none
+Subject 2/Fall/15.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=175/175 posture=0/116 reports_ms=none
+Subject 2/Fall/16.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=61/61 posture=0/10 reports_ms=none
+Subject 2/Fall/17.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=40/98 posture=32/32 reports_ms=none
+Subject 2/Fall/18.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=104/174 posture=33/65 reports_ms=none
+Subject 2/Fall/19.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=232/233 posture=1/122 reports_ms=none
+Subject 2/Fall/20.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=83/172 posture=89/116 reports_ms=none
+Subject 2/Fall/21.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=143/143 posture=0/92 reports_ms=none
+Subject 2/Fall/22.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=79/79 posture=0/19 reports_ms=none
+Subject 2/Fall/23.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=114/114 posture=0/54 reports_ms=none
+Subject 2/Fall/24.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=108/108 posture=0/45 reports_ms=none
+Subject 2/Fall/25.mp4 striped rug room dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=110/110 posture=0/45 reports_ms=none
+Subject 3/ADL/01.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=132/132 posture=0/121 reports_ms=none
+Subject 3/ADL/02.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=138/138 posture=0/136 reports_ms=none
+Subject 3/ADL/03.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=138/149 posture=3/104 reports_ms=none
+Subject 3/ADL/04.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=151/151 posture=0/56 reports_ms=none
+Subject 3/ADL/05.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=78/78 posture=0/76 reports_ms=none
+Subject 3/ADL/06.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=135/135 posture=0/44 reports_ms=none
+Subject 3/ADL/07.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=51/51 posture=0/16 reports_ms=none
+Subject 3/ADL/08.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=74/74 posture=0/60 reports_ms=none
+Subject 3/ADL/09.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=117/117 posture=0/100 reports_ms=none
+Subject 3/ADL/10.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=187/187 posture=0/181 reports_ms=none
+Subject 3/ADL/11.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=182/182 posture=0/181 reports_ms=none
+Subject 3/ADL/12.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=41/161 posture=107/139 reports_ms=none
+Subject 3/ADL/13.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=101/130 posture=19/121 reports_ms=none
+Subject 3/ADL/14.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=21/133 posture=87/121 reports_ms=none
+Subject 3/ADL/15.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=43/115 posture=68/106 reports_ms=none
+Subject 3/ADL/16.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/154 posture=151/151 reports_ms=none
+Subject 3/ADL/17.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/182 posture=181/181 reports_ms=none
+Subject 3/ADL/18.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=165/167 posture=1/165 reports_ms=none
+Subject 3/ADL/19.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=15/98 posture=49/49 reports_ms=none
+Subject 3/ADL/20.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/141 posture=136/136 reports_ms=none
+Subject 3/ADL/21.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/154 posture=150/151 reports_ms=none
+Subject 3/ADL/22.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=99/143 posture=42/136 reports_ms=none
+Subject 3/Fall/01.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=58/58 posture=0/0 reports_ms=none
+Subject 3/Fall/02.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=78/99 posture=0/34 reports_ms=none
+Subject 3/Fall/03.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=85/85 posture=0/23 reports_ms=none
+Subject 3/Fall/04.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=82/82 posture=0/18 reports_ms=none
+Subject 3/Fall/05.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=142/151 posture=9/46 reports_ms=none
+Subject 3/Fall/06.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=84/84 posture=0/0 reports_ms=none
+Subject 3/Fall/07.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=136/136 posture=0/15 reports_ms=none
+Subject 3/Fall/08.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=96/96 posture=0/0 reports_ms=none
+Subject 3/Fall/09.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=94/94 posture=0/50 reports_ms=none
+Subject 3/Fall/10.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=66/66 posture=0/0 reports_ms=none
+Subject 3/Fall/11.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=67/135 posture=14/70 reports_ms=none
+Subject 3/Fall/12.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=64/64 posture=0/13 reports_ms=none
+Subject 3/Fall/13.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=61/61 posture=0/21 reports_ms=none
+Subject 3/Fall/14.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=185/185 posture=0/122 reports_ms=none
+Subject 3/Fall/15.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=73/85 posture=0/28 reports_ms=none
+Subject 3/Fall/16.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=92/92 posture=0/26 reports_ms=none
+Subject 3/Fall/17.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=128/128 posture=0/21 reports_ms=none
+Subject 3/Fall/18.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=115/179 posture=41/49 reports_ms=none
+Subject 3/Fall/19.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=56/86 posture=27/29 reports_ms=none
+Subject 3/Fall/20.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=94/94 posture=0/34 reports_ms=none
+Subject 3/Fall/21.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=15/138 posture=66/67 reports_ms=6600
+Subject 4/ADL/01.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=187/187 posture=0/181 reports_ms=none
+Subject 4/ADL/02.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=159/159 posture=0/151 reports_ms=none
+Subject 4/ADL/03.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=135/135 posture=0/121 reports_ms=none
+Subject 4/ADL/04.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=196/196 posture=0/196 reports_ms=none
+Subject 4/ADL/05.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=111/111 posture=0/29 reports_ms=none
+Subject 4/ADL/06.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=99/99 posture=0/16 reports_ms=none
+Subject 4/ADL/07.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=75/75 posture=0/0 reports_ms=none
+Subject 4/ADL/08.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=186/186 posture=0/166 reports_ms=none
+Subject 4/ADL/09.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=182/182 posture=0/181 reports_ms=none
+Subject 4/ADL/10.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=193/193 posture=0/138 reports_ms=none
+Subject 4/ADL/11.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=161/161 posture=0/151 reports_ms=none
+Subject 4/ADL/12.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=130/130 posture=0/121 reports_ms=none
+Subject 4/ADL/13.mp4 lit room with chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/83 posture=76/76 reports_ms=none
+Subject 4/ADL/14.mp4 lit room with chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=86/125 posture=30/119 reports_ms=none
+Subject 4/ADL/15.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=80/80 posture=0/60 reports_ms=none
+Subject 4/ADL/16.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=108/108 posture=0/97 reports_ms=none
+Subject 4/ADL/17.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=94/94 posture=0/91 reports_ms=none
+Subject 4/ADL/18.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=51/212 posture=158/200 reports_ms=none
+Subject 4/ADL/19.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=126/149 posture=0/110 reports_ms=none
+Subject 4/ADL/20.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=122/263 posture=99/243 reports_ms=none
+Subject 4/Fall/01.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=10/70 posture=23/23 reports_ms=none
+Subject 4/Fall/02.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=45/45 posture=0/22 reports_ms=none
+Subject 4/Fall/03.mp4 dark room standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=100/101 posture=1/26 reports_ms=none
+Subject 4/Fall/04.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=19/71 posture=0/0 reports_ms=none
+Subject 4/Fall/05.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/112 posture=37/37 reports_ms=none
+Subject 4/Fall/06.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=2/92 posture=16/16 reports_ms=none
+Subject 4/Fall/07.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=22/95 posture=3/25 reports_ms=none
+Subject 4/Fall/08.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=3/94 posture=34/34 reports_ms=none
+Subject 4/Fall/09.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=84/91 posture=6/31 reports_ms=none
+Subject 4/Fall/10.mp4 lit room with chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=76/76 posture=0/32 reports_ms=none
+Subject 4/Fall/11.mp4 lit room through doorway dim=0 hidden=1 labelled=1 hit=0 false=0 unknown=67/69 posture=2/16 reports_ms=none
+Subject 4/Fall/12.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=70/70 posture=0/20 reports_ms=none
+Subject 4/Fall/13.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=75/75 posture=0/0 reports_ms=none
+Subject 4/Fall/14.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=79/79 posture=0/12 reports_ms=none
+Subject 4/Fall/15.mp4 lit room through doorway dim=0 hidden=0 labelled=0 hit=0 false=0 unknown=73/73 posture=0/26 reports_ms=none
+Subject 4/Fall/16.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=107/107 posture=0/44 reports_ms=none
+Subject 4/Fall/17.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=104/104 posture=0/40 reports_ms=none
+
+Subject 1: falls=6/16 false=0/16 unknown=1752/3042 posture=675/1674 unscored_fall_labels=0
+Subject 1 dim light: falls=0/0 false=0/0 unknown=0/0 posture=0/0 unscored_fall_labels=0
+Subject 1 partly hidden: falls=2/6 false=0/0 unknown=281/486 posture=21/110 unscored_fall_labels=0
+Subject 2: falls=0/25 false=0/23 unknown=4953/6826 posture=1146/3942 unscored_fall_labels=0
+Subject 2 dim light: falls=0/5 false=0/10 unknown=1798/2478 posture=488/1443 unscored_fall_labels=0
+Subject 2 partly hidden: falls=0/2 false=0/0 unknown=166/166 posture=0/40 unscored_fall_labels=0
+Subject 3: falls=1/21 false=0/22 unknown=3739/5170 posture=1151/3197 unscored_fall_labels=0
+Subject 3 dim light: falls=0/6 false=0/8 unknown=944/1791 posture=716/1205 unscored_fall_labels=0
+Subject 3 partly hidden: falls=0/0 false=0/0 unknown=0/0 posture=0/0 unscored_fall_labels=0
+Subject 4: falls=0/17 false=0/20 unknown=3417/4352 posture=485/2851 unscored_fall_labels=1
+Subject 4 dim light: falls=0/6 false=0/12 unknown=1960/2379 posture=91/1589 unscored_fall_labels=0
+Subject 4 partly hidden: falls=0/1 false=0/0 unknown=67/69 posture=2/16 unscored_fall_labels=0
+Overall: falls=7/79 false=0/81 unknown=13861/19390 posture=3457/11664 unscored_fall_labels=1
+Dim light: falls=0/17 false=0/30 unknown=4702/6648 posture=1295/4237 unscored_fall_labels=0
+Partly hidden: falls=2/9 false=0/0 unknown=514/721 posture=23/166 unscored_fall_labels=0
+T3 real scored 160 videos

@@ -1,0 +1,19 @@
+test_daily_activity_counts_one_false_alarm_per_clip (test_t3_real.RealClipScoring.test_daily_activity_counts_one_false_alarm_per_clip) ... ok
+test_fall_labels_accept_source_variants (test_t3_real.RealClipScoring.test_fall_labels_accept_source_variants) ... ok
+test_fall_window_is_inclusive_and_counts_once_per_clip (test_t3_real.RealClipScoring.test_fall_window_is_inclusive_and_counts_once_per_clip) ... ok
+test_inventory_counts_missing_labels_and_tags_metadata (test_t3_real.RealClipScoring.test_inventory_counts_missing_labels_and_tags_metadata) ... ok
+test_one_clip_summary_uses_numbers (test_t3_real.RealClipScoring.test_one_clip_summary_uses_numbers) ... ok
+test_posture_scores_only_clear_label_spans (test_t3_real.RealClipScoring.test_posture_scores_only_clear_label_spans) ... ok
+test_sample_stamps_follow_t3 (test_t3_real.RealClipScoring.test_sample_stamps_follow_t3) ... ok
+test_summary_keeps_clip_and_frame_denominators (test_t3_real.RealClipScoring.test_summary_keeps_clip_and_frame_denominators) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.003s
+
+OK
+PASS: CSV video inventory, posture totals, fall windows and false alarm counts
+PASS: T3 clip function matched Subject 1/ADL/01.mp4
+PASS: T3 clip function matched Subject 1/Fall/06.mp4
+PASS: two full runs produced identical per clip scores
+PASS: room setup hash matches the saved report
+PASS: 0 line(s) with a number that has no receipt in its linked file

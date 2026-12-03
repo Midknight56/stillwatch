@@ -1,0 +1,62 @@
+test_t3_real (unittest.loader._FailedTest.test_t3_real) ... ERROR
+
+======================================================================
+ERROR: test_t3_real (unittest.loader._FailedTest.test_t3_real)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_t3_real
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-r-real-clips/src/vision/tests/test_t3_real.py", line 10, in <module>
+    from t3_real import FPS, clip_score, fall_spans, read_clips, stamp_ms, summarize
+ModuleNotFoundError: No module named 't3_real'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+test_t3_real (unittest.loader._FailedTest.test_t3_real) ... ERROR
+
+======================================================================
+ERROR: test_t3_real (unittest.loader._FailedTest.test_t3_real)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_t3_real
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-r-real-clips/src/vision/tests/test_t3_real.py", line 10, in <module>
+    from t3_real import FPS, clip_score, fall_spans, posture_at, posture_spans, read_clips, stamp_ms, summarize
+ImportError: cannot import name 'posture_at' from 't3_real' (/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-r-real-clips/src/vision/tests/t3_real.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+test_daily_activity_counts_one_false_alarm_per_clip (test_t3_real.RealClipScoring.test_daily_activity_counts_one_false_alarm_per_clip) ... ok
+test_fall_labels_accept_source_variants (test_t3_real.RealClipScoring.test_fall_labels_accept_source_variants) ... ok
+test_fall_window_is_inclusive_and_counts_once_per_clip (test_t3_real.RealClipScoring.test_fall_window_is_inclusive_and_counts_once_per_clip) ... ok
+test_inventory_counts_missing_labels_and_tags_metadata (test_t3_real.RealClipScoring.test_inventory_counts_missing_labels_and_tags_metadata) ... ok
+test_one_clip_summary_uses_numbers (test_t3_real.RealClipScoring.test_one_clip_summary_uses_numbers) ... FAIL
+test_posture_scores_only_clear_label_spans (test_t3_real.RealClipScoring.test_posture_scores_only_clear_label_spans) ... ok
+test_sample_stamps_follow_t3 (test_t3_real.RealClipScoring.test_sample_stamps_follow_t3) ... ok
+test_summary_keeps_clip_and_frame_denominators (test_t3_real.RealClipScoring.test_summary_keeps_clip_and_frame_denominators) ... ok
+
+======================================================================
+FAIL: test_one_clip_summary_uses_numbers (test_t3_real.RealClipScoring.test_one_clip_summary_uses_numbers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-r-real-clips/src/vision/tests/test_t3_real.py", line 90, in test_one_clip_summary_uses_numbers
+    self.assertEqual("/".join(map(str, total)), "0/1/0/0/1/4/0")
+AssertionError: 'False/True/False/False/1/4/False' != '0/1/0/0/1/4/0'
+- False/True/False/False/1/4/False
++ 0/1/0/0/1/4/0
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.009s
+
+FAILED (failures=1)
