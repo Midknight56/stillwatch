@@ -12,6 +12,7 @@ runner=${SW_TEST_PYTHON:-python3}
 sound=${SW_VOICE_SOUND_DIR:-/mnt/d/Projects/qnx-entries/_shared/sound}
 sound_driver=$sound/x86_64/sndrv-ctrl-virtio_snd.so
 sound_setup=$sound/io_snd_virtio.conf
+reply=${SW_FILM_REPLY:-}
 
 [[ -x "$browser" ]] || { echo 'Set SW_TEST_CHROME to the headless browser'; exit 2; }
 "$runner" -c 'import playwright.sync_api' || { echo 'Set SW_TEST_PYTHON to Python with Playwright'; exit 2; }
@@ -66,6 +67,13 @@ fi
 mkdir "$take/gate"
 cp evidence/gate-*.md "$take/gate/"
 cp evidence/film/captions.srt "$take/captions.srt"
+if [[ -n "$reply" ]]; then
+    [[ -f "$reply" && -r "$reply" ]] || { echo 'Set SW_FILM_REPLY to a readable WAV file'; exit 2; }
+    ffmpeg -nostdin -v error -i "$reply" -map 0:a:0 -ac 1 -ar 16000 -c:a pcm_s16le "$work/spoken-reply.wav"
+    PYTHONPATH=film python3 -B -c 'from sound import recorded_reply; import sys; recorded_reply(sys.argv[1], (1, 2, 16000))' "$work/spoken-reply.wav"
+    cp -- "$work/spoken-reply.wav" "$take/spoken-reply.wav"
+    bash src/voice/fetch-model.sh "$work/ggml-tiny.en.bin"
+fi
 PYTHONPATH=film python3 -B -c 'from pathlib import Path; from sys import argv; from timeline import read_gate; read_gate(Path(argv[1]))' "$take/gate"
 if ! make TARGET="$work/parts" qnx >"$take/build.log" 2>&1; then
     echo 'See build.log in the take folder.' >&2
@@ -97,6 +105,10 @@ cp film/guest.sh "$work/demo.sh"
     src/web/*.{py,html,js,css} src/notify/tests/smtp.py tests/target/t6-relay.py \
     /tmp/stillwatch-film/
 "$qvm" put "$machine" src/voice/audio/question[1-4].wav /tmp/stillwatch-film/audio/
+if [[ -n "$reply" ]]; then
+    QVM_TIMEOUT=240 "$qvm" sudo "$machine" 'apk add whisper.cpp' >"$take/voice-setup.log" 2>&1
+    "$qvm" put "$machine" "$work/spoken-reply.wav" "$work/ggml-tiny.en.bin" /tmp/stillwatch-film/
+fi
 "$qvm" ssh "$machine" 'cd /tmp/stillwatch-film && chmod 700 sw-camera sw-guard sw-local sw-notify player.sh'
 "$qvm" sudo "$machine" 'sh /tmp/stillwatch-film/demo.sh web'
 port=$("$qvm" info "$machine" | sed -n 's/^ssh_port=\([0-9]*\).*/\1/p')

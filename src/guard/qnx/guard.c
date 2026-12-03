@@ -355,7 +355,10 @@ static int write_record(resmgr_context_t *ctp, io_write_t *msg, void *handle)
         if (!valid_header(&answer->h, sizeof(*answer), SW_ANSWER) || answer->reply > SW_ACK ||
             memcmp(answer->reserved, zero, sizeof(zero)))
             return EINVAL;
-        sw_guard_answer(&guard, answer, now);
+        if (sw_guard_answer(&guard, answer, now) &&
+            (answer->reply == SW_FINE || answer->reply == SW_HELP))
+            fprintf(history, "Answer %s: incident %" PRIu64 "\n",
+                    answer->reply == SW_FINE ? "FINE" : "HELP", answer->incident);
         finish_update(&before, NULL);
     }
     _IO_SET_WRITE_NBYTES(ctp, size);

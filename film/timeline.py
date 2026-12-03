@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Read the take and link the film scenes to live receipts."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import math
 from pathlib import Path
@@ -11,7 +11,7 @@ import re
 from PIL import Image
 
 from layout import PHONE_SIZE, SETUP_SIZE
-from sound import Question, first_question
+from sound import Question, first_question, recorded_reply
 
 
 FPS = 20
@@ -27,6 +27,8 @@ STAMP = r"(\d\d):(\d\d):(\d\d),(\d{3})"
 SCENES = ("01-opening", "02-recovery", "03-phone-ok", "04-inbox", "05-setup", "06-gate")
 RECOVERY_START = 10
 RECOVERY_END = 18
+SPOKEN_SCENE = "03-spoken-ok"
+SPOKEN_CAPTION = "A recorded reply played into the guest says I'm OK. The family page returns to Normal."
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,9 @@ class Plan:
     question_at: float
     setup: Path
     recovery_incident: str
+    reply: Question | None
+    reply_at: float | None
+    reply_incident: str
 
 
 def milliseconds(fields):
@@ -195,7 +200,7 @@ def report_stamp(path: Path):
     return f"{int(day)} {names[int(month) - 1]}, {hour}:{minute}"
 
 
-def proof_times(events, phone):
+def proof_times(events, phone, *, spoken=False):
     terminal = TerminalProof(events)
     terminal.line(r"QNX# uname -a", "Show the guest identity")
     if terminal.raw.count("QNX# uname -a") != 1:
@@ -238,12 +243,27 @@ def proof_times(events, phone):
         raise ValueError("Show the standing pose before the fall")
     terminal.line(f"Local alert acknowledged: incident {incident}", "Show the local alert acknowledgement")
     second, (ok_id,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the next check")
-    closed, _ = terminal.line(f"Guard closed incident {ok_id}", "Show the guard close the phone OK")
-    phone_match(phone, "Checking", ok_id, second - 0.5, closed, "Show the phone OK check")
+    reply_at = None
+    if spoken:
+        reply_at, _ = terminal.line(f"Recorded reply placed: incident {ok_id}",
+                                    "Show the recorded reply for the same incident")
+        answer_at, _ = terminal.line(f"Answer FINE: incident {ok_id}",
+                                     "Show the guard accept FINE for the same incident")
+        terminal.line("state 0 NORMAL", "Show the guard return to Normal")
+        if answer_at >= second + 7:
+            raise ValueError("Show the spoken OK inside the seven second answer window")
+    closed, _ = terminal.line(f"Guard closed incident {ok_id}", "Show the guard close the check")
+    phone_match(phone, "Checking", ok_id, second - 0.5, closed, "Show the open phone check")
     third, (mail_id,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the last check")
-    ok = next((second for second, _, phase, live_id, feedback, *_ in phone
-               if closed - 0.5 <= second < third and not live_id
-               and phase in ("Normal", "Unknown") and feedback == "Your OK was received."), None)
+    if spoken:
+        if any(feedback for at, _, _, _, feedback, *_ in phone if second - 0.5 <= at < third):
+            raise ValueError("Show Normal after the recorded reply with no phone answer")
+        ok = phone_match(phone, "Normal", "", closed - 0.5, third,
+                         "Show the family page return to Normal", feedback="")
+    else:
+        ok = next((at for at, _, phase, live_id, feedback, *_ in phone
+                   if closed - 0.5 <= at < third and not live_id
+                   and phase in ("Normal", "Unknown") and feedback == "Your OK was received."), None)
     if ok is None or len({incident, ok_id, mail_id}) != 3:
         raise ValueError("Show the phone OK on a separate check")
     terminal.line(f"state {mail_id} ALERT_FAMILY", "Show the last family alert")
@@ -254,15 +274,19 @@ def proof_times(events, phone):
     mail, _ = terminal.line(r"The family did not answer a Stillwatch alert\.[^\r\n]*", "Show the live local inbox message")
     contact_page = phone_match(phone, "Emergency contact alert", mail_id, contact - 0.5, 100,
                                "Show the contact alert on the phone")
-    return first_pose, question, max(arrival, receipt), max(closed, ok), max(contact_page, mail), incident
+    return (first_pose, question, max(arrival, receipt), max(closed, ok),
+            max(contact_page, mail), incident, reply_at, ok_id)
 
 
 def load(capture, captions):
     events = read_events(capture, 2, 1)
     captions = read_captions(captions)
     phone = read_phone(capture.parent / "phone.json")
-    live = proof_times(events, phone)
+    reply_path = capture.parent / "spoken-reply.wav"
+    spoken = reply_path.is_file()
+    live = proof_times(events, phone, spoken=spoken)
     question = first_question(capture.parent / "guest.wav")
+    reply = recorded_reply(reply_path, question.params) if spoken else None
     gate = read_gate(capture.parent / "gate")
     setup = capture.parent / "setup.png"
     with Image.open(setup) as image:
@@ -270,15 +294,23 @@ def load(capture, captions):
             raise ValueError("Unexpected setup.png image format")
     if phone[0][0] > 0 or phone[-1][0] < captions[-2].start / 1000 - 1:
         raise ValueError("Capture the phone from the opening through the live scenes")
-    first_pose, question_at, recovery, ok, inbox, incident = live
+    first_pose, question_at, recovery, ok, inbox, incident, reply_at, ok_id = live
     if question_at + question.seconds > captions[0].end / 1000:
         raise ValueError("Keep the complete live question in the opening")
     film_times = [max(first_pose, question_at), max(recovery, captions[1].start / 1000),
                   ok, inbox, captions[-2].start / 1000 + 1, captions[-1].start / 1000 + 1]
+    scenes = SCENES
+    if spoken:
+        caption = captions[2]
+        if not caption.start / 1000 <= reply_at <= ok or reply_at + reply.seconds > caption.end / 1000:
+            raise ValueError("Keep the complete recorded reply in the spoken OK scene")
+        captions[2] = replace(caption, text=SPOKEN_CAPTION)
+        scenes = (*SCENES[:2], SPOKEN_SCENE, *SCENES[3:])
     stills = {}
-    for index, (name, second, caption) in enumerate(zip(SCENES, film_times, captions)):
+    for index, (name, second, caption) in enumerate(zip(scenes, film_times, captions)):
         frame = math.ceil(second * FPS) + 1
         if not caption.start * FPS <= frame * 1000 < caption.end * FPS:
             raise ValueError(f"Show the live proof during scene {index + 1}")
         stills[name] = frame
-    return Plan(events, phone, captions, stills, gate, question, question_at, setup, incident)
+    return Plan(events, phone, captions, stills, gate, question, question_at, setup, incident,
+                reply, reply_at, ok_id)

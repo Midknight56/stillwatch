@@ -1,0 +1,83 @@
+test_opening_keeps_the_question_on_the_live_clock (test_film.FilmTest.test_opening_keeps_the_question_on_the_live_clock) ... ok
+test_rejects_a_phone_alert_after_recovery (test_film.FilmTest.test_rejects_a_phone_alert_after_recovery) ... ok
+test_rejects_a_recovery_alert_for_a_different_incident (test_film.FilmTest.test_rejects_a_recovery_alert_for_a_different_incident) ... ok
+test_rejects_an_opening_without_a_standing_pose (test_film.FilmTest.test_rejects_an_opening_without_a_standing_pose) ... ok
+test_rejects_mail_from_another_incident (test_film.FilmTest.test_rejects_mail_from_another_incident) ... ok
+test_rejects_missing_gate_receipts (test_film.FilmTest.test_rejects_missing_gate_receipts) ... ok
+test_rejects_missing_phone_ok (test_film.FilmTest.test_rejects_missing_phone_ok) ... ok
+test_rejects_silent_guest_wav (test_film.FilmTest.test_rejects_silent_guest_wav) ... ok
+test_rejects_the_old_vision_only_take (test_film.FilmTest.test_rejects_the_old_vision_only_take) ... ok
+test_render_and_check_split_screen_sound_receipts_and_gate (test_film.FilmTest.test_render_and_check_split_screen_sound_receipts_and_gate) ... ok
+test_requires_guard_recovery_receipts (test_film.FilmTest.test_requires_guard_recovery_receipts) ... ok
+test_requires_phone_check_through_recovery (test_film.FilmTest.test_requires_phone_check_through_recovery) ... ok
+test_requires_the_local_setup_capture (test_film.FilmTest.test_requires_the_local_setup_capture) ... ok
+test_spoken_scene_renders_and_checks (test_film.FilmTest.test_spoken_scene_renders_and_checks) ... FAIL
+test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) ...
+  test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (new='Recorded reply placed: incident 1') ... FAIL
+  test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (new='Answer HELP: incident 2') ... FAIL
+  test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (new='Answer FINE: incident 1') ... FAIL
+  test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (new='state 0 UNKNOWN') ... FAIL
+  test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (phase='Unknown', feedback='') ... FAIL
+  test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (phase='Normal', feedback='Your OK was received.') ... FAIL
+
+======================================================================
+FAIL: test_spoken_scene_renders_and_checks (test_film.FilmTest.test_spoken_scene_renders_and_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-t-spoken-ok/film/test_film.py", line 229, in test_spoken_scene_renders_and_checks
+    self.assertEqual(result.returncode, 0, result.stderr)
+AssertionError: 1 != 0 : Show the phone OK on a separate check
+
+
+======================================================================
+FAIL: test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (new='Recorded reply placed: incident 1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-t-spoken-ok/film/test_film.py", line 249, in test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap
+    self.assertIn(message, result.stderr)
+AssertionError: 'recorded reply' not found in 'Show the phone OK on a separate check\n'
+
+======================================================================
+FAIL: test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (new='Answer HELP: incident 2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-t-spoken-ok/film/test_film.py", line 249, in test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap
+    self.assertIn(message, result.stderr)
+AssertionError: 'FINE' not found in 'Show the phone OK on a separate check\n'
+
+======================================================================
+FAIL: test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (new='Answer FINE: incident 1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-t-spoken-ok/film/test_film.py", line 249, in test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap
+    self.assertIn(message, result.stderr)
+AssertionError: 'FINE' not found in 'Show the phone OK on a separate check\n'
+
+======================================================================
+FAIL: test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (new='state 0 UNKNOWN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-t-spoken-ok/film/test_film.py", line 249, in test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap
+    self.assertIn(message, result.stderr)
+AssertionError: 'Normal' not found in 'Show the phone OK on a separate check\n'
+
+======================================================================
+FAIL: test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (phase='Unknown', feedback='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-t-spoken-ok/film/test_film.py", line 258, in test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap
+    self.assertIn("Normal", result.stderr)
+AssertionError: 'Normal' not found in 'Show the phone OK on a separate check\n'
+
+======================================================================
+FAIL: test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap (test_film.FilmTest.test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap) (phase='Normal', feedback='Your OK was received.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-t-spoken-ok/film/test_film.py", line 258, in test_spoken_scene_requires_the_same_incident_and_normal_without_a_tap
+    self.assertIn("Normal", result.stderr)
+AssertionError: 'Normal' not found in "/tmp/tmponfo928l/stillwatch.mp4: No such file or directory\nCommand '['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', PosixPath('/tmp/tmponfo928l/stillwatch.mp4')]' returned non-zero exit status 1.\n"
+
+----------------------------------------------------------------------
+Ran 15 tests in 16.220s
+
+FAILED (failures=7)
