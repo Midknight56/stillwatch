@@ -1,23 +1,23 @@
 1
 00:00:00,000 --> 00:00:10,000
-A fall starts a check. The family page shows the alert.
+A scripted fall starts a live check. Stillwatch asks if the person is OK.
 
 2
-00:00:10,000 --> 00:00:15,000
-Replaying the check with sound. Are you okay or do you need help?
-
-3
-00:00:15,000 --> 00:00:25,000
+00:00:10,000 --> 00:00:18,000
 Vision stops. The guard keeps counting and alerts on time.
 
-4
-00:00:25,000 --> 00:00:39,000
+3
+00:00:18,000 --> 00:00:32,000
 On the next check, the family taps OK. The guard closes the incident.
 
-5
-00:00:39,000 --> 00:01:04,000
+4
+00:00:32,000 --> 00:00:56,000
 Nobody answers the last check. The chosen contact gets an email in the local inbox.
 
+5
+00:00:56,000 --> 00:01:01,000
+At home, set contacts, room zones, quiet hours and waits.
+
 6
-00:01:04,000 --> 00:01:12,000
+00:01:01,000 --> 00:01:09,000
 Stillwatch release checks. The dates identify the saved results.

@@ -65,8 +65,8 @@ Pull request URL: N/A until opened
 
 ## Codelab
 
-pending: codelab comes after the quiet window
+[Run the demo](../../README.md#try-the-demo)
 
 ## Video guide
 
-pending: live film comes after the quiet window
+[Watch the film with this guide](../../film/README.md)

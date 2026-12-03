@@ -115,7 +115,7 @@ class GuardLog:
 
 
 class Observer:
-    def __init__(self, data_dir, guard_log=None):
+    def __init__(self, data_dir, guard_log=None, *, read=read_record, answer=write_fine):
         self.path = data_dir / "web-history.json"
         self.events = load_events(self.path)
         self.guard_log = GuardLog(guard_log or data_dir / "guard.log")
@@ -125,11 +125,13 @@ class Observer:
         self.level = wire.NO_ALERT
         self.available = False
         self.dirty = False
+        self.read = read
+        self.answer = answer
 
     def sample(self):
         try:
-            state = read_record(wire.DEVICE, wire.STATE_RECORD, wire.STATE)
-            alert = read_record(wire.ALERT_DEVICE, wire.ALERT_RECORD, wire.ALERT)
+            state = self.read(wire.DEVICE, wire.STATE_RECORD, wire.STATE)
+            alert = self.read(wire.ALERT_DEVICE, wire.ALERT_RECORD, wire.ALERT)
             report = decode_pose(state[8])
             if state[7] >= len(PHASES) or alert[6] >= len(LEVELS):
                 raise ValueError("Unknown state or alert")
@@ -178,10 +180,10 @@ class Observer:
 
     def fine(self, incident):
         with self.lock:
-            state = read_record(wire.DEVICE, wire.STATE_RECORD, wire.STATE)
+            state = self.read(wire.DEVICE, wire.STATE_RECORD, wire.STATE)
             if state[5] != incident or state[7] != wire.CHECKING:
                 return False
-            write_fine(incident)
+            self.answer(incident)
             self.sample()
             if not self.available:
                 raise OSError("Guard snapshot unavailable after answer")

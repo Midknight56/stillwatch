@@ -10,20 +10,21 @@ import re
 
 from PIL import Image
 
+from layout import PHONE_SIZE, SETUP_SIZE
 from sound import Question, first_question
 
 
 FPS = 20
 SIZE = (1280, 720)
-PHONE_SIZE = (430, 590)
 PHONE_AT = (824, 56)
-REPLAY_FROM = 2
+SETUP_PANEL_SIZE = (round(SETUP_SIZE[0] * PHONE_SIZE[1] / SETUP_SIZE[1]), PHONE_SIZE[1])
+SETUP_AT = ((SIZE[0] - SETUP_PANEL_SIZE[0]) // 2, PHONE_AT[1])
 UNWANTED = re.compile(
     r"\b(?:ffmpeg|tesseract|playwright|qvm|l[1-9]-sol-\w+|"
     r"lane [0-9]+|worker [0-9]+|simulated|sample|fake)\b", re.IGNORECASE,
 )
 STAMP = r"(\d\d):(\d\d):(\d\d),(\d{3})"
-SCENES = ("01-opening", "02-question", "03-recovery", "04-phone-ok", "05-inbox", "06-gate")
+SCENES = ("01-opening", "02-recovery", "03-phone-ok", "04-inbox", "05-setup", "06-gate")
 
 
 @dataclass(frozen=True)
@@ -42,10 +43,7 @@ class Plan:
     gate: list
     question: Question
     question_at: float
-
-    @property
-    def replay_shift(self):
-        return self.captions[1].start / 1000 - REPLAY_FROM
+    setup: Path
 
 
 def milliseconds(fields):
@@ -73,12 +71,13 @@ def read_captions(path):
             raise ValueError("Invalid caption text")
         captions.append(Caption(start, end, lines[2]))
     if (len(captions) != len(SCENES) or captions[0].end != 10_000
+            or captions[-2].end - captions[-2].start != 5_000
             or not 60_000 <= captions[-1].end <= 100_000):
-        raise ValueError("Plan six scenes and 60 to 100 seconds, with a ten second opening")
+        raise ValueError("Plan six scenes with a ten second opening and five seconds for setup")
     return captions
 
 
-def read_events(path, fields):
+def read_events(path, fields, text_fields):
     events = json.loads(path.read_text(encoding="utf-8"))
     previous = 0
     if not isinstance(events, list) or not events:
@@ -88,7 +87,7 @@ def read_events(path, fields):
             raise ValueError(f"Invalid event in {path.name}")
         second, *values = event
         if (type(second) not in (int, float) or not math.isfinite(second)
-                or second < previous or any(not isinstance(value, str) for value in values)):
+                or second < previous or any(not isinstance(value, str) for value in values[:text_fields])):
             raise ValueError(f"Invalid event in {path.name}")
         previous = second
     return events
@@ -118,25 +117,29 @@ class TerminalProof:
 
 
 def read_phone(path):
-    events = read_events(path, 5)
+    events = read_events(path, 7, 5)
     frames = []
     seen = set()
-    for second, name, phase, incident, feedback in events:
+    for second, name, phase, incident, feedback, posture, bones in events:
         image_path = path.parent / name
         if (not re.fullmatch(r"phone/[0-9]{4}\.png", name) or name in seen
                 or not re.fullmatch(r"[0-9]{0,20}", incident)
-                or UNWANTED.search(f"{phase} {feedback}")):
+                or UNWANTED.search(f"{phase} {feedback} {posture}")
+                or not isinstance(bones, list) or len(bones) > 18
+                or any(not isinstance(line, list) or len(line) != 4
+                       or any(type(point) is not int or not 0 <= point <= 1000 for point in line)
+                       for line in bones)):
             raise ValueError("Invalid phone frame")
         with Image.open(image_path) as image:
             if image.format != "PNG" or image.size != PHONE_SIZE:
                 raise ValueError("Unexpected phone image format")
         seen.add(name)
-        frames.append((second, image_path, phase, incident, feedback))
+        frames.append((second, image_path, phase, incident, feedback, posture, bones))
     return frames
 
 
 def phone_match(frames, phase, incident, after, before, error, feedback=None):
-    for second, _, label, live_id, response in frames:
+    for second, _, label, live_id, response, *_ in frames:
         if (after <= second < before and label == phase and live_id == incident
                 and (feedback is None or response == feedback)):
             return second
@@ -206,14 +209,20 @@ def proof_times(events, phone):
     receipt, _ = terminal.line(f"Local family alert receipt: incident {incident}", "Show the local relay receipt")
     arrival = phone_match(phone, "Family alert", incident, alert - 0.5, 10,
                           "Show the phone alert in the first 10 seconds")
-    phone_match(phone, "Checking", incident, checking - 0.5, arrival,
-                "Show the phone checking before the alert")
+    first_pose = next((second for second, _, label, live_id, _, posture, bones in phone
+                       if checking - 0.5 <= second < arrival and label == "Checking"
+                       and live_id == incident and posture == "Lying" and len(bones) >= 5), None)
+    if first_pose is None:
+        raise ValueError("Show the live fall pose and phone check before the alert")
+    if not any(second < first_pose and posture == "Standing" and len(bones) >= 5
+               for second, _, _, _, _, posture, bones in phone):
+        raise ValueError("Show the standing pose before the fall")
     terminal.line(f"Local alert acknowledged: incident {incident}", "Show the local alert acknowledgement")
     second, (ok_id,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the next check")
     closed, _ = terminal.line(f"Guard closed incident {ok_id}", "Show the guard close the phone OK")
     phone_match(phone, "Checking", ok_id, second - 0.5, closed, "Show the phone OK check")
     third, (mail_id,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the last check")
-    ok = next((second for second, _, phase, live_id, feedback in phone
+    ok = next((second for second, _, phase, live_id, feedback, *_ in phone
                if closed - 0.5 <= second < third and not live_id
                and phase in ("Normal", "Unknown") and feedback == "Your OK was received."), None)
     if ok is None or len({incident, ok_id, mail_id}) != 3:
@@ -226,27 +235,31 @@ def proof_times(events, phone):
     mail, _ = terminal.line(r"The family did not answer a Stillwatch alert\.[^\r\n]*", "Show the live local inbox message")
     contact_page = phone_match(phone, "Emergency contact alert", mail_id, contact - 0.5, 100,
                                "Show the contact alert on the phone")
-    return [arrival, question, max(arrival, receipt), max(closed, ok), max(contact_page, mail)]
+    return first_pose, question, max(arrival, receipt), max(closed, ok), max(contact_page, mail)
 
 
 def load(capture, captions):
-    events = read_events(capture, 2)
+    events = read_events(capture, 2, 1)
     captions = read_captions(captions)
     phone = read_phone(capture.parent / "phone.json")
     live = proof_times(events, phone)
     question = first_question(capture.parent / "guest.wav")
     gate = read_gate(capture.parent / "gate")
-    shift = captions[1].start / 1000 - REPLAY_FROM
-    if phone[0][0] > 0 or phone[-1][0] < captions[-1].start / 1000 - shift - 1:
+    setup = capture.parent / "setup.png"
+    with Image.open(setup) as image:
+        if image.format != "PNG" or image.size != SETUP_SIZE:
+            raise ValueError("Unexpected setup.png image format")
+    if phone[0][0] > 0 or phone[-1][0] < captions[-2].start / 1000 - 1:
         raise ValueError("Capture the phone from the opening through the live scenes")
-    if live[1] + shift + question.seconds > captions[1].end / 1000:
-        raise ValueError("Keep the complete live question within the sound scene")
-    film_times = [live[0], *(second + shift for second in live[1:]), captions[-1].start / 1000 + 1]
+    first_pose, question_at, recovery, ok, inbox = live
+    if question_at + question.seconds > captions[0].end / 1000:
+        raise ValueError("Keep the complete live question in the opening")
+    film_times = [max(first_pose, question_at), max(recovery, captions[1].start / 1000),
+                  ok, inbox, captions[-2].start / 1000 + 1, captions[-1].start / 1000 + 1]
     stills = {}
     for index, (name, second, caption) in enumerate(zip(SCENES, film_times, captions)):
-        # The sound still shows the question while it plays.
         frame = math.ceil(second * FPS) + 1
         if not caption.start * FPS <= frame * 1000 < caption.end * FPS:
             raise ValueError(f"Show the live proof during scene {index + 1}")
         stills[name] = frame
-    return Plan(events, phone, captions, stills, gate, question, film_times[1])
+    return Plan(events, phone, captions, stills, gate, question, question_at, setup)

@@ -25,8 +25,6 @@ FIELDS = (
 )
 FIXED_FIELDS = {
     "Pull request URL": "Pull request URL: N/A until opened",
-    "Codelab": "pending: codelab comes after the quiet window",
-    "Video guide": "pending: live film comes after the quiet window",
 }
 UPSTREAM_PENDING = "N/A. Stillwatch is an original project, not a port."
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
@@ -129,6 +127,10 @@ def check(text, readme):
     for name, value in FIXED_FIELDS.items():
         if sections.get(name, "").strip() != value:
             errors.append(f"incorrect placeholder: {name}")
+    for name in ("Codelab", "Video guide"):
+        link = LINK.fullmatch(sections.get(name, "").strip())
+        if not link or not local_file(link[2]):
+            errors.append(f"{name}: link to a file in this repository")
     upstream = sections.get("Upstream project URL", "").strip()
     # Stillwatch is original work, so the field says N/A.
     if upstream != UPSTREAM_PENDING:

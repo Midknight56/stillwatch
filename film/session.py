@@ -16,9 +16,10 @@ import time
 
 from playwright.sync_api import Error, sync_playwright
 
+from layout import PHONE_SIZE, SETUP_SIZE
 
 PROMPT = "QNX# "
-PHONE = {"width": 430, "height": 590}
+PHONE = dict(zip(("width", "height"), PHONE_SIZE))
 END = 56
 POLL = 0.25
 
@@ -95,6 +96,9 @@ def page_state(page):
             text("phase").textContent,
             incident.hidden ? "" : incident.textContent.replace(/^Incident /, ""),
             text("answer-result").textContent,
+            text("posture").textContent,
+            [...document.querySelectorAll("#pose line")].map(
+                line => ["x1", "y1", "x2", "y2"].map(name => Number(line.getAttribute(name)))),
         ];
     }""")
 
@@ -114,10 +118,11 @@ def save_phone(output, frames, at, state, pixels):
     frames.append([at, name, *state])
 
 
-def record_phone(page, family, session, terminal, output, frames):
+def record_phone(page, family, setup, session, terminal, output, frames):
     if not session.started.wait(timeout=3):
         raise ValueError("The terminal clock did not start")
     tapped = False
+    setup_saved = False
     while True:
         started = session.elapsed()
         if terminal.done():
@@ -132,6 +137,9 @@ def record_phone(page, family, session, terminal, output, frames):
                 tapped = True
         if at >= END:
             break
+        if at >= 50 and not setup_saved:
+            record_setup(page.context.browser, setup, output)
+            setup_saved = True
         time.sleep(max(0, started + POLL - session.elapsed()))
     if not tapped:
         raise ValueError("The phone OK was outside its scene")
@@ -144,13 +152,45 @@ def free_port():
         return listener.getsockname()[1]
 
 
+def record_setup(browser, url, output):
+    page = browser.new_page(viewport=dict(zip(("width", "height"), SETUP_SIZE)), bypass_csp=True)
+    try:
+        open_page(page, url)
+        page.locator('#setup-fields:not([disabled])').wait_for(timeout=3000)
+        if (page.get_by_label("Family contact").input_value() != "Alex"
+                or page.get_by_label("Emergency contact").input_value() != "Sam"
+                or page.get_by_label("Quiet hours start").input_value() != "22:00"
+                or page.get_by_label("Answer wait in seconds").input_value() != "5"
+                or page.locator("#saved-zones polygon").count() != 1):
+            raise ValueError("The local setup page did not show the recording home")
+        page.add_style_tag(content="""
+            :root { font-size: 14px; }
+            .shell { width: 100%; padding: 12px 24px; }
+            #setup-fields { display: grid; grid-template-columns: 0.8fr 1fr; gap: 14px; }
+            #setup-fields > .history { margin: 0; }
+            .setup-panel { gap: 6px; }
+            #room-diagram { width: 270px; }
+            .settings-note { grid-column: 1 / -1; margin: 0; }
+            input, select, button { min-height: 34px; }
+        """)
+        if not page.locator("#save").evaluate("node => node.getBoundingClientRect().bottom <= innerHeight"):
+            raise ValueError("The complete local setup page does not fit the film")
+        page.screenshot(path=output / "setup.png", timeout=2500)
+    finally:
+        page.close()
+
+
 def record(port, output, executable):
     local = free_port()
+    setup_port = free_port()
+    while setup_port == local:
+        setup_port = free_port()
     family = f"http://127.0.0.1:{local}"
     command = [
         "sshpass", "-p", "qnxuser", "ssh", "-tt", "-o", "StrictHostKeyChecking=no",
         "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", "-o", "ConnectTimeout=8",
         "-o", "ExitOnForwardFailure=yes", "-L", f"127.0.0.1:{local}:127.0.0.1:8080",
+        "-L", f"127.0.0.1:{setup_port}:127.0.0.1:8081",
         "-p", port, "qnxuser@127.0.0.1", "env ENV=/dev/null TERM=dumb PS1='QNX# ' sh -i",
     ]
     with (output / "terminal.raw").open("wb") as raw, (output / "connection.log").open("wb") as log:
@@ -172,7 +212,8 @@ def record(port, output, executable):
                         with ThreadPoolExecutor(max_workers=1) as pool:
                             terminal = pool.submit(session.capture, initial)
                             try:
-                                record_phone(page, family, session, terminal, output, frames)
+                                record_phone(page, family, f"http://127.0.0.1:{setup_port}",
+                                             session, terminal, output, frames)
                                 events = terminal.result(timeout=12)
                             except BaseException:
                                 if remote.poll() is None:

@@ -51,6 +51,7 @@ def check_family(browser):
     print("PASS small phone shows the report and stick figure")
 
     expect(page.locator("#health")).to_have_text("Last pose is old")
+    expect(page.locator("#health")).to_have_attribute("data-health", "caution")
     expect(page.locator("#phase")).to_have_text("Unknown")
     expect(page.locator("#pose line").first).to_be_visible()
     expect(page.get_by_role("heading", name="Day timeline")).to_be_visible()
@@ -92,8 +93,13 @@ def check_family(browser):
     print("PASS button sent FINE with the displayed incident and cleared it")
 
     guest("fall")
+    expect(page.locator("#phase")).to_have_text("Checking")
+    expect(page.locator("#health")).to_have_text("Camera paused")
+    expect(page.locator("#health")).to_have_attribute("data-health", "waiting")
     guest("help")
     expect(page.locator("#phase")).to_have_text("Family alert")
+    expect(page.locator("#health")).to_have_text("Camera paused")
+    expect(page.locator("#health")).to_have_attribute("data-health", "waiting")
     expect(page.locator("#alerts")).to_contain_text("Family alert")
     expect(page.locator("#answer-result")).to_have_text("")
     expect(ok).to_be_hidden()

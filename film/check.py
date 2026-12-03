@@ -12,8 +12,8 @@ import tempfile
 
 from PIL import Image, ImageChops, ImageStat
 
-from render import extract_frame
-from timeline import FPS, PHONE_AT, PHONE_SIZE, SIZE, UNWANTED, load
+from render import POSE_AT, POSE_SIZE, extract_frame, pose_panel
+from timeline import FPS, PHONE_AT, PHONE_SIZE, SETUP_AT, SETUP_PANEL_SIZE, SIZE, UNWANTED, load
 
 
 def decoded(path):
@@ -38,6 +38,15 @@ def require(image, expected, name):
     visible = words(image)
     if any(value not in visible for value in expected):
         raise ValueError(f"The live receipt is unreadable in {name}")
+
+
+def check_panel(frame, at, size, source, name):
+    x, y = at
+    width, height = size
+    panel = frame.crop((x, y, x + width, y + height))
+    if max(ImageStat.Stat(ImageChops.difference(panel, source)).mean) > 6:
+        raise ValueError(f"The {name} panel differs from the capture")
+    return panel
 
 
 def check_audio(movie, plan):
@@ -81,20 +90,17 @@ def check(capture, captions, output):
     check_audio(movie, plan)
 
     terminal_words = {
-        "01-opening": ("UNAME A", "CHECKING", "ALERT FAMILY", "LYING"),
-        "02-question": ("QUESTION PLAYBACK STARTED",),
-        "03-recovery": ("VISION PROCESS EXITED", "ANSWER COUNTDOWN", "ANSWER DEADLINE MET"),
-        "04-phone-ok": ("GUARD CLOSED INCIDENT",),
-        "05-inbox": ("LOCAL INBOX", "SAM HOME LOCAL", "SUBJECT STILLWATCH ALERT"),
+        "01-opening": ("CHECKING", "LYING", "QUESTION PLAYBACK STARTED"),
+        "02-recovery": ("VISION PROCESS EXITED", "ANSWER COUNTDOWN", "ANSWER DEADLINE MET"),
+        "03-phone-ok": ("GUARD CLOSED INCIDENT",),
+        "04-inbox": ("LOCAL INBOX", "SAM HOME LOCAL", "SUBJECT STILLWATCH ALERT"),
     }
     phone_words = {
-        "01-opening": ("STILLWATCH", "FAMILY ALERT"),
-        "03-recovery": ("FAMILY ALERT",),
-        "04-phone-ok": ("YOUR OK WAS RECEIVED",),
-        "05-inbox": ("CONTACT ALERT",),
+        "01-opening": ("STILLWATCH", "CHECKING"),
+        "02-recovery": ("FAMILY ALERT",),
+        "03-phone-ok": ("YOUR OK WAS RECEIVED",),
+        "04-inbox": ("CONTACT ALERT",),
     }
-    x, y = PHONE_AT
-    width, height = PHONE_SIZE
     with tempfile.TemporaryDirectory(prefix="stillwatch-check-") as temporary:
         frame_file = Path(temporary) / "frame.png"
         for name, frame in plan.stills.items():
@@ -107,14 +113,20 @@ def check(capture, captions, output):
                 require(image, ("STILLWATCH RELEASE CHECKS", "T6 STOCK IMAGE", "T6 SECURE IMAGE",
                                 "600 OF 600", "T8 UNDER VISION LOAD"), name)
                 continue
-            require(image.crop((24, 56, 800, 646)), terminal_words[name], name)
-            second = frame / FPS - (0 if name == "01-opening" else plan.replay_shift)
-            source = next(path for timestamp, path, *_ in reversed(plan.phone) if timestamp <= second)
-            phone = image.crop((x, y, x + width, y + height))
-            if max(ImageStat.Stat(ImageChops.difference(phone, decoded(source))).mean) > 6:
-                raise ValueError(f"The phone panel in {name} differs from the capture")
-            if name in phone_words:
-                require(phone, phone_words[name], name)
+            if name == "05-setup":
+                source = decoded(plan.setup).resize(SETUP_PANEL_SIZE, Image.Resampling.LANCZOS)
+                setup = check_panel(image, SETUP_AT, SETUP_PANEL_SIZE, source, "setup")
+                require(setup, ("HOME SETUP", "ROOM ZONES", "CONTACTS", "QUIET HOURS", "ANSWER WAIT"), name)
+                continue
+            opening = name == "01-opening"
+            require(image.crop((24, 56, 800, 346 if opening else 646)), terminal_words[name], name)
+            source = next(entry for entry in reversed(plan.phone) if entry[0] <= frame / FPS)
+            phone = check_panel(image, PHONE_AT, PHONE_SIZE, decoded(source[1]), "phone")
+            require(phone, phone_words[name], name)
+            if opening:
+                posture, bones = source[-2:]
+                pose = check_panel(image, POSE_AT, POSE_SIZE, pose_panel(posture, bones), "pose")
+                require(pose, ("CAMERA POSE", "LYING"), name)
     print("PASS Opening, guest sound, recovery, phone OK, local inbox, gate and stills checked.")
 
 

@@ -8,7 +8,7 @@ HOST = build/host
 TARGET = build/qnx-x86_64
 HEADERS = include/sw_msgs.h src/common/clock.h src/common/settings.h src/guard/core/states.h
 
-.PHONY: all host qnx release test
+.PHONY: all host qnx release test demo
 all: host release
 host: $(HOST)/test_foundation $(HOST)/wire_sample
 qnx: $(TARGET)/sw-camera $(TARGET)/sw-guard $(TARGET)/sw-notify $(TARGET)/sw-local
@@ -16,6 +16,12 @@ release: qnx $(TARGET)/sw-web
 test: host
 	$(HOST)/test_foundation
 	cd tests/host/py && python3 -B -m unittest
+
+demo: $(HOST)/demo-guard.so
+	@python3 -B scripts/demo.py $(HOST)/demo-guard.so
+
+$(HOST)/demo-guard.so: scripts/demo-guard.c src/guard/core/states.c $(HEADERS) | $(HOST)
+	$(HOSTCC) $(CPPFLAGS) $(CFLAGS) $(INCLUDES) $(WARN) -fPIC -shared $(filter %.c,$^) -o $@
 
 $(HOST) $(TARGET):
 	mkdir -p $@

@@ -29,6 +29,18 @@ The result: T6 forced 600 restarts on each image and every alert went out with i
 
 With vision stopped and busy work on the guard's CPU, T9 measured the time from a scripted fall to the local family relay on one QNX guest. At low priority, the median was 6,322 ms and 0 of 100 alerts reached the relay within 5,750 ms ([low priority](tests/target/t9-priority-before.txt)). At release priority, the median was 5,049.5 ms and 100 of 100 alerts reached it within the same limit ([release priority](tests/target/t9-priority-after.txt)).
 
+## Try the demo
+
+From this folder in Ubuntu, with a C compiler, Make and Python installed, run:
+
+```bash
+make demo
+```
+
+Open the printed family page address when it appears. Watch the pose go from standing to lying as the check starts. Tap **I'm OK** during the check, or wait for the family alert and then the emergency contact alert. Press Ctrl+C to stop. Run the command again for a fresh check.
+
+The host demo uses the portable guard and the real family page with scripted pose input. It needs no guest, webcam, sound or external mail service.
+
 ## Run it
 
 Use Ubuntu 24.04 in WSL on Windows. Install the QNX Software Development Platform 8.0 at `~/qnx800` and the QNX 8.0 Quick Start image for QEMU on x86_64. Install Git and Node.js on Windows. The relay test uses Node.js 22.12.0 or newer and its bundled npm. The render script needs Blender 5.2 on Windows. See [BUILD.md](BUILD.md) for paths and setup, and [versions](evidence/sources.md).

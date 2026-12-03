@@ -98,7 +98,7 @@ def launch(cleanup, name, *command):
 def camera(cleanup):
     camera_process = launch(cleanup, "camera", "./sw-camera")
     vision = launch(cleanup, "vision", "./sw-local", sys.executable, "-Bu",
-                    "sw-vision.py", "film-reports.csv")
+                    "fixture.py", "film-reports.csv")
     return camera_process, vision
 
 
@@ -175,9 +175,9 @@ def inbox(incident):
 
 def setup(cleanup):
     store_setup(Path("room.json"), {
-        "zones": {},
+        "zones": {"BED": [[[0.14, 0.26], [0.44, 0.26], [0.44, 0.56], [0.14, 0.56]]]},
         "contacts": {"family": "Alex", "emergency": "Sam", "email": EMAIL},
-        "quiet_hours": {"start": "", "end": ""},
+        "quiet_hours": {"start": "22:00", "end": "07:00"},
         "waits": {"pose": 90, "answer": 5, "family": 7},
     })
     launch(cleanup, "relay", sys.executable, "-Bu", "t6-relay.py")

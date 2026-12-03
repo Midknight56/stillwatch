@@ -11,7 +11,11 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from timeline import FPS, PHONE_AT, SIZE, load
+from timeline import FPS, PHONE_AT, SETUP_AT, SETUP_PANEL_SIZE, SIZE, load
+
+
+POSE_AT = (24, 346)
+POSE_SIZE = (777, 300)
 
 
 @lru_cache
@@ -50,28 +54,21 @@ class Terminal:
 class Playback:
     def __init__(self, plan):
         self.plan = plan
-        self.reset()
-
-    def reset(self):
         self.terminal = Terminal()
         self.text_index = 0
         self.phone_index = -1
-        self.previous = -1
         self.cached = None
 
-    def video_frame(self, second, caption):
-        if second < self.previous:
-            self.reset()
-        self.previous = second
+    def video_frame(self, second, caption, opening):
         terminal, phone = self.plan.terminal, self.plan.phone
         while self.text_index < len(terminal) and terminal[self.text_index][0] <= second:
             self.terminal.write(terminal[self.text_index][1])
             self.text_index += 1
         while self.phone_index + 1 < len(phone) and phone[self.phone_index + 1][0] <= second:
             self.phone_index += 1
-        key = self.text_index, self.phone_index, caption
+        key = self.text_index, self.phone_index, caption, opening
         if self.cached is None or self.cached[0] != key:
-            self.cached = key, live_frame(self.terminal, phone[self.phone_index][1], caption)
+            self.cached = key, live_frame(self.terminal, phone[self.phone_index], caption, opening)
         return self.cached[1]
 
 
@@ -85,16 +82,43 @@ def base(caption):
     return image, draw
 
 
-def live_frame(terminal, phone, caption):
+def pose_panel(posture, bones):
+    panel = Image.new("RGB", POSE_SIZE, "#182c32")
+    draw = ImageDraw.Draw(panel)
+    draw.text((26, 27), "Camera pose", font=font("Sans-Bold", 26), fill="#a8efcb")
+    draw.text((26, 65), posture, font=font("Sans", 22), fill="#f7f4ed")
+    draw.text((26, 245), "Scripted input", font=font("Sans", 16), fill="#a8efcb")
+    for value in range(0, 11):
+        mark = value * 26
+        draw.line((490 + mark, 20, 490 + mark, 280), fill="#305052")
+        draw.line((490, 20 + mark, 750, 20 + mark), fill="#305052")
+    for x1, y1, x2, y2 in bones:
+        draw.line((490 + x1 * .26, 20 + y1 * .26, 490 + x2 * .26, 20 + y2 * .26),
+                  fill="#a8efcb", width=5)
+    return panel
+
+
+def live_frame(terminal, frame, caption, opening):
     image, draw = base(caption)
     draw.text((26, 16), "Stillwatch", font=font("Sans-Bold", 24), fill="#a8efcb")
     draw.text((824, 20), "Family page", font=font("Sans-Bold", 20), fill="#a8efcb")
     draw.rectangle((24, 56, 800, 645), fill="#081216")
-    for index, line in enumerate(terminal.lines):
+    _, phone, _, _, _, posture, bones = frame
+    lines = list(terminal.lines)[-11:] if opening else terminal.lines
+    for index, line in enumerate(lines):
         draw.text((37, 69 + 25 * index), "".join(line),
                   font=font("SansMono", 18), fill="#f7f4ed")
     with Image.open(phone) as page:
         image.paste(page.convert("RGB"), PHONE_AT)
+    if opening:
+        image.paste(pose_panel(posture, bones), POSE_AT)
+    return image.tobytes()
+
+
+def setup_frame(page, caption):
+    image, _ = base(caption)
+    with Image.open(page) as setup:
+        image.paste(setup.convert("RGB").resize(SETUP_PANEL_SIZE, Image.Resampling.LANCZOS), SETUP_AT)
     return image.tobytes()
 
 
@@ -123,6 +147,7 @@ def encode(movie, track, plan):
     playback = Playback(plan)
     captions = plan.captions
     card = gate_frame(plan.gate, captions[-1].text)
+    setup = setup_frame(plan.setup, captions[-2].text)
     plan.question.place(track, plan.question_at, captions[-1].end / 1000)
     caption_index = 0
     with subprocess.Popen(
@@ -139,11 +164,11 @@ def encode(movie, track, plan):
                     caption_index += 1
                 if caption_index == len(captions) - 1:
                     pixels = card
+                elif caption_index == len(captions) - 2:
+                    pixels = setup
                 else:
-                    second = millis / 1000
-                    if caption_index:
-                        second -= plan.replay_shift
-                    pixels = playback.video_frame(second, captions[caption_index].text)
+                    pixels = playback.video_frame(millis / 1000, captions[caption_index].text,
+                                                  opening=caption_index == 0)
                 stream.write(pixels)
         if encoder.wait():
             raise ValueError("Video encoding did not finish")
