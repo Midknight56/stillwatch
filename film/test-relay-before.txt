@@ -1,0 +1,26 @@
+test_check_rejects_a_replaced_still (test_film.FilmTest.test_check_rejects_a_replaced_still) ... ok
+test_rejects_a_missing_relay_receipt (test_film.FilmTest.test_rejects_a_missing_relay_receipt) ... FAIL
+test_rejects_alert_from_a_different_incident (test_film.FilmTest.test_rejects_alert_from_a_different_incident) ... ok
+test_rejects_late_opening (test_film.FilmTest.test_rejects_late_opening) ... ok
+test_render_and_check (test_film.FilmTest.test_render_and_check) ... FAIL
+
+======================================================================
+FAIL: test_rejects_a_missing_relay_receipt (test_film.FilmTest.test_rejects_a_missing_relay_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/test_film.py", line 88, in test_rejects_a_missing_relay_receipt
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_render_and_check (test_film.FilmTest.test_render_and_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/test_film.py", line 58, in test_render_and_check
+    self.assertTrue((self.output / "03-receipt.png").is_file())
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.550s
+
+FAILED (failures=2)

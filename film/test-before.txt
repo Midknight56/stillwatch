@@ -1,0 +1,47 @@
+test_check_rejects_a_replaced_still (test_film.FilmTest.test_check_rejects_a_replaced_still) ... FAIL
+test_rejects_alert_from_a_different_incident (test_film.FilmTest.test_rejects_alert_from_a_different_incident) ... FAIL
+test_rejects_late_opening (test_film.FilmTest.test_rejects_late_opening) ... FAIL
+test_render_and_check (test_film.FilmTest.test_render_and_check) ... FAIL
+
+======================================================================
+FAIL: test_check_rejects_a_replaced_still (test_film.FilmTest.test_check_rejects_a_replaced_still)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/test_film.py", line 66, in test_check_rejects_a_replaced_still
+    self.assert_pass("render")
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/test_film.py", line 49, in assert_pass
+    self.assertEqual(result.returncode, 0, result.stderr)
+AssertionError: 2 != 0 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/render.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_alert_from_a_different_incident (test_film.FilmTest.test_rejects_alert_from_a_different_incident)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/test_film.py", line 63, in test_rejects_alert_from_a_different_incident
+    self.assertIn("same incident", result.stderr)
+AssertionError: 'same incident' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/render.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_rejects_late_opening (test_film.FilmTest.test_rejects_late_opening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/test_film.py", line 80, in test_rejects_late_opening
+    self.assertIn("first 10 seconds", result.stderr)
+AssertionError: 'first 10 seconds' not found in "/usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/render.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_render_and_check (test_film.FilmTest.test_render_and_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/test_film.py", line 52, in test_render_and_check
+    self.assert_pass("render")
+  File "/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/test_film.py", line 49, in assert_pass
+    self.assertEqual(result.returncode, 0, result.stderr)
+AssertionError: 2 != 0 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/stillwatch-1-Z4/film/render.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.064s
+
+FAILED (failures=4)
