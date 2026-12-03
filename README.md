@@ -8,7 +8,7 @@ A home fall check and family alert for QNX 8.0.
 
 **Design.** The family phone page shows the alert and lets a family member mark it OK. A local setup page saves the contacts, room zones, quiet hours and waits. T5 saw 1 email in the local sink when no answer came. [Check it](evidence/gate-20261202-182208.md)
 
-**Potential Impact.** An older person can have a fall while their family is away. Stillwatch asks if they are OK, then alerts their family if they ask for help or give no answer. It detected 6 of 6 scripted falls with 0 false alarms in T3. [Check it](src/vision/tests/t3-d3-try-2.txt)
+**Potential Impact.** An older person can have a fall while their family is away. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls)). Stillwatch asks if they are OK, then alerts their family if they ask for help or give no answer. It detected 6 of 6 scripted falls with 0 false alarms in T3. [Check it](src/vision/tests/t3-d3-try-2.txt)
 
 **Innovation & AI Creativity.** Vision uses body pose and room zones to tell a fall from a rest on a bed or sofa. The AI reports what it sees and the guard decides when to alert. With vision processing frames, the guard's countdown error was at most 3 ms across 1,000 falls, with 2 active test guests at the start and 5 at the end. [Check it](tests/target/t8-after.txt)
 
