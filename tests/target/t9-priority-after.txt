@@ -1,0 +1,8 @@
+Release setting in the paired run. The same guest ran the low setting first.
+T9 start: 10 active test machines
+T9 release verified 100 vision stops and round robin guard priority 18
+T9 answer window 5000 ms. Receipt margin 750 ms. Workload priority 16.
+T9 release: 100 of 100 alerts by 5750 ms. 0 late, 0 missing.
+T9 release fall to local family relay in ms: median 5049.5, 99th percentile 5101, highest 5101.
+PASS T9 release guard met the family receipt limit
+T9 end: 9 active test machines

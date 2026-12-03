@@ -21,11 +21,13 @@ Stillwatch helps an older person living alone and their family. A fall can leave
 The guard is the one part that must never miss its deadline, so it runs as its own small process. Vision can stop or
 restart, and the guard does not wait for it.
 
-- The answer countdown is a QNX timer that sends a pulse to the guard's own channel when the wait ends ([guard.c](src/guard/qnx/guard.c#L407)).
-- The guard serves alerts and replies as paths through a resource manager, so the other parts use plain open, read and write ([guard.c](src/guard/qnx/guard.c#L433)).
+- The answer countdown is a QNX timer that sends a pulse to the guard's own channel when the wait ends ([guard.c](src/guard/qnx/guard.c#L444)).
+- The guard serves alerts and replies as paths through a resource manager, so the other parts use plain open, read and write ([guard.c](src/guard/qnx/guard.c#L457)).
 - The launch monitor restarts a part that stops ([start.sh](launcher/start.sh)). The secure image gives each part only the rights it needs ([build-image.sh](policy/build-image.sh)).
 
 The result: T6 forced 600 restarts on each image and every alert went out with its deadline kept ([stock](tests/target/t6-after-stock.txt), [secure](tests/target/t6-after-typed.txt)). With vision busy, the guard's countdown error was 6 ms or less over 1,000 falls in the newest full release test ([T8](evidence/t8-gate-20261203.txt)).
+
+With vision stopped and busy work on the guard's CPU, T9 measured the time from a scripted fall to the local family relay on one QNX guest. At low priority, the median was 6,322 ms and 0 of 100 alerts reached the relay within 5,750 ms ([low priority](tests/target/t9-priority-before.txt)). At release priority, the median was 5,049.5 ms and 100 of 100 alerts reached it within the same limit ([release priority](tests/target/t9-priority-after.txt)).
 
 ## Run it
 
@@ -109,6 +111,7 @@ The full release test includes T6 on the secure image. The gate collects the bas
 | T5 sent 1 email to the local sink | [Release test](evidence/gate-20261203-040958.md), T5 row |
 | T3 detected 6 of 6 falls with 0 false alarms | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
 | T8 checked 1,000 falls under vision load in the newest full release test. Stillwatch countdown error was 0 ms at the median, 1 ms at the 99th percentile and 6 ms at the highest. There were 11 active test guests at the start and 9 at the end. | [T8 lines](evidence/t8-gate-20261203.txt), [release test](evidence/gate-20261203-040958.md) |
+| T9 used a 5,000 ms answer window and a 750 ms receipt margin. The 99th percentile was 6,387 ms at low priority and 5,101 ms at release priority. | [Low summary](tests/target/t9-priority-before.txt), [low data](tests/target/t9-priority-before.csv), [release summary](tests/target/t9-priority-after.txt), [release data](tests/target/t9-priority-after.csv) |
 | Vision rules used 40 tuning clips. T3 scored 20 held out clips. | [Clip checks](evidence/tune-clips.md) |
 | T3 scored evening cup use at 21 of 33, all cup use at 53 of 66, and standing at 1,131 of 1,324 | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
 

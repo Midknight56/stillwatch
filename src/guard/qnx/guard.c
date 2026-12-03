@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <inttypes.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +23,8 @@
 #define JOURNAL "guard.state"
 #define JOURNAL_TEMP "guard.state.new"
 #define LIVE_JOURNAL "guard.live"
+
+enum { GUARD_RELEASE_PRIORITY = 18, GUARD_TEST_PRIORITY = 8, JOURNAL_PRIORITY = 10 };
 
 static iofunc_attr_t control, alerts;
 static struct sw_guard guard;
@@ -359,8 +362,27 @@ static int write_record(resmgr_context_t *ctp, io_write_t *msg, void *handle)
     return EOK;
 }
 
-int main(void)
+static int set_priority(int priority)
 {
+    const struct sched_param schedule = {.sched_priority = priority};
+    int error = pthread_setschedparam(pthread_self(), SCHED_RR, &schedule);
+    if (error) {
+        errno = error;
+        perror("set guard thread priority");
+    }
+    return error;
+}
+
+int main(int argc, char **argv)
+{
+    const bool low = argc == 2 && !strcmp(argv[1], "--test-low-priority");
+    if (argc != 1 && !low) {
+        fputs("usage: sw-guard [--test-low-priority]\n", stderr);
+        return 2;
+    }
+    /* The writer inherits this priority, even when the launcher starts us at 18. */
+    if (set_priority(JOURNAL_PRIORITY))
+        return 1;
     umask(0077);
     /* Keep the lock until exit so two processes cannot replace the same checkpoint. */
     int lock = open("guard.lock", O_WRONLY | O_CREAT | O_NOFOLLOW, 0600);
@@ -403,6 +425,8 @@ int main(void)
         perror("start guard journal writer");
         return 1;
     }
+    if (set_priority(low ? GUARD_TEST_PRIORITY : GUARD_RELEASE_PRIORITY))
+        return 1;
 
     int channel = ChannelCreate(_NTO_CHF_UNBLOCK | _NTO_CHF_DISCONNECT | _NTO_CHF_FIXED_PRIORITY);
     dispatch_t *dpp = channel < 0 ? NULL : dispatch_create_channel(channel, 0);

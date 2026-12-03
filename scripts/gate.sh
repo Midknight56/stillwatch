@@ -23,7 +23,7 @@ row() {
     while true; do
         result=0
         "$@" 2>&1 | sed -u $'s/\r$//' | tee "$log" |
-            awk '/^T8 |^PASS T8 guest|^Waiting for a T8/ {print; fflush()}' || result=$?
+            awk '/^T8 |^PASS T8 guest|^T9 |^Waiting for a T[89]/ {print; fflush()}' || result=$?
         if (( ! result )) || ! grep -q 'limit reached:.*machines are up' "$log"; then break; fi
         printf '%s waiting for a test machine slot\n' "$id"
         sleep 60
@@ -107,6 +107,8 @@ row Settings '^PASS blank saved email uses the local fallback$' \
     env SW_TEST_MACHINE="$prefix-settings" bash tests/target/t-settings.sh
 row T8 $'^T8 1000 falls[.] Countdown error in ms \\([0-9]+ active at start, [0-9]+ active at end\\): lowest [0-9]+, median [0-9]+([.]5)?, 99th percentile [0-9]+, highest [0-9]+$\n^PASS T8 1000 falls, at least [0-9]+ camera frames and [0-9]+ vision reports per fall$' \
     env SW_TEST_MACHINE="$prefix-t8" bash tests/target/t8-load.sh
+row T9 $'^FAIL T9 low guard missed the family receipt limit$\n^T9 release fall to local family relay in ms: .+$\n^PASS T9 release guard met the family receipt limit$' \
+    bash tests/target/t9-priority.sh
 
 mkdir -p evidence || exit 1
 {
