@@ -126,10 +126,24 @@ The full release test includes T6 on the secure image. The gate collects the bas
 | T9 used a 5,000 ms answer window and a 750 ms receipt margin. The 99th percentile was 6,387 ms at low priority and 5,101 ms at release priority. | [Low summary](tests/target/t9-priority-before.txt), [low data](tests/target/t9-priority-before.csv), [release summary](tests/target/t9-priority-after.txt), [release data](tests/target/t9-priority-after.csv) |
 | Vision rules used 40 tuning clips. T3 scored 20 held out clips. | [Clip checks](evidence/tune-clips.md) |
 | T3 scored evening cup use at 21 of 33, all cup use at 53 of 66, and standing at 1,131 of 1,324 | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
+| On 160 filmed GMDCSA24 clips, Stillwatch found 7 of 79 falls and raised 0 false alarms in 81 daily activity clips. | [Full scores](src/vision/tests/t3-real.txt), [per clip results](src/vision/tests/t3-real.csv) |
+
+To score GMDCSA24 in Ubuntu, keep the videos outside this checkout and set `dataset` to their folder. The scorer runs on the host because it can call the same pose and report code as T3 directly.
+
+```bash
+python3 -m venv /tmp/stillwatch-real
+/tmp/stillwatch-real/bin/pip install mediapipe==0.10.21 numpy==1.26.4 Pillow==11.3.0
+SW_T3_REAL_PYTHON=/tmp/stillwatch-real/bin/python \
+    bash tests/target/t3-real.sh "$dataset" /tmp/stillwatch-real.csv
+```
 
 ## Honest limits
 
-Cup use in evening light was the weakest vision case. T3 scored it at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. The tests used no footage from real homes ([T3 scores](evidence/1-z1-before.txt)).
+In the simulator, T3 scored evening cup use at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. [T3 scores](evidence/1-z1-before.txt)
+
+On filmed GMDCSA24 clips, Stillwatch found 7 of 79 falls and returned unknown on 13,861 of 19,390 frames. It found 0 of 17 falls in dim light and 2 of 9 where the source notes say part of the person was hidden. One fall clip had no labelled time span. The scorer found no empty frame for Subject 3, so it estimated the room from several frames. [Full scores](src/vision/tests/t3-real.txt), [GMDCSA24 source](https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos) (MIT licence).
+
+The simulated sofa case scored `unknown=120/120`. The sofa hides both hips and the legs, which the standing check needs. We plan to test whether visible upper body points across several frames can recover the standing pose without adding false alarms. [T3 scores](src/vision/tests/t3-d3-try-2.txt), [sofa labels](clips/sofa_occlusion.labels.json)
 
 The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check runs on a shared test PC. The headline uses the 1,000 falls that met the vision load target. Counting all 1,015 observed falls of that run, the highest countdown error was 10 ms ([T8 lines](evidence/t8-gate-20261203.txt)). An earlier T8 run with 2 active guests at the start and 5 at the end had 3 ms at worst over its 1,000 target falls and 19 ms over all 1,011 observed falls ([earlier T8](tests/target/t8-after.txt), [data](tests/target/t8-after.csv)).
 
