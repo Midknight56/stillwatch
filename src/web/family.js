@@ -119,8 +119,8 @@ function render(state) {
     element("fall").hidden = !state.pose?.fall;
     if (!chosenDay) day.value = state.day;
     const feedback = element("answer-result");
-    if (feedback.dataset.incident && feedback.dataset.incident !== state.incident) {
-        // The message belongs to an earlier check.
+    if (feedback.dataset.incident && state.incident !== "0" && feedback.dataset.incident !== state.incident) {
+        // A new check has started, so the message belongs to an earlier one.
         feedback.textContent = "";
         delete feedback.dataset.incident;
     }
