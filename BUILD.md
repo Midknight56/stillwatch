@@ -20,16 +20,9 @@ The root Makefile builds the guard table and tests with the host C compiler in `
 
 ## Run the fresh guest test
 
-On the shared build machine, `qvm` creates a disposable guest from the licensed raw image. Run either the single check or the whole gate from the repository root.
+Follow [Run it](README.md#run-it) to set up the guest script, run the packaged fall fixture and prepare the full release test.
 
-```bash
-bash tests/target/t0-skeleton.sh
-./scripts/gate.sh
-```
-
-T0 starts a guest with two CPUs and 2 GB of memory. It deploys the four skeleton parts, starts a separate system launch monitor and releases two frame notes. The guard asks on the second observation and the notify part records one family alert. The test takes its guest down on exit. The default name is `helper-lane2-1`. Set `SW_TEST_MACHINE` to a free name assigned to your worker for a concurrent run.
-
-The last line of T0 should read `PASS two frames, one fall, one family alert`. The full gate writes a dated table to `evidence/`. For this foundation it returns status 1 because eight feature tests are still planned.
+The packaged fall fixture deploys six parts and records one family alert. Look for `PASS two frames, one fall, one family alert`. The full release test writes a dated table to `evidence/`. Check each row. The secure row needs a collected base policy.
 
 ## Run the same fixture without the shared machine tool
 
@@ -54,7 +47,7 @@ Close this disposable guest from its QEMU monitor with `quit`. With the serial c
 
 ## Deploy alone on the shared machine
 
-`./scripts/deploy.sh MACHINE` installs into a fresh `/tmp/stillwatch` on an already running named guest. It refuses to overwrite an existing install. Run `qvm sudo MACHINE sh /tmp/stillwatch/t0-guest.sh` to play the fixture, then `qvm down MACHINE`. Real pose and voice tests have separate package requirements in [the design](DESIGN.md).
+`./scripts/deploy.sh MACHINE` installs into a fresh `/tmp/stillwatch` on an already running named guest. It refuses to overwrite an existing install. Run `tools/qvm sudo MACHINE sh /tmp/stillwatch/t0-guest.sh` to play the fixture, then `tools/qvm down MACHINE`. See [the design](DESIGN.md) for pose and voice package requirements.
 
 ## Test machines (qvm)
 
@@ -73,4 +66,32 @@ Set `QVM_IMG` to the QNX quick start image's output folder (it holds `ifs.bin` a
 export QVM_IMG="$HOME/qsti/qemu/output"
 tools/qvm up test-1
 tools/qvm down test-1
+```
+
+## Prepare the secure test
+
+Run this from the Stillwatch checkout after loading the kit environment. It creates an open image in WSL so the running guest can report the base rules. The release test uses those rules to build its own secure image. Keep the images and private key outside the checkout.
+
+```bash
+policy_work=$(mktemp -d)
+ssh-keygen -q -t ed25519 -N '' -f "$policy_work/guest-key"
+mkdir "$policy_work/open"
+(
+    set -e
+    cd "$policy_work/open"
+    mkqnximage --noprompt --type=qemu --boot-mode=qemu --graphics=no \
+        --python=yes --slm=yes --secpol=open --ssh-ident="$policy_work/guest-key.pub"
+)
+(
+    set -e
+    machine=stillwatch-policy-$$
+    trap 'tools/qvm down "$machine" >/dev/null' EXIT
+    QVM_IMG="$policy_work/open/output" tools/qvm up "$machine" >/dev/null
+    port=$(tools/qvm info "$machine" | sed -n 's/^ssh_port=\([0-9]*\).*/\1/p')
+    ssh -n -i "$policy_work/guest-key" -o BatchMode=yes -o StrictHostKeyChecking=no \
+        -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -p "$port" \
+        root@127.0.0.1 cat /dev/secpolgenerate/policy >"$policy_work/base.policy"
+    test -s "$policy_work/base.policy"
+)
+export SW_T6_BASE_POLICY="$policy_work/base.policy"
 ```

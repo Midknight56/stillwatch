@@ -1,0 +1,3 @@
+PASS criteria, local links, release commands and evidence limits
+PASS README.md: 6 Bash examples parse
+PASS BUILD.md: 6 Bash examples parse

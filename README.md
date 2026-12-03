@@ -1,29 +1,92 @@
-﻿# Stillwatch
+# Stillwatch
 
-__ONE_LINE__
+A home fall check and family alert for QNX 8.0.
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** __PROOF__ (files: __FILES__)
+**Technological Implementation.** A small guard process keeps its own countdown. If vision stops or crashes after a check starts, the guard can still send the family alert. T6 kept the deadlines and sent the alerts through 600 of 600 forced restarts on the stock image and 600 of 600 on the secure image. [Check it](evidence/gate-20261202-182208.md)
 
-**Design.** __PROOF__
+**Design.** The family phone page shows the alert and lets a family member mark it OK. A local setup page saves the contacts, room zones, quiet hours and waits. T5 saw 1 email in the local sink when no answer came. [Check it](evidence/gate-20261202-182208.md)
 
-**Potential Impact.** __PROOF__ (sources: __SOURCES__)
+**Potential Impact.** An older person can have a fall while their family is away. Stillwatch asks if they are OK, then alerts their family if they ask for help or give no answer. It detected 6 of 6 scripted falls with 0 false alarms in T3. [Check it](src/vision/tests/t3-d3-try-2.txt)
 
-**Innovation & AI Creativity.** __PROOF__
+**Innovation & AI Creativity.** Vision uses body pose and room zones to tell a fall from a rest on a bed or sofa. The AI reports what it sees and the guard decides when to alert. With vision processing frames, the guard's countdown error was at most 3 ms across 1,000 falls, with 2 active test guests at the start and 5 at the end. [Check it](tests/target/t8-after.txt)
 
 ## In short
 
-__WHO__ has __PROBLEM__. This project __WHAT__, on QNX 8.0. __KEY_NUMBER__.
+Stillwatch helps an older person living alone and their family. A fall can leave the person unable to reach their phone. On QNX 8.0, Stillwatch looks for a fall, asks if the person is OK and can send a family alert. It sent all 600 alerts in the stock image restart test.
 
 ## Run it
 
-QNX SDP 8.0, the QNX 8.0 quick start image for QEMU (x86_64), the qcc toolchain. Full steps: [BUILD.md](BUILD.md).
+Use Ubuntu 24.04 in WSL on Windows. Install the QNX Software Development Platform 8.0 at `~/qnx800` and the QNX 8.0 Quick Start image for QEMU on x86_64. Install Git and Node.js on Windows. The relay test uses Node.js 22.12.0 or newer and its bundled npm. The render script needs Blender 5.2 on Windows. See [BUILD.md](BUILD.md) for paths and setup.
+
+In WSL, set `repository` to the Git URL of this repository. Clone under a Windows drive so the Windows render and relay commands can read the files.
 
 ```bash
-source ~/qnx800/qnxsdp-env.sh
+git clone --branch main --single-branch "$repository" stillwatch
+cd stillwatch
+sudo apt install -y build-essential curl unzip ffmpeg openssh-client python3-venv qemu-system-x86 qemu-utils sshpass python3-pil espeak-ng sox
+node.exe --version
+export QVM_IMG="$HOME/qsti/qemu/output"
+source "$HOME/qnx800/qnxsdp-env.sh"
 ./scripts/build.sh
-./scripts/run-qemu.sh /path/to/quickstart/output
+make -C tests/host test
+```
+
+Set `QVM_IMG` to your Quick Start output folder if it differs from the example. It must hold `ifs.bin` and `disk-qemu`. The included `tools/qvm` starts a guest without a window or speaker output. Try the packaged fixture, which plays a scripted fall and records a family alert on the guest.
+
+```bash
+(
+    set -e
+    machine=stillwatch-demo
+    trap 'tools/qvm down "$machine" >/dev/null' EXIT
+    tools/qvm up "$machine" >/dev/null
+    ./scripts/deploy.sh "$machine"
+    tools/qvm sudo "$machine" sh /tmp/stillwatch/t0-guest.sh
+)
+```
+
+Build the test clips and two empty room pictures. Set `STILLWATCH_BLENDER` to the WSL path to Blender if you installed it elsewhere.
+
+```bash
+sim/render_all.sh
+python3 sim/test_labels.py
+blender=${STILLWATCH_BLENDER:-/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}
+mkdir -p clips/out/empty
+"$blender" -b -t 4 --factory-startup --python-exit-code 1 \
+    --python "$(wslpath -m "$PWD/evidence/first-checks/E1-C5b/render.py")" -- \
+    --output "$(wslpath -m "$PWD/clips/out/empty")" \
+    --assets "$(wslpath -m "$PWD/sim/assets")" --empty
+```
+
+Set up the T7 phone test. It runs a browser without a window.
+
+```bash
+python3 -m venv "$PWD/build/t7"
+export SW_TEST_PYTHON="$PWD/build/t7/bin/python"
+"$SW_TEST_PYTHON" -m pip install playwright==1.61.0
+export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"
+"$SW_TEST_PYTHON" -m playwright install --with-deps --only-shell chromium
+export SW_TEST_CHROME="$PLAYWRIGHT_BROWSERS_PATH/chromium_headless_shell-1228/chrome-headless-shell-linux64/chrome-headless-shell"
+test -x "$SW_TEST_CHROME"
+```
+
+The T4 voice test also needs the companion [sound driver source](https://github.com/Midknight56/qnx-virtio-snd). Set `sound_repository` to its Git URL or to a local copy. Windows needs the Microsoft David Desktop and Microsoft Zira Desktop voices. These steps build the driver in a temporary folder. The test records all sound to a file.
+
+```bash
+sound_work=$(mktemp -d)
+export SW_VOICE_SOUND_DIR="$sound_work/files"
+git clone "$sound_repository" "$sound_work/source"
+git -C "$sound_work/source" checkout --detach 4c82d163d16ef29896187bd97fd519a77efcb2b0
+bash "$sound_work/source/scripts/build.sh"
+mkdir -p "$SW_VOICE_SOUND_DIR/x86_64"
+cp "$sound_work/source/build/x86_64/sndrv-ctrl-virtio_snd.so" "$SW_VOICE_SOUND_DIR/x86_64/"
+cp "$sound_work/source/conf/io_snd_virtio.conf" "$SW_VOICE_SOUND_DIR/"
+```
+
+The full release test includes T6 on the secure image. Collect and export the base policy using [Prepare the secure test](BUILD.md#prepare-the-secure-test). Without the base policy the secure row is skipped. The guest needs access to its package feed for `python3-mediapipe-cpu` and `whisper.cpp`. T5 starts a local email sink and a local relay. It sends no real email. The test writes its results to `evidence/`. Read every row, including the secure row.
+
+```bash
 ./scripts/gate.sh
 ```
 
@@ -31,12 +94,33 @@ source ~/qnx800/qnxsdp-env.sh
 
 | Claim | Where to look |
 | --- | --- |
-| __CLAIM__ | `__PATH__` |
+| T6 sent 600 of 600 family alerts and kept the deadlines on each image | [Stock test](tests/target/t6-after-stock.txt), [secure test](tests/target/t6-after-typed.txt) |
+| T5 sent 1 email to the local sink | [Release test](evidence/gate-20261202-182208.md), T5 row |
+| T3 detected 6 of 6 falls with 0 false alarms | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
+| T8 checked 1,000 falls under vision load. Stillwatch countdown error was 0 ms at the lowest, median and 99th percentile, and 3 ms at the highest. There were 2 active test guests at the start and 5 at the end. | [T8 summary](tests/target/t8-after.txt), [T8 data](tests/target/t8-after.csv) |
+| Vision rules used 40 tuning clips. T3 scored 20 held out clips. | [Clip checks](evidence/tune-clips.md) |
+| T3 scored evening cup use at 21 of 33, all cup use at 53 of 66, and standing at 1,131 of 1,324 | [Vision scores](src/vision/tests/t3-d3-try-2.txt) |
 
 ## Honest limits
 
-__LIMITS__
+Cup use in evening light was the weakest vision case. T3 scored it at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. The tests used no footage from real homes.
+
+The phone tests use a local email sink and no paid SMS. T6 uses a fixed pose result on the secure image. The T8 countdown check ran on a shared test PC with 2 active guests at the start and 5 at the end. The T8 summary includes falls outside the vision load target.
+
+In the fresh clone check, a stock T6 setup assertion stopped the restart test. The 600 stock alerts above come from the earlier release run. [Fresh clone results](evidence/1-z1-fresh-clone.md)
 
 ## Licence
 
-__LICENCE__. See [LICENSE](LICENSE).
+[Apache 2.0](LICENSE)
+
+## Credits
+
+[MediaPipe pose model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf)
+
+[MakeHuman body and rig](https://github.com/makehumancommunity/mpfb2/tree/d9648f3257a0b9712281d466245f30d656250154/src/mpfb/data)
+
+[MakeHuman system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html)
+
+[Speech model card](https://huggingface.co/ggerganov/whisper.cpp)
+
+[Playwright](https://playwright.dev/python/docs/browsers)
