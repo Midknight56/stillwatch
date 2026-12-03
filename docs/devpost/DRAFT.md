@@ -5,13 +5,13 @@ Stillwatch spots a possible fall at home, asks if the person is OK and alerts fa
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The guard keeps its own countdown and sent family alerts on schedule through 600 forced restarts on each image. [Check it](../../evidence/gate-20261203-070255.md)
+**Technological Implementation.** The guard keeps its own countdown and sent family alerts on schedule through 600 forced restarts on each image. [Check it](../../evidence/gate-20261203-163441.md)
 
-**Design.** Family can mark an alert OK on a phone. The setup page saves contacts, room zones, quiet hours and waits. The check delivered 1 email to the local inbox when nobody replied. [Check it](../../evidence/gate-20261203-070255.md)
+**Design.** Family can mark an alert OK on a phone. The setup page saves contacts, room zones, quiet hours and waits. The check delivered 1 email to the local inbox when nobody replied. [Check it](../../evidence/gate-20261203-163441.md)
 
-**Potential Impact.** An older person who falls may be unable to reach a phone. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls), [quote](../../evidence/sources.md)). Stillwatch asks them if they are OK and can alert their family. In a study of people over 90, 30% of those who fell lay on the floor for an hour or more ([BMJ study](https://www.bmj.com/content/337/bmj.a2227), [quote](../../evidence/sources.md)). In T9 the family alert reached the local relay 100 of 100 times within 5,750 ms ([T9 lines](../../evidence/t9-gate-20261203-0702.txt)). It detected all 6 scripted falls. [Check it](../../src/vision/tests/t3-d3-try-2.txt)
+**Potential Impact.** An older person who falls may be unable to reach a phone. WHO estimates about 842,000 deaths from falls worldwide in 2023, and about 71% of them were adults aged 60 or older ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/falls), [quote](../../evidence/sources.md)). Stillwatch asks them if they are OK and can alert their family. In a study of people over 90, 30% of those who fell lay on the floor for an hour or more ([BMJ study](https://www.bmj.com/content/337/bmj.a2227), [quote](../../evidence/sources.md)). In T9 the family alert reached the local relay 100 of 100 times within 5,750 ms ([T9 lines](../../evidence/t9-gate-20261203-1634.txt)). It detected all 6 scripted falls. [Check it](../../src/vision/tests/t3-d3-try-2.txt)
 
-**Innovation & AI Creativity.** Body pose and room zones help tell a fall from a rest on a bed or sofa. Vision reports what it sees and the guard makes the alert decision. In the newest full release test, the Stillwatch countdown error was 1 ms at the 99th percentile and 16 ms at worst over 1,000 falls, with 11 active test guests at the start and 7 at the end. [Check it](../../evidence/t8-gate-20261203-0702.txt)
+**Innovation & AI Creativity.** Body pose and room zones help tell a fall from a rest on a bed or sofa. Vision reports what it sees and the guard makes the alert decision. In the newest full release test, the Stillwatch countdown error was 1 ms at the 99th percentile and 22 ms at worst over 1,000 falls, with 3 active test guests at the start and 4 at the end. [Check it](../../evidence/t8-gate-20261203-1634.txt)
 
 ## In short
 

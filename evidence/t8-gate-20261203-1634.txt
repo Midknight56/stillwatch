@@ -1,0 +1,14 @@
+GATE START 01:06 PM active guests: 5 free 38 GB clone 1205eb4 Timing lock test never touches a lock the gate exported
+T8 command env SW_TEST_MACHINE=stillwatch-g12-t8 bash tests/target/t8-load.sh 
+T8 start: 3 active test machines
+T8 limits at 3 active test machines: 1000 falls, a 5000 ms answer window, and 0 to 100 ms countdown error on every fall
+T8 guest 3 marker taken in ms over 252 falls: median 69, 99th percentile 84, highest 86
+T8 guest 1 marker taken in ms over 252 falls: median 69, 99th percentile 113, highest 2577
+T8 guest 4 marker taken in ms over 253 falls: median 68, 99th percentile 87, highest 147
+T8 guest 2 marker taken in ms over 253 falls: median 68, 99th percentile 80, highest 81
+T8 end: 4 active test machines
+T8 1010 observed falls. Countdown error in ms (3 active at start, 4 active at end): lowest 0, median 1, 99th percentile 4, highest 22
+T8 also checked 10 falls outside the vision load targets
+T8 1000 falls. Countdown error in ms (3 active at start, 4 active at end): lowest 0, median 1, 99th percentile 1, highest 22
+T8 result PASS. T8 1000 falls. Countdown error in ms (3 active at start, 4 active at end): lowest 0, median 1, 99th percentile 1, highest 22 / PASS T8 1000 falls, at least 68 camera frames and 33 vision reports per fall
+GATE END rc=0 04:34 PM active guests: 2

@@ -86,3 +86,19 @@ The test subtracts the snapshot time from the deadline. The guard can publish a 
 The script exited 1 and reported 2 failed of 12 rows, counting the stop as a failure. No new countdown figure is reported here. The final machine list showed 0 active guests out of the 19 names used by these checks.
 
 Update, 3 Dec 2026: this record used driver revision 63d02899. The README now pins driver revision a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096 for every voice test, and T4 passed on it ([T4 on a42d7f78](t4-driver-a42d7f78.txt)).
+
+## Second fresh clone, 3 Dec 2026
+
+I cloned main again at commit `1205eb4` into an empty folder. I ran every step in the README in order, then the full release test. Every step exited 0.
+
+| Command | Result |
+| --- | --- |
+| `git clone --branch main --single-branch /mnt/d/Projects/qnx-entries/stillwatch stillwatch-fresh` | Read `1205eb4`. |
+| `node.exe --version` | Read `v24.19.0`. `tools/qvm` has mode `100755` in Git. |
+| `./scripts/build.sh` and `make -C tests/host test` | Exit 0. |
+| `sim/render_all.sh`, `python3 sim/test_labels.py` and the empty room render | Exit 0. |
+| `python3 -m venv build/t7`, `pip install playwright==1.61.0` and `playwright install --with-deps --only-shell chromium` | Exit 0. The pinned browser file exists. |
+| Clone the sound driver, `git checkout a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096`, `scripts/build.sh`, copy the two driver files | Exit 0. |
+| `./scripts/gate.sh` | Exit 0. 0 failed of 13 rows ([release test](gate-20261203-163441.md)). |
+
+T8 checked 1,000 falls under vision load. The countdown error was 1 ms at the median, 1 ms at the 99th percentile and 22 ms at the highest, with 3 active test guests at the start and 4 at the end ([T8 lines](t8-gate-20261203-1634.txt)). In T9, 100 of 100 release priority alerts reached the local relay within 5,750 ms, and 0 of 100 low priority alerts did ([T9 lines](t9-gate-20261203-1634.txt)).
