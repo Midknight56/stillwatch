@@ -57,12 +57,13 @@ def write_fine(incident):
 def decode_pose(raw):
     if not any(raw):
         return None
-    size, kind, version, _, stamp, posture, fall, obj, confidence, *points = wire.REPORT_RECORD.unpack(raw)
+    size, kind, version, sequence, stamp, posture, fall, obj, confidence, *points = wire.REPORT_RECORD.unpack(raw)
     if ((size, kind, version) != (wire.REPORT_RECORD.size, wire.REPORT, wire.VERSION)
             or posture >= len(POSTURES) or obj >= len(OBJECTS) or fall > 1 or confidence > 100):
         raise ValueError("Unknown pose record")
     return stamp, confidence, {
-        "posture": POSTURES[posture], "fall": bool(fall), "object": OBJECTS[obj],
+        # The report number tells the page that vision wrote a new camera picture.
+        "report": str(sequence), "posture": POSTURES[posture], "fall": bool(fall), "object": OBJECTS[obj],
         "points": [[x, y] if x <= 1000 and y <= 1000 else None
                    for x, y in zip(points[::2], points[1::2])],
     }

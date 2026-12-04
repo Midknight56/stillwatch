@@ -41,9 +41,9 @@ From this folder in Ubuntu, with a C compiler, Make and Python installed, run:
 make demo
 ```
 
-Open the printed family page address when it appears. Watch the pose go from standing to lying as the check starts. Tap **I'm OK** during the check, or wait for the family alert and then the emergency contact alert. Press Ctrl+C to stop. Run the command again for a fresh check.
+Open the printed family page address when it appears. Watch the camera picture and pose go from standing to lying as the check starts. Tap **I'm OK** during the check, or wait for the family alert and then the emergency contact alert. Press Ctrl+C to stop. Run the command again for a fresh check.
 
-The host demo uses the portable guard and the real family page with scripted pose input. It needs no guest, webcam, sound or external mail service.
+The host demo uses the portable guard and the real family page with saved pose reports and camera pictures from real stock video. It needs no guest, webcam, sound or external mail service.
 
 ## Run it
 

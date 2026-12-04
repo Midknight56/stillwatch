@@ -27,12 +27,14 @@ SHARED_ASSETS = {"/style.css": ("style.css", "text/css")}
 MAX_BODY = 32 * 1024
 LOCAL_HOST = re.compile(r"(127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", re.IGNORECASE)
 INCIDENT = re.compile(r"[1-9][0-9]{0,19}")
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+MAX_PICTURE = 512 * 1024
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; "
        "base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
 
 
 class Service:
-    def __init__(self, data_dir, room, family_origin, guard_log, *, observer=None):
+    def __init__(self, data_dir, room, family_origin, guard_log, *, observer=None, picture=None):
+        self.picture = picture
         self.observer = observer if observer is not None else Observer(data_dir, guard_log)
         self.room = room
         self.family_origin = family_origin
@@ -59,7 +61,7 @@ class ViewHandler(BaseHTTPRequestHandler):
 
     def reply(self, status, body, mime):
         self.send_response(status)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime.startswith("image/") else mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Security-Policy", CSP)
@@ -106,6 +108,17 @@ class ViewHandler(BaseHTTPRequestHandler):
                     self.error(400, "Choose a valid day")
                     return
             self.json(200, self.service.observer.view(day))
+        elif self.role == "family" and path == "/api/camera.jpg":
+            # The newest frame vision read, with the body points it found, written by vision.
+            try:
+                with open(self.service.picture, "rb") as source:
+                    picture = source.read(MAX_PICTURE + 1)
+            except (OSError, TypeError):
+                picture = b""
+            if not picture.startswith(b"\xff\xd8") or len(picture) > MAX_PICTURE:
+                self.error(404, "No camera picture yet")
+                return
+            self.reply(200, picture, "image/jpeg")
         elif self.role == "setup" and path == "/api/setup":
             try:
                 with self.service.setup_lock:
@@ -192,6 +205,8 @@ def main():
     parser.add_argument("--port", type=int, default=8080, help="Family loopback port")
     parser.add_argument("--setup-port", type=int, default=8081, help="Setup loopback port")
     parser.add_argument("--family-origin", help="Exact HTTPS origin for a private family proxy")
+    parser.add_argument("--picture", type=Path, default=Path("/tmp/stillwatch/camera.jpg"),
+                        help="Camera picture file written by vision")
     args = parser.parse_args()
     if args.family_origin:
         url = urlsplit(args.family_origin)
@@ -201,7 +216,7 @@ def main():
 
     os.umask(0o077)
     service = Service(args.data_dir, args.room or args.data_dir / "room.json", args.family_origin,
-                      args.guard_log)
+                      args.guard_log, picture=args.picture)
     serve(service, args.port, args.setup_port)
 
 

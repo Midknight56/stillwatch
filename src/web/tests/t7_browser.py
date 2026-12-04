@@ -42,18 +42,23 @@ def check_family(browser):
     requests = []
     page.on("request", lambda request: requests.append(request.url))
     open_page(page, family, "T7 family page did not open on the small phone")
+    expect(page.locator("#no-picture")).to_have_text("No camera picture yet.")
+    expect(page.locator("#picture")).to_be_hidden()
     guest("stand")
     expect(page.locator("#posture")).to_have_text("Standing")
     expect(page.locator("#phase")).to_have_text("Normal")
-    expect(page.locator('#pose line[data-link="11-12"]')).to_have_attribute("x1", "360")
-    expect(page.locator('#pose line[data-link="11-12"]')).to_have_attribute("y2", "330")
+    expect(page.locator("#picture")).to_be_visible()
+    expect(page.locator("#no-picture")).to_be_hidden()
+    assert page.locator("#picture").evaluate("image => image.complete && image.naturalWidth === 16")
+    picture = page.request.get(family + "/api/camera.jpg")
+    assert picture.status == 200 and picture.headers["content-type"] == "image/jpeg"
     fits_phone(page)
-    print("PASS small phone shows the report and stick figure")
+    print("PASS small phone shows the report and the camera picture")
 
     expect(page.locator("#health")).to_have_text("Last pose is old")
     expect(page.locator("#health")).to_have_attribute("data-health", "caution")
     expect(page.locator("#phase")).to_have_text("Unknown")
-    expect(page.locator("#pose line").first).to_be_visible()
+    expect(page.locator("#picture")).to_have_attribute("data-old", "true")
     expect(page.get_by_role("heading", name="Day timeline")).to_be_visible()
     expect(page.locator("#timeline")).to_contain_text("Standing")
     expect(page.locator("#alerts")).to_contain_text("812")
@@ -107,9 +112,9 @@ def check_family(browser):
     assert page.request.get(family + "/private-reference.png").status == 404
     state = page.request.get(family + "/api/state").json()
     assert set(state) == {"state", "incident", "alert", "pose", "health", "day", "timeline", "alerts"}
-    assert set(state["pose"]) == {"posture", "object", "fall", "points"}
+    assert set(state["pose"]) == {"report", "posture", "object", "fall", "points"}
     assert all(request.startswith(family + "/") for request in requests)
-    print("PASS live alert, no image or setup route on the family listener")
+    print("PASS live alert, no setup route or room picture on the family listener")
     page.close()
 
 

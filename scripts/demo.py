@@ -21,7 +21,8 @@ import sw_msgs as wire
 
 
 class DemoGuard:
-    def __init__(self, path):
+    def __init__(self, path, picture):
+        self.picture = picture
         self.lib = ctypes.CDLL(str(path.resolve()))
         signatures = {
             "demo_init": [ctypes.c_uint64],
@@ -55,6 +56,7 @@ class DemoGuard:
             self.fell = True
         if row:
             self.sequence += 1
+            fixture.show_picture(row, self.picture)
             self.lib.demo_report(fixture.report(row, self.sequence, now), now)
         self.lib.demo_tick(now)
         payload = ctypes.create_string_buffer(shape.size)
@@ -71,9 +73,10 @@ def main():
     os.umask(0o077)
     with tempfile.TemporaryDirectory(prefix="stillwatch-demo-") as temp:
         directory = Path(temp)
-        guard = DemoGuard(Path(sys.argv[1]))
+        guard = DemoGuard(Path(sys.argv[1]), directory / "camera.jpg")
         observer = Observer(directory, read=guard.read, answer=guard.fine)
-        service = web["Service"](directory, directory / "room.json", None, None, observer=observer)
+        service = web["Service"](directory, directory / "room.json", None, None, observer=observer,
+                                  picture=directory / "camera.jpg")
         web["serve"](service, 0, 0, ready=lambda port: print(f"Family page: http://127.0.0.1:{port}/", flush=True))
 
 

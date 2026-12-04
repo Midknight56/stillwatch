@@ -101,7 +101,7 @@ QVM_TIMEOUT=30 "$qvm" sudo "$machine" 'io-snd -c /tmp/io_snd_virtio.conf </dev/n
 cp film/guest.sh "$work/demo.sh"
 "$qvm" ssh "$machine" 'umask 077 && mkdir /tmp/stillwatch-film /tmp/stillwatch-film/audio'
 "$qvm" put "$machine" "$work"/parts/sw-{camera,guard,local,notify} "$work/demo.sh" \
-    film/{guest.py,fixture.py,player.sh,film-reports.csv,film-filler.csv} src/common/sw_msgs.py src/voice/sw-voice \
+    film/{guest.py,fixture.py,player.sh,film-reports.csv,film-filler.csv} film/pictures/*.jpg src/common/sw_msgs.py src/voice/sw-voice \
     src/web/*.{py,html,js,css} src/notify/tests/smtp.py tests/target/t6-relay.py \
     /tmp/stillwatch-film/
 "$qvm" put "$machine" src/voice/audio/{,recorded-}question[1-4].wav /tmp/stillwatch-film/audio/

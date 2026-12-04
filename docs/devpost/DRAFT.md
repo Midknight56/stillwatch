@@ -19,7 +19,7 @@ Stillwatch is a home fall check and family alert for QNX 8.0 ([README.md](../../
 
 ## What it does
 
-The camera and vision parts keep pictures inside the home. The family page shows a stick figure, the alert and its history. It receives no camera pictures or speech recordings. [Privacy](../../PRIVACY.md)
+The camera and vision parts keep the video inside the home. The family page shows the newest camera picture with the body points vision found, the alert and its history. It receives no video and no speech recordings. [Privacy](../../PRIVACY.md)
 
 If the person asks for help or gives no answer, the guard alerts family. If family gives no reply, it alerts the emergency contact they chose. [Design](../../DESIGN.md)
 

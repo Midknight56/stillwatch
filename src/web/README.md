@@ -1,6 +1,6 @@
 # Stillwatch family view
 
-The family page shows the latest guard state, pose, health, day timeline and alert history. The OK button is active while the guard is checking. It sends FINE with the incident shown on the page.
+The family page shows the latest guard state, pose, the newest camera picture, health, day timeline and alert history. The OK button is active while the guard is checking. It sends FINE with the incident shown on the page.
 
 Home setup runs on a second local address. Use the grid to trace the floor, bed, sofa or chair. You can tap the corners or enter coordinates as percentages. Setup saves those zones in the room file read by vision. Give vision the same room file when it starts. The file must already contain a private room reference for live vision. Setup keeps that reference and the other calibration values. The browser receives only zone coordinates and setup fields.
 

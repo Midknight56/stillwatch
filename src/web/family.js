@@ -4,11 +4,6 @@
 "use strict";
 
 const element = (id) => document.getElementById(id);
-const svg = (tag) => document.createElementNS("http://www.w3.org/2000/svg", tag);
-const bones = [[0, 7], [0, 8], [7, 11], [8, 12], [11, 12], [11, 13], [13, 15],
-    [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27],
-    [24, 26], [26, 28], [27, 31], [28, 32]];
-const bodyJoints = [0, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 31, 32];
 const healthStyles = {"Pose current": "good", "Pose unclear": "caution", "Last pose is old": "caution"};
 const day = element("day");
 const button = element("ok");
@@ -31,31 +26,24 @@ function changed(key, data) {
     return true;
 }
 
-function drawPose(points, health) {
-    element("pose").dataset.old = health !== "Pose current";
-    // A report without joints has nothing to draw, so hide the empty figure.
-    element("pose").closest("figure").hidden = !points.some(Boolean);
-    if (!changed("pose", points)) return;
-    const content = document.createDocumentFragment();
-    for (const [a, b] of bones) {
-        if (!points[a] || !points[b]) continue;
-        const line = svg("line");
-        line.dataset.link = `${a}-${b}`;
-        line.setAttribute("x1", points[a][0]);
-        line.setAttribute("y1", points[a][1]);
-        line.setAttribute("x2", points[b][0]);
-        line.setAttribute("y2", points[b][1]);
-        content.append(line);
-    }
-    for (const i of bodyJoints) {
-        if (!points[i]) continue;
-        const dot = svg("circle");
-        dot.setAttribute("cx", points[i][0]);
-        dot.setAttribute("cy", points[i][1]);
-        dot.setAttribute("r", i === 0 ? "25" : "12");
-        content.append(dot);
-    }
-    element("pose-points").replaceChildren(content);
+let pictureCount = 0;
+
+function showPicture(pose, health) {
+    const picture = element("picture");
+    picture.dataset.old = health !== "Pose current";
+    if (!pose || !changed("pose", pose)) return;
+    // Vision writes a new picture with each report, so ask for it again.
+    pictureCount += 1;
+    const wanted = pictureCount;
+    const next = new Image();
+    next.onload = () => {
+        if (wanted !== pictureCount) return;
+        picture.src = next.src;
+        picture.dataset.count = String(wanted);
+        picture.hidden = false;
+        element("no-picture").hidden = true;
+    };
+    next.src = `/api/camera.jpg?n=${wanted}`;
 }
 
 function entry(list, title, detail, time) {
@@ -130,7 +118,7 @@ function render(state) {
         feedback.textContent = "";
         delete feedback.dataset.incident;
     }
-    drawPose(state.pose?.points || [], state.health);
+    showPicture(state.pose, state.health);
     renderTimeline(state.timeline);
     renderAlerts(state.alerts);
     updateButton();

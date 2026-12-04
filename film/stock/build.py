@@ -6,7 +6,8 @@ Inputs: the clip folders (one per clip id, each with clip.mp4) and the per frame
 that src/vision/tests/t3_stock.py wrote for them. Nothing here changes a result: every posture,
 fall flag, confidence and body point is copied from those files.
 
-  python3 film/stock/build.py reports CLIPS REPORTS     writes film/film-reports.csv and film/film-filler.csv
+  python3 film/stock/build.py reports CLIPS REPORTS     writes film/film-reports.csv, film/film-filler.csv
+                                                        and film/pictures/ (the family page camera pictures)
   python3 film/stock/build.py camera CLIPS REPORTS OUT  writes OUT/0000.png ... for the opening scene
 """
 
@@ -21,6 +22,8 @@ from PIL import Image, ImageDraw, ImageFont
 FILM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(FILM))
 from render import THEME  # noqa: E402  one place for the film colours
+sys.path.insert(0, str(FILM.parent / "src/vision"))
+from camera_picture import picture  # noqa: E402  the same picture vision makes
 STANDING_CLIP = "pexels-6975016"
 FALL_CLIP = "pexels-3700267"
 STANDING_AT = 2.0
@@ -68,12 +71,33 @@ def pick(reports):
     return calm[0], falls[0], lying
 
 
-def write_reports(reports):
+def still(video, ms):
+    data = subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{ms / 1000:.3f}", "-i", str(video),
+         "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
+        check=True, capture_output=True).stdout
+    return Image.open(BytesIO(data))
+
+
+def with_picture(clips, out, row, clip):
+    """Add the family page picture: the clip frame at the report time with the same points."""
+    name = f"picture-{clip}-{row['ms']}.jpg"
+    path = FILM / "pictures" / name
+    if not path.exists():
+        frame = still(clips / clip / "clip.mp4", int(row["ms"]))
+        path.write_bytes(picture(frame, points(row)))
+    return dict(out, picture=name)
+
+
+def write_reports(clips, reports):
     standing, fall, lying = pick(reports)
-    fields = list(report_row(standing, STANDING_CLIP))
-    main = [report_row(standing, STANDING_CLIP), report_row(fall, FALL_CLIP)] * 2
+    (FILM / "pictures").mkdir(exist_ok=True)
+    fields = list(report_row(standing, STANDING_CLIP)) + ["picture"]
+    main = [with_picture(clips, report_row(standing, STANDING_CLIP), standing, STANDING_CLIP),
+            with_picture(clips, report_row(fall, FALL_CLIP), fall, FALL_CLIP)] * 2
     step = max(1, len(lying) // 30)
-    filler = [report_row(row, FALL_CLIP) for row in lying[::step]][:30]
+    filler = [with_picture(clips, report_row(row, FALL_CLIP), row, FALL_CLIP)
+              for row in lying[::step]][:30]
     if len(filler) < 30:
         raise ValueError("Not enough lying reports after the fall")
     for name, table in (("film-reports.csv", main), ("film-filler.csv", filler)):
@@ -171,7 +195,7 @@ def write_camera(clips, reports, out):
 if __name__ == "__main__":
     mode, clips, reports, *rest = sys.argv[1:]
     if mode == "reports" and not rest:
-        write_reports(Path(reports))
+        write_reports(Path(clips), Path(reports))
     elif mode == "camera" and len(rest) == 1:
         write_camera(Path(clips), Path(reports), Path(rest[0]))
     else:

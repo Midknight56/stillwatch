@@ -55,18 +55,16 @@ class FilmTest(unittest.TestCase):
             [55.0, "QNX# "],
         ]
         self.frames = [
-            [0, "phone/0000.png", "Unknown", "", "", "No pose yet", []],
-            [2.2, "phone/0008.png", "Normal", "", "", "Standing",
-             [[480, y, 500, y + 100] for y in range(250, 750, 100)]],
-            [3.5, "phone/0001.png", "Checking", "1", "", "Lying",
-             [[x, 640, x + 100, 660] for x in range(250, 750, 100)]],
-            [10.3, "phone/0009.png", "Checking", "1", "", "Lying", []],
-            [12.7, "phone/0002.png", "Family alert", "1", "", "Lying", []],
-            [19.5, "phone/0003.png", "Checking", "2", "", "Lying", []],
-            [21.8, "phone/0004.png", "Unknown", "", "Your OK was received.", "Lying", []],
-            [34.6, "phone/0005.png", "Checking", "3", "", "Lying", []],
-            [46.8, "phone/0006.png", "Emergency contact alert", "3", "", "Lying", []],
-            [55.5, "phone/0007.png", "Emergency contact alert", "3", "", "Lying", []],
+            [0, "phone/0000.png", "Unknown", "", "", "No pose yet", ""],
+            [2.2, "phone/0008.png", "Normal", "", "", "Standing", "1"],
+            [3.5, "phone/0001.png", "Checking", "1", "", "Lying", "2"],
+            [10.3, "phone/0009.png", "Checking", "1", "", "Lying", "2"],
+            [12.7, "phone/0002.png", "Family alert", "1", "", "Lying", "2"],
+            [19.5, "phone/0003.png", "Checking", "2", "", "Lying", "2"],
+            [21.8, "phone/0004.png", "Unknown", "", "Your OK was received.", "Lying", "2"],
+            [34.6, "phone/0005.png", "Checking", "3", "", "Lying", "2"],
+            [46.8, "phone/0006.png", "Emergency contact alert", "3", "", "Lying", "2"],
+            [55.5, "phone/0007.png", "Emergency contact alert", "3", "", "Lying", "2"],
         ]
         (self.work / "phone").mkdir()
         face = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 26)
@@ -195,7 +193,11 @@ class FilmTest(unittest.TestCase):
         self.assert_rejected("setup.png")
 
     def test_rejects_an_opening_without_a_standing_pose(self):
-        self.frames[1][-1] = []
+        self.frames[1][-1] = ""
+        self.assert_rejected("standing pose before the fall")
+
+    def test_rejects_a_fall_without_a_newer_camera_picture(self):
+        self.frames[1][-1] = "2"
         self.assert_rejected("standing pose before the fall")
 
     def test_rejects_a_recovery_alert_for_a_different_incident(self):

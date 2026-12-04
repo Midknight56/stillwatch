@@ -4,11 +4,13 @@
 
 A row with body point columns (p0x ... p32y, 0 to 1000) sends those points: the film rows are
 copied from real vision results on stock clips (film/stock/build.py). A row without them uses
-the fixed joints below.
+the fixed joints below. A row with a picture column puts that camera picture where the family
+page reads it, just before its report, as vision does.
 """
 
 import csv
 import os
+from pathlib import Path
 import sys
 
 import sw_msgs as wire
@@ -44,6 +46,20 @@ def report(row, sequence, stamp):
     )
 
 
+def show_picture(row, destination=wire.CAMERA_PICTURE):
+    name = row.get("picture")
+    if not name:
+        return
+    here = Path(__file__).resolve().parent
+    # The guest keeps the pictures beside this file; the repository keeps them in pictures/.
+    source = next(path for path in (here / Path(name).name, here / "pictures" / Path(name).name)
+                  if path.is_file())
+    data = source.read_bytes()
+    temporary = f"{destination}.part"
+    Path(temporary).write_bytes(data)
+    os.replace(temporary, destination)
+
+
 def play(path):
     with open(path, newline="") as script, open(wire.FRAME_FIFO, "rb") as frames:
         rows = iter(csv.DictReader(script))
@@ -57,6 +73,7 @@ def play(path):
                 row = next(rows, None)
                 if row is None:
                     raise ValueError("More camera notes than fixture poses")
+                show_picture(row)
                 payload = report(row, sequence, stamp)
                 if os.write(guard, payload) != len(payload):
                     raise OSError("Incomplete pose report")

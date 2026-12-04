@@ -1,10 +1,10 @@
 # Stillwatch vision 0.1
 
-Live input uses the private camera slot. Vision copies the newest matching image under the slot lock. It releases the lock before looking for a body. It writes a 152 byte report with posture, fall, object use, confidence and up to 33 points. No camera image is written to disk. The empty room reference stays on the device.
+Live input uses the private camera slot. Vision copies the newest matching image under the slot lock. It releases the lock before looking for a body. It writes a 152 byte report with posture, fall, object use, confidence and up to 33 points. Vision also writes the family page picture: the newest frame, scaled to 480 pixels on the long side, with the points drawn on it, to `/tmp/stillwatch/camera.jpg` (`--picture` sets the path). Each picture replaces the last. No video is kept. The empty room reference stays on the device.
 
 ## Local setup
 
-Install the packaged pose model. Place `sw-vision.py`, `frame_slot.py`, `crops.py`, `pose_vision.py`, `room.py` and `sw_msgs.py` in the same directory. Start the real camera and guard first. Run:
+Install the packaged pose model. Place `sw-vision.py`, `frame_slot.py`, `crops.py`, `pose_vision.py`, `camera_picture.py`, `room.py` and `sw_msgs.py` in the same directory. Start the real camera and guard first. Run:
 
 ```sh
 python3 -B sw-vision.py --config room-local.json

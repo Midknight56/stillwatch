@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
+import base64
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,9 @@ import sys
 import time
 
 import sw_msgs as wire
+
+# A 16 by 16 test picture standing in for the one vision writes.
+TEST_PICTURE = base64.b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCjRRRWRyH/2Q==")
 
 
 def start(command, name):
@@ -21,7 +25,7 @@ def start(command, name):
 
 def start_web():
     if Path("sw-web.py").exists():
-        start([sys.executable, "-B", "sw-web.py"], "web")
+        start([sys.executable, "-B", "sw-web.py", "--picture", "camera.jpg"], "web")
 
 
 def device(path, mode, payload):
@@ -92,6 +96,8 @@ elif action == "restart":
         raise AssertionError("Stillwatch web service did not exit")
     start_web()
 elif action == "stand":
+    Path("camera.jpg.part").write_bytes(TEST_PICTURE)
+    os.replace("camera.jpg.part", "camera.jpg")
     send_report(78, wire.STANDING, 0)
 elif action == "sit":
     send_report(79, wire.SITTING, 0)

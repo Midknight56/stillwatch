@@ -97,8 +97,8 @@ def page_state(page):
             incident.hidden ? "" : incident.textContent.replace(/^Incident /, ""),
             text("answer-result").textContent,
             text("posture").textContent,
-            [...document.querySelectorAll("#pose line")].map(
-                line => ["x1", "y1", "x2", "y2"].map(name => Number(line.getAttribute(name)))),
+            // The number of the camera picture on screen, or "" before the first one loads.
+            text("picture").hidden ? "" : (text("picture").dataset.count || ""),
         ];
     }""")
 

@@ -74,10 +74,12 @@ h2 { font-size: 1.25rem; line-height: 1.2; }
     border: 1px solid var(--edge);
     border-radius: 10px;
 }
-.pose { max-width: 12rem; aspect-ratio: 1; margin: 0 auto; }
-.pose[data-old="true"] { color: #8f9a90; }
-.pose line, .room polygon, .room polyline { stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.pose circle, .room circle { fill: currentColor; }
+.picture { display: block; max-width: 100%; max-height: 22rem; margin: 0 auto; border-radius: 10px; border: 1px solid var(--edge); }
+.picture[data-old="true"] { opacity: .6; }
+.no-picture { text-align: center; color: var(--muted); padding: 24px 0; }
+.no-picture[hidden] { display: none; }
+.room polygon, .room polyline { stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.room circle { fill: currentColor; }
 figcaption { text-align: center; margin-top: 8px; }
 
 .section-heading { display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }

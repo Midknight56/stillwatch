@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
-"""Read private camera frames and write only local pose reports."""
+"""Read private camera frames, write local pose reports and the family page's camera picture."""
 import argparse
 import csv
 import errno
@@ -12,6 +12,7 @@ POSTURES = {"STANDING": sw.STANDING, "SITTING": sw.SITTING,
             "LYING": sw.LYING, "UNKNOWN": sw.UNKNOWN}
 OBJECTS = {"NO_OBJECT": sw.NO_OBJECT, "CUP": sw.CUP, "PHONE": sw.PHONE, "BOOK": sw.BOOK}
 FRESH_MS = 2000
+PICTURE_MS = 500
 
 
 def scripted(path):
@@ -48,9 +49,12 @@ def close_guard(fd):
             raise
 
 
-def live(config, device):
+def live(config, device, picture_path=sw.CAMERA_PICTURE):
     # Scripted playback needs only the standard library and the record layout.
     from frame_slot import FrameSlot, newest_notes
+    from io import BytesIO
+    from PIL import Image
+    from camera_picture import picture, store
     from pose_vision import PoseVision, pack_report
 
     with PoseVision(config) as vision, open(sw.FRAME_FIFO, "rb", buffering=0) as frames:
@@ -58,6 +62,7 @@ def live(config, device):
             guard = sw.open_device(device, os.O_WRONLY)
             try:
                 previous = (-1, -1)
+                pictured = -PICTURE_MS
                 for note in newest_notes(frames.fileno()):
                     _, _, _, seq, stamp, _, width, height = sw.FRAME_RECORD.unpack(note)
                     if (stamp, seq) <= previous:
@@ -70,6 +75,15 @@ def live(config, device):
                     previous = (stamp, seq)
                     observed = vision.observe(jpeg, (width, height), stamp)
                     report = pack_report(seq, stamp, observed)
+                    # The family page shows this frame and the points vision found on it.
+                    points = getattr(observed, "points", None)
+                    if picture_path and points and (
+                            getattr(observed, "fall", False) or stamp - pictured >= PICTURE_MS):
+                        try:
+                            store(picture(Image.open(BytesIO(jpeg)), points), picture_path)
+                            pictured = stamp
+                        except (OSError, ValueError):
+                            pass  # A missing picture never holds up a pose report.
                     if device != sw.DEVICE or fresh(stamp):
                         if guard is None:
                             guard = sw.open_device(device, os.O_WRONLY)
@@ -99,11 +113,12 @@ def main():
     mode.add_argument("script", nargs="?", help="scripted playback CSV")
     mode.add_argument("--config", help="local room setup JSON")
     parser.add_argument("--report-device", default=sw.DEVICE, help="local pose report destination")
+    parser.add_argument("--picture", default=sw.CAMERA_PICTURE, help="family page camera picture file")
     args = parser.parse_args()
     if args.script:
         scripted(args.script)
     else:
-        live(args.config, args.report_device)
+        live(args.config, args.report_device, args.picture)
 
 
 if __name__ == "__main__":

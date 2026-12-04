@@ -16,6 +16,8 @@ NONE, FINE, HELP, ACK = range(4)
 DEVICE = "/dev/stillwatch"
 ALERT_DEVICE = "/dev/stillwatch-alert"
 FRAME_FIFO = "/tmp/stillwatch/frame-ready"
+# The newest camera picture with its body points, for the family page.
+CAMERA_PICTURE = "/tmp/stillwatch/camera.jpg"
 FRAME_SHM = "/sw-frame"
 FRAME_LOCK = "/sw-frame-lock"
 FRAME_CAPACITY = 2 * 1024 * 1024

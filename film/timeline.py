@@ -131,21 +131,18 @@ def read_phone(path):
     events = read_events(path, 7, 5)
     frames = []
     seen = set()
-    for second, name, phase, incident, feedback, posture, bones in events:
+    for second, name, phase, incident, feedback, posture, picture in events:
         image_path = path.parent / name
         if (not re.fullmatch(r"phone/[0-9]{4}\.png", name) or name in seen
                 or not re.fullmatch(r"[0-9]{0,20}", incident)
                 or UNWANTED.search(f"{phase} {feedback} {posture}")
-                or not isinstance(bones, list) or len(bones) > 18
-                or any(not isinstance(line, list) or len(line) != 4
-                       or any(type(point) is not int or not 0 <= point <= 1000 for point in line)
-                       for line in bones)):
+                or not isinstance(picture, str) or not re.fullmatch(r"[0-9]{0,9}", picture)):
             raise ValueError("Invalid phone frame")
         with Image.open(image_path) as image:
             if image.format != "PNG" or image.size != PHONE_SIZE:
                 raise ValueError("Unexpected phone image format")
         seen.add(name)
-        frames.append((second, image_path, phase, incident, feedback, posture, bones))
+        frames.append((second, image_path, phase, incident, feedback, posture, picture))
     return frames
 
 
@@ -230,9 +227,10 @@ def proof_times(events, phone, *, spoken=False):
         raise ValueError("Show the guard recovery between 10 and 18 seconds")
     arrival = phone_match(phone, "Family alert", incident, alert - 0.5, RECOVERY_END,
                           "Show the phone alert in the recovery scene")
-    first_pose = next((second for second, _, label, live_id, _, posture, bones in phone
-                       if checking - 0.5 <= second < RECOVERY_START and label == "Checking"
-                       and live_id == incident and posture == "Lying" and len(bones) >= 5), None)
+    fall_picture = next(((second, picture) for second, _, label, live_id, _, posture, picture in phone
+                         if checking - 0.5 <= second < RECOVERY_START and label == "Checking"
+                         and live_id == incident and posture == "Lying" and picture), None)
+    first_pose = fall_picture and fall_picture[0]
     if first_pose is None:
         raise ValueError("Show the live fall pose and phone check before the alert")
     phone_match(phone, "Checking", incident, reload_at, arrival,
@@ -240,8 +238,10 @@ def proof_times(events, phone, *, spoken=False):
     if any((label, live_id) != ("Checking", incident)
            for second, _, label, live_id, *_ in phone if first_pose <= second < arrival):
         raise ValueError("Keep the phone check through the guard restart for the same incident")
-    if not any(second < first_pose and posture == "Standing" and len(bones) >= 5
-               for second, _, _, _, _, posture, bones in phone):
+    # The phone must show a camera picture of the person standing, then a newer one of the fall.
+    if not any(second < first_pose and posture == "Standing" and picture
+               and int(picture) < int(fall_picture[1])
+               for second, _, _, _, _, posture, picture in phone):
         raise ValueError("Show the standing pose before the fall")
     terminal.line(f"Local alert acknowledged: incident {incident}", "Show the local alert acknowledgement")
     second, (ok_id,) = terminal.line(r"state ([1-9]\d*) CHECKING", "Show the next check")
