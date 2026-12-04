@@ -84,6 +84,7 @@ function renderTimeline(rows) {
     for (const row of rows) {
         const label = row.posture ? `${row.state} · ${row.posture}` : row.state;
         entry(list, label, row.incident === "0" ? "" : `Incident ${row.incident}`, row.time);
+        list.lastChild.dataset.tone = row.state.endsWith("alert") ? "alert" : row.state === "Checking" ? "check" : "";
     }
     if (!rows.length) entry(list, "No observations for this day.");
     element("timeline").replaceChildren(list);
@@ -113,6 +114,9 @@ function render(state) {
     element("health").dataset.health = healthStyles[health] || "waiting";
     updateText(element("phase"), state.state);
     element("phase").dataset.active = state.incident !== "0";
+    // The status card takes its colour from the guard state: calm, checking or alert.
+    element("live").dataset.tone = state.state.endsWith("alert") ? "alert"
+        : state.state === "Checking" ? "check" : state.state === "Normal" ? "well" : "waiting";
     element("incident").hidden = state.incident === "0";
     updateText(element("incident"), `Incident ${state.incident}`);
     updateText(element("posture"), state.pose?.posture || "No pose yet");
