@@ -13,7 +13,7 @@ import tempfile
 from PIL import Image, ImageChops, ImageStat
 
 from render import POSE_AT, POSE_SIZE, camera_frame, extract_frame, pose_panel
-from timeline import FPS, PHONE_AT, PHONE_SIZE, SETUP_AT, SETUP_PANEL_SIZE, SIZE, SPOKEN_SCENE, UNWANTED, load
+from timeline import FPS, OUTPUT_SIZE, PHONE_AT, PHONE_SIZE, SETUP_AT, SETUP_PANEL_SIZE, SIZE, SPOKEN_SCENE, UNWANTED, load
 
 
 def decoded(path):
@@ -92,7 +92,7 @@ def check(capture, captions, output):
     if [stream["codec_type"] for stream in streams] != ["video", "audio"]:
         raise ValueError("The film must contain one video and one guest audio stream")
     video = streams[0]
-    if ((video["width"], video["height"]) != SIZE or video["avg_frame_rate"] != f"{FPS}/1"
+    if ((video["width"], video["height"]) != OUTPUT_SIZE or video["avg_frame_rate"] != f"{FPS}/1"
             or int(video["nb_frames"]) != plan.captions[-1].end * FPS // 1000):
         raise ValueError("The film size, rate or length differs from the plan")
     check_audio(movie, plan)
@@ -125,6 +125,10 @@ def check(capture, captions, output):
             saved = decoded(output / f"{name}.png")
             if saved.size != image.size or ImageChops.difference(image, saved).getbbox():
                 raise ValueError(f"{name} differs from the film")
+            if image.size != OUTPUT_SIZE:
+                raise ValueError(f"{name} is not {OUTPUT_SIZE[0]}x{OUTPUT_SIZE[1]}")
+            # Panels are drawn at SIZE, so compare them at that size.
+            image = image.resize(SIZE, Image.Resampling.LANCZOS)
             if name == "06-gate":
                 require(image, ("STILLWATCH RELEASE CHECKS", "T6 STOCK IMAGE", "T6 SECURE IMAGE",
                                 "600 OF 600", "T8 UNDER VISION LOAD", "QEMU TEST MACHINES"), name)

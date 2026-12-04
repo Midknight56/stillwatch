@@ -11,7 +11,7 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from timeline import FPS, PHONE_AT, SETUP_AT, SETUP_PANEL_SIZE, SIZE, load
+from timeline import FPS, OUTPUT_SIZE, PHONE_AT, SETUP_AT, SETUP_PANEL_SIZE, SIZE, load
 
 
 POSE_AT = (24, 346)
@@ -175,6 +175,7 @@ def encode(movie, track, plan, take):
     with subprocess.Popen(
         ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
          "-s", f"{SIZE[0]}x{SIZE[1]}", "-r", str(FPS), "-i", "-", "-i", track,
+         "-vf", f"scale={OUTPUT_SIZE[0]}:{OUTPUT_SIZE[1]}:flags=lanczos",
          "-c:v", "libx264", "-threads", "2", "-preset", "fast", "-crf", "16",
          "-c:a", "aac", "-b:a", "160k", "-pix_fmt", "yuv420p", "-movflags", "+faststart", movie],
         stdin=subprocess.PIPE,

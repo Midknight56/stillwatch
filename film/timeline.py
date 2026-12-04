@@ -16,6 +16,8 @@ from sound import Question, first_question, recorded_reply
 
 FPS = 20
 SIZE = (1280, 720)
+# The film is drawn at SIZE and scaled up to OUTPUT_SIZE when it is encoded.
+OUTPUT_SIZE = (1920, 1080)
 PHONE_AT = (824, 56)
 SETUP_PANEL_SIZE = (round(SETUP_SIZE[0] * PHONE_SIZE[1] / SETUP_SIZE[1]), PHONE_SIZE[1])
 SETUP_AT = ((SIZE[0] - SETUP_PANEL_SIZE[0]) // 2, PHONE_AT[1])
