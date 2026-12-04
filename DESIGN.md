@@ -13,7 +13,7 @@ Stillwatch watches for a possible fall at home. A local guard asks the person fi
 | `sw-notify` | Read alerts. Deliver the selected level. Return a family acknowledgement. | Deny | Allow relay access |
 | `sw-web` | Show the newest camera picture, timeline, setup and alert history. Accept an OK button. | Deny the frame area. Read the picture file vision writes. | Allow family page access |
 
-Camera input brings pictures in. The camera part needs this exception to receive its local stream. The family page sends one picture out: the newest frame vision read, scaled to 480 pixels on the long side, with the body points vision found drawn on it. Vision writes it to `/tmp/stillwatch/camera.jpg` at most twice a second and on every fall, and each picture replaces the last. Only camera and vision share the private frame area. The web part reads only the picture file. Floor, bed and sofa setup uses local coordinates. Any still picture used for setup stays on the local camera side. The family page can draw zones over a diagram.
+Camera input brings pictures in. The camera part needs this exception to receive its local stream. The family page sends one picture out: a square cut around the body from the newest frame vision read, 360 pixels wide, with the body points vision found drawn on it. Vision writes it to `/tmp/stillwatch/camera.jpg` at most twice a second and on every fall, and each picture replaces the last. Only camera and vision share the private frame area. The web part reads only the picture file. Floor, bed and sofa setup uses local coordinates. Any still picture used for setup stays on the local camera side. The family page can draw zones over a diagram.
 
 ## Local records
 

@@ -9,7 +9,7 @@ The family view receives the newest camera picture, with the body points vision 
 | Home camera stream | Camera reader to private frame memory to local vision | One current frame in memory. No video file. |
 | Microphone samples | Local voice recognizer | An answer code for the open incident. No speech recording. |
 | Pose and state | Local guard to family view | State history and body points. |
-| Camera picture | Vision to family view | One picture, 480 pixels on the long side, replaced at most twice a second and on a fall. No video and no picture history. |
+| Camera picture | Vision to family view | One picture, a 360 pixel square around the body, replaced at most twice a second and on a fall. No video and no picture history. |
 | Alert | Local guard to notify to chosen contact | Incident, level and delivery state. No image attachment. |
 
 A home may use a camera on its own network. The camera reader receives from that source. It must be limited to the configured local camera. The parts serving the family page and relay have no reason to read the frame area. The family page reads only the picture file vision writes.

@@ -1,6 +1,6 @@
 # Stillwatch vision 0.1
 
-Live input uses the private camera slot. Vision copies the newest matching image under the slot lock. It releases the lock before looking for a body. It writes a 152 byte report with posture, fall, object use, confidence and up to 33 points. Vision also writes the family page picture: the newest frame, scaled to 480 pixels on the long side, with the points drawn on it, to `/tmp/stillwatch/camera.jpg` (`--picture` sets the path). Each picture replaces the last. No video is kept. The empty room reference stays on the device.
+Live input uses the private camera slot. Vision copies the newest matching image under the slot lock. It releases the lock before looking for a body. It writes a 152 byte report with posture, fall, object use, confidence and up to 33 points. Vision also writes the family page picture: a 360 pixel square around the body from the newest frame, with the points drawn on it, to `/tmp/stillwatch/camera.jpg` (`--picture` sets the path). Each picture replaces the last. No video is kept. The empty room reference stays on the device.
 
 ## Local setup
 
