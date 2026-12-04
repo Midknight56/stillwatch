@@ -99,11 +99,11 @@ def check_family(browser):
 
     guest("fall")
     expect(page.locator("#phase")).to_have_text("Checking")
-    expect(page.locator("#health")).to_have_text("Camera paused")
+    expect(page.locator("#health")).to_have_text("No new camera picture")
     expect(page.locator("#health")).to_have_attribute("data-health", "waiting")
     guest("help")
     expect(page.locator("#phase")).to_have_text("Family alert")
-    expect(page.locator("#health")).to_have_text("Camera paused")
+    expect(page.locator("#health")).to_have_text("No new camera picture")
     expect(page.locator("#health")).to_have_attribute("data-health", "waiting")
     expect(page.locator("#alerts")).to_contain_text("Family alert")
     expect(page.locator("#answer-result")).to_have_text("")

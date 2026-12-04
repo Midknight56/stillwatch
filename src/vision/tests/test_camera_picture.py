@@ -37,6 +37,8 @@ class CameraPictureTest(unittest.TestCase):
             store(b"second", str(path))
             self.assertEqual(path.read_bytes(), b"second")
             self.assertEqual(sorted(p.name for p in Path(folder).iterdir()), ["camera.jpg"])
+            # Only the owner (the web user on the device) may read the picture.
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
 
 if __name__ == "__main__":

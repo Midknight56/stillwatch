@@ -52,8 +52,6 @@ def close_guard(fd):
 def live(config, device, picture_path=sw.CAMERA_PICTURE):
     # Scripted playback needs only the standard library and the record layout.
     from frame_slot import FrameSlot, newest_notes
-    from io import BytesIO
-    from PIL import Image
     from camera_picture import picture, store
     from pose_vision import PoseVision, pack_report
 
@@ -80,7 +78,7 @@ def live(config, device, picture_path=sw.CAMERA_PICTURE):
                     if picture_path and points and (
                             getattr(observed, "fall", False) or stamp - pictured >= PICTURE_MS):
                         try:
-                            store(picture(Image.open(BytesIO(jpeg)), points), picture_path)
+                            store(picture(bytes(jpeg), points), picture_path, sw.PICTURE_OWNER)
                             pictured = stamp
                         except (OSError, ValueError):
                             pass  # A missing picture never holds up a pose report.

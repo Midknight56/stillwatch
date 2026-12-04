@@ -148,7 +148,8 @@ def monitored_guard():
 def recover_guard(original):
     _, incident, deadline, _ = original
     old = wait_for(monitored_guard, "The launch monitor did not list the guard", 1)
-    require(state() == original, "The guard kill requires an open check")
+    # The snapshot time moves with each accepted report; the incident, deadline and state must not.
+    require(state()[1:] == original[1:], "The guard kill requires an open check")
     os.kill(old, signal.SIGKILL)
     print(f"Guard killed with SIGKILL: PID {old}")
 
@@ -160,15 +161,17 @@ def recover_guard(original):
                    max(0, (deadline - now_ms()) / 1000))
     mark(REPAIR_LINE, "monitor.out")
     print(f"Launch monitor restarted guard: PID {new}")
-    require(state() == original, "The guard journal did not restore the open check and deadline")
+    require(state()[1:] == original[1:], "The guard journal did not restore the open check and deadline")
     print(f"Guard reloaded journal: incident {incident}")
     countdown(incident, deadline)
 
 
 def camera(cleanup, script="film-reports.csv"):
     camera_process = launch(cleanup, "camera", "./sw-camera")
+    # The spoken scene sends its own frames; the other scenes keep reporting after a fall.
+    after_fall = [] if script != "film-reports.csv" else ["film-filler.csv"]
     vision = launch(cleanup, "vision", "./sw-local", sys.executable, "-Bu",
-                    "fixture.py", script)
+                    "fixture.py", script, *after_fall)
     return camera_process, vision
 
 

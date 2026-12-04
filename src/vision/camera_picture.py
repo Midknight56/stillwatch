@@ -4,7 +4,6 @@
 from io import BytesIO
 import os
 
-from PIL import Image, ImageDraw
 
 SIDE = 360
 MARGIN = 1.4
@@ -29,6 +28,11 @@ def body_square(points, width, height):
 
 def picture(image, points):
     """Return JPEG bytes: a square around the body, SIDE pixels wide, with points (0 to 1) drawn."""
+    # PIL loads here, so store() and the pose fixture work without it.
+    from PIL import Image, ImageDraw
+
+    if isinstance(image, (bytes, bytearray, memoryview)):
+        image = Image.open(BytesIO(image))
     image = image.convert("RGB")
     width, height = image.size
     left, top, side = body_square(points, width, height)
@@ -49,11 +53,16 @@ def picture(image, points):
     return out.getvalue()
 
 
-def store(data, path):
-    """Replace the picture at path in one step, so the page never reads half a file."""
+def store(data, path, owner=None):
+    """Replace the picture at path in one step, so the page never reads half a file.
+
+    On the device the file goes to owner (the web user) with mode 0600, so only web reads it.
+    """
     temporary = f"{path}.part"
-    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o640)
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     try:
+        if owner and os.geteuid() == 0:
+            os.fchown(fd, *owner)
         if os.write(fd, data) != len(data):
             raise OSError("incomplete camera picture")
     finally:

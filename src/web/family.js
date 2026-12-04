@@ -4,7 +4,8 @@
 "use strict";
 
 const element = (id) => document.getElementById(id);
-const healthStyles = {"Pose current": "good", "Pose unclear": "caution", "Last pose is old": "caution"};
+let fallIncident = null;
+const healthStyles = {"Pose current": "good", "Pose unclear": "caution", "Last pose is old": "caution", "No new camera picture": "waiting"};
 const day = element("day");
 const button = element("ok");
 let current;
@@ -97,7 +98,7 @@ function updateButton() {
 function render(state) {
     current = state;
     const health = state.incident !== "0" && state.health === "Last pose is old"
-        ? "Camera paused" : state.health;
+        ? "No new camera picture" : state.health;
     updateText(element("health"), health);
     element("health").dataset.health = healthStyles[health] || "waiting";
     updateText(element("phase"), state.state);
@@ -110,7 +111,9 @@ function render(state) {
     updateText(element("posture"), state.pose?.posture || "No pose yet");
     element("object-details").hidden = !state.pose?.object;
     updateText(element("object"), state.pose?.object || "");
-    element("fall").hidden = !state.pose?.fall;
+    // Vision marks only the frame of the fall. Keep the line while that incident is open.
+    if (state.pose?.fall && state.incident !== "0") fallIncident = state.incident;
+    element("fall").hidden = !(state.pose?.fall || (state.incident !== "0" && fallIncident === state.incident));
     if (!chosenDay) day.value = state.day;
     const feedback = element("answer-result");
     if (feedback.dataset.incident && state.incident !== "0" && feedback.dataset.incident !== state.incident) {

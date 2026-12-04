@@ -38,6 +38,10 @@ class DemoGuard:
             function.restype = None
         with (ROOT / "film/film-reports.csv").open(newline="") as source:
             self.standing, self.lying, *_ = csv.DictReader(source)
+        # Real lying results from the frames after the fall, sent as live vision would.
+        with (ROOT / "film/film-filler.csv").open(newline="") as source:
+            self.after_fall = list(csv.DictReader(source))
+        self.last_report = 0
         self.start = now_ms()
         self.last_standing = self.start - 1000
         self.sequence = 0
@@ -54,6 +58,10 @@ class DemoGuard:
         elif not self.fell:
             row = self.lying
             self.fell = True
+            self.last_report = now
+        elif now >= self.last_report + 500:
+            row = self.after_fall[self.sequence % len(self.after_fall)]
+            self.last_report = now
         if row:
             self.sequence += 1
             fixture.show_picture(row, self.picture)

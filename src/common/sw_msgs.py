@@ -17,7 +17,9 @@ DEVICE = "/dev/stillwatch"
 ALERT_DEVICE = "/dev/stillwatch-alert"
 FRAME_FIFO = "/tmp/stillwatch/frame-ready"
 # The newest camera picture with its body points, for the family page.
-CAMERA_PICTURE = "/tmp/stillwatch/camera.jpg"
+# Vision owns the folder and writes the picture; each picture then belongs to the web user, who alone reads it.
+CAMERA_PICTURE = "/tmp/stillwatch/run/picture/camera.jpg"
+PICTURE_OWNER = (7103, 7102)
 FRAME_SHM = "/sw-frame"
 FRAME_LOCK = "/sw-frame-lock"
 FRAME_CAPACITY = 2 * 1024 * 1024

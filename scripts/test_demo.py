@@ -37,12 +37,13 @@ class DemoTest(unittest.TestCase):
                     self.assertIn(b"Stillwatch", response.read())
                 states = set()
                 pictured = False
+                fell = False
                 while time.monotonic() < deadline:
                     with urlopen(url + "api/state", timeout=2) as response:
                         snapshot = json.load(response)
                     states.add(snapshot["state"])
                     if snapshot["state"] == "Checking":
-                        self.assertTrue(snapshot["pose"]["fall"])
+                        fell = fell or snapshot["pose"]["fall"]
                         self.assertGreater(sum(point is not None for point in snapshot["pose"]["points"]), 4)
                         # The family page shows the camera picture that came with the fall report.
                         with urlopen(url + "api/camera.jpg", timeout=2) as response:
@@ -54,6 +55,7 @@ class DemoTest(unittest.TestCase):
                     time.sleep(0.15)
                 self.assertLessEqual({"Normal", "Checking", "Family alert"}, states)
                 self.assertTrue(pictured, "the fall report brought no camera picture")
+                self.assertTrue(fell, "no fall report was seen during the check")
             finally:
                 if demo.poll() is None:
                     os.killpg(demo.pid, signal.SIGINT)

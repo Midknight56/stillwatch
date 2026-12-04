@@ -55,6 +55,7 @@ allow sw_camera self:ability {
 
 allow sw_vision self:ability {
     iofunc/read
+    iofunc/chown
     channel_connect:sw_guard,pipe_t__run
 };
 

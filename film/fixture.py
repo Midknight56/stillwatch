@@ -6,12 +6,18 @@ A row with body point columns (p0x ... p32y, 0 to 1000) sends those points: the 
 copied from real vision results on stock clips (film/stock/build.py). A row without them uses
 the fixed joints below. A row with a picture column puts that camera picture where the family
 page reads it, just before its report, as vision does.
+
+Live vision reports on every frame. After a fall the fixture does the same: every half second it
+sends the next lying report from the after fall file (real results from the frames after the fall)
+until the next camera note.
 """
 
 import csv
 import os
 from pathlib import Path
 import sys
+import threading
+import time
 
 import sw_msgs as wire
 
@@ -55,15 +61,49 @@ def show_picture(row, destination=wire.CAMERA_PICTURE):
     source = next(path for path in (here / Path(name).name, here / "pictures" / Path(name).name)
                   if path.is_file())
     data = source.read_bytes()
+    Path(destination).parent.mkdir(parents=True, exist_ok=True)
     temporary = f"{destination}.part"
     Path(temporary).write_bytes(data)
     os.replace(temporary, destination)
 
 
-def play(path):
+AFTER_FALL_MS = 500
+
+
+class AfterFall:
+    """Send real lying reports after a fall, as live vision would, until the next camera note."""
+
+    def __init__(self, guard, path):
+        with open(path, newline="") as source:
+            self.rows = list(csv.DictReader(source))
+        self.guard, self.lock = guard, threading.Lock()
+        self.running = threading.Event()
+        self.sequence = 0
+        self.index = 0
+        threading.Thread(target=self.loop, daemon=True).start()
+
+    def send(self, row, sequence, stamp):
+        with self.lock:
+            self.sequence = max(self.sequence, sequence)
+            show_picture(row)
+            payload = report(row, sequence, stamp)
+            if os.write(self.guard, payload) != len(payload):
+                raise OSError("Incomplete pose report")
+
+    def loop(self):
+        while True:
+            time.sleep(AFTER_FALL_MS / 1000)
+            if self.running.is_set() and self.rows:
+                row = self.rows[self.index % len(self.rows)]
+                self.index += 1
+                self.send(row, self.sequence + 1, time.monotonic_ns() // 1_000_000)
+
+
+def play(path, after_fall=None):
     with open(path, newline="") as script, open(wire.FRAME_FIFO, "rb") as frames:
         rows = iter(csv.DictReader(script))
         guard = wire.open_device(wire.DEVICE, os.O_WRONLY)
+        follow = AfterFall(guard, after_fall) if after_fall else None
         try:
             while note := frames.read(wire.FRAME_RECORD.size):
                 size, kind, version, sequence, stamp, length, width, height = wire.FRAME_RECORD.unpack(note)
@@ -73,6 +113,12 @@ def play(path):
                 row = next(rows, None)
                 if row is None:
                     raise ValueError("More camera notes than fixture poses")
+                if follow:
+                    follow.running.clear()
+                    follow.send(row, sequence, stamp)
+                    if row["posture"] == "LYING" and row["fall"] == "1":
+                        follow.running.set()
+                    continue
                 show_picture(row)
                 payload = report(row, sequence, stamp)
                 if os.write(guard, payload) != len(payload):
@@ -82,4 +128,4 @@ def play(path):
 
 
 if __name__ == "__main__":
-    play(sys.argv[1])
+    play(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

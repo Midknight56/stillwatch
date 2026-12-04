@@ -30,6 +30,10 @@ chmod 710 run/guard
 mkdir -p run/web
 chown 7103:7102 run/web
 chmod 710 run/web
+# Vision (root) writes the family picture here and gives each one to the web user, mode 0600.
+mkdir -p run/picture
+chown 0:0 run/picture
+chmod 711 run/picture
 if [ ! -f run/web/room-local.json ]; then
     cp room-local.json run/web/room-local.json
 fi

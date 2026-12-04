@@ -205,7 +205,7 @@ def main():
     parser.add_argument("--port", type=int, default=8080, help="Family loopback port")
     parser.add_argument("--setup-port", type=int, default=8081, help="Setup loopback port")
     parser.add_argument("--family-origin", help="Exact HTTPS origin for a private family proxy")
-    parser.add_argument("--picture", type=Path, default=Path("/tmp/stillwatch/camera.jpg"),
+    parser.add_argument("--picture", type=Path, default=Path("/tmp/stillwatch/run/picture/camera.jpg"),
                         help="Camera picture file written by vision")
     args = parser.parse_args()
     if args.family_origin:

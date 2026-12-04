@@ -79,6 +79,20 @@ if role:
         path = Path("/tmp", f"t6-{role}", name)
         path.write_text(f"{os.getpid()} {status}\n", encoding="ascii")
     if role == "vision":
+        status = probes.result(probes.picture_write)
+        Path("/tmp/t6-vision/picture-write").write_text(f"{os.getpid()} {status}\n", encoding="ascii")
+    if role == "web":
+        def read_picture():
+            # Vision may start after web; wait for its picture.
+            status = probes.result(probes.picture_read)
+            for _ in range(400):
+                if status != probes.errno.ENOENT:
+                    break
+                time.sleep(0.05)
+                status = probes.result(probes.picture_read)
+            Path("/tmp/t6-web/picture-read").write_text(f"{os.getpid()} {status}\n", encoding="ascii")
+        threading.Thread(target=read_picture, daemon=True).start()
+    if role == "vision":
         if Path("/tmp/t6-pose-fixture").is_file():
             use_pose_fixture()
         threading.Thread(target=hold_frame, daemon=True).start()

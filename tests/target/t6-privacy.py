@@ -19,6 +19,9 @@ DENIED = {errno.EACCES, errno.EPERM}
 ROOT = Path("/tmp/stillwatch")
 MONITOR = "/dev/slm-stillwatch"
 ROOM = ROOT / "run/web/room-local.json"
+PICTURE = Path(wire.CAMERA_PICTURE)
+# The smallest JPEG start and end marks: enough to prove the file moves, with no camera pixels.
+TEST_PICTURE = b"\xff\xd8\xff\xd9"
 
 
 def frame():
@@ -54,6 +57,18 @@ def tcp():
 
 def open_room(flags):
     os.close(os.open(ROOM, flags))
+
+
+def picture_write():
+    # The real vision code that writes the family page picture.
+    from camera_picture import store
+    store(TEST_PICTURE, str(PICTURE), wire.PICTURE_OWNER)
+
+
+def picture_read():
+    with open(PICTURE, "rb") as picture:
+        if picture.read(2) != b"\xff\xd8":
+            raise OSError(errno.EIO, "not a camera picture")
 
 
 def wait_for(read, message, seconds=12):
@@ -120,6 +135,13 @@ def check():
     actual("vision", "tcp", DENIED)
     actual("vision", "frame", {0})
     print("PASS vision process reads the frame area and cannot open a socket")
+    actual("vision", "picture-write", {0})
+    if (ROOT / "sw-web").is_file():
+        actual("web", "picture-read", {0})
+        print("PASS vision process writes the family picture and the web process reads it")
+    assert role(mode, "notify", "7102:7102", "picture-read") in DENIED
+    assert role(mode, "camera", "7101:7101", "picture-read") in DENIED
+    print("PASS notify and camera roles denied the family picture")
     actual("voice", "tcp", DENIED)
     actual("voice", "frame", DENIED)
     print("PASS voice process denied the camera slot and network")
@@ -135,7 +157,7 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         check()
     else:
-        print(result({"frame": frame, "tcp": tcp,
+        print(result({"frame": frame, "tcp": tcp, "picture-read": picture_read,
                       "room-read": lambda: open_room(os.O_RDONLY),
                       "room-write": lambda: open_room(os.O_WRONLY),
                       "room-list": lambda: os.listdir(ROOM.parent),
