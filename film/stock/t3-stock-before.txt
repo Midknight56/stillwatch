@@ -1,0 +1,12 @@
+T3 stock clips (held out). Room background: median of 15 frames. No furniture zones.
+Sample rate: 15 frames per second, 640 pixels wide. Fall window: labelled start to end plus one second.
+pexels-3700267 Fall: missed; fall reports at ms none; body posture found 0/310 frames, lying 0
+pexels-6892453 ADL: quiet; fall reports at ms none; body posture found 0/335 frames, lying 0
+pexels-6975016 ADL: quiet; fall reports at ms none; body posture found 380/380 frames, lying 0
+pexels-5708836 ADL: quiet; fall reports at ms none; body posture found 149/238 frames, lying 13
+pexels-6817202 ADL: quiet; fall reports at ms none; body posture found 0/345 frames, lying 0
+pexels-7522221 ADL: quiet; fall reports at ms none; body posture found 15/139 frames, lying 0
+pexels-7694274 ADL: quiet; fall reports at ms none; body posture found 0/506 frames, lying 0
+pexels-6627880 Floor: no alert; fall reports at ms none; body posture found 23/134 frames, lying 22
+pexels-6024735 Floor: no alert; fall reports at ms none; body posture found 31/43 frames, lying 31
+Stock falls found 0/1, false alarms 0/6

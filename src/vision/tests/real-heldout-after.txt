@@ -1,0 +1,1137 @@
+T3 real clips
+Source: GMDCSA24, MIT licence
+https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos
+Sample rate: 15 frames per second. Pose and report code: same as T3.
+Runtime: Ubuntu host with MediaPipe 0.10.21 and the Full pose model.
+Frames are 640 pixels wide with the source aspect ratio.
+This run checks saved clips outside the target guest.
+Room setup SHA256: 9d500b371016cd8f93902d8cadf51f16b8ad7f7b880b7ca8279156848313a48d
+Fall window: labelled start through labelled end plus one second, inclusive.
+Dim light: Night or lights off in the source. Partly hidden: source description.
+Posture counts clear standing, walking, sitting and sleeping labels outside fall spans.
+Walking counts as standing. Sleeping counts as lying. Unknown counts as incorrect.
+Missing, invalid and conflicting posture labels are skipped. There are no object settings.
+Camera pitch defaults to zero. Furniture zones are estimates from the room views.
+A fall clip without a time span stays in the total and has no hit assigned.
+
+Subject 3 red rug second daytime set: no empty frame found. Background estimated from 7 samples.
+Subject 3 red rug second night set: no empty frame found. Background estimated from 7 samples.
+Subject 3 red rug second night set standard frame: no empty frame found. Background estimated from 6 samples.
+Subject 3 striped rug second set: no empty frame found. Background estimated from 7 samples.
+Subject 4 dark room through doorway: empty frame from Fall/04.mp4 at 0.4 s
+Subject 4 dark room standard frame: empty frame from Fall/03.mp4 at 0 s
+Subject 4 lit room through doorway: empty frame from Fall/16.mp4 at 0.2 s
+Subject 4 lit room with chair: no empty frame found. Background estimated from 5 samples.
+Subject 4 lit room standard frame: no empty frame found. Background estimated from 6 samples.
+
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.257203 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.256518 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.258494 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.260033 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.273147 1596918 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.274287 1596932 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.274909 1596945 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.278077 1596917 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+I0000 00:00:1796395639.281042 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.281099 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.282004 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.INFO: INFO: libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+
+Created TensorFlow Lite XNNPACK delegate for CPU.Created TensorFlow Lite XNNPACK delegate for CPU.I0000 00:00:1796395639.297414 1597205 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.284937 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+
+I0000 00:00:1796395639.287001 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+
+I0000 00:00:1796395639.299842 1597206 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.295584 1597204 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.306116 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.307184 1597240 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.310066 1597243 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.314825 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.315315 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.319849 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.318674 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.321180 1597365 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.319923 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.320852 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.322269 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.330754 1597551 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.331477 1597562 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.333319 1597569 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.336375 1596549 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.339099 1597577 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.342201 1597594 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.344685 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.346669 1597617 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.347466 1597621 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+I0000 00:00:1796395639.357477 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.I0000 00:00:1796395639.364520 1597737 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.364805 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+
+W0000 00:00:1796395639.366322 1596572 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.367887 1596494 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.364709 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395639.378014 1596486 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.382359 1597051 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.382367 1597771 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+I0000 00:00:1796395639.387967 1597772 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.392849 1597000 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.394947 1597056 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.396635 1597106 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+I0000 00:00:1796395639.398869 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.398826 1597793 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.406054 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395639.406915 1596565 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.407646 1597210 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.418142 1596606 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+I0000 00:00:1796395639.425410 1597870 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.427026 1597242 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.433662 1597879 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.441350 1597260 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.442554 1597308 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.447678 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395639.452391 1596494 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+W0000 00:00:1796395639.469671 1597063 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.470153 1596513 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.470444 1597572 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.471901 1597906 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.471064 1596970 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.473423 1596925 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.477631 1597032 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.479363 1596601 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.487873 1597089 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.492175 1597626 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.492985 1597127 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.496388 1597351 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.503657 1597223 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.505816 1596947 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.513837 1597685 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.517253 1597775 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.537995 1597271 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.538174 1597273 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.540432 1596633 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.539258 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.543508 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.544924 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+W0000 00:00:1796395639.560985 1597327 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.561130 1597673 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.572877 1598135 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.574281 1598136 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.574471 1598137 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.580536 1597001 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796395639.585248 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1796395639.585371 1596925 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+INFO: I0000 00:00:1796395639.583846 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.588190 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395639.588976 1597593 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1796395639.593142 1597359 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.587956 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.W0000 00:00:1796395639.599015 1597872 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+
+W0000 00:00:1796395639.602474 1597661 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.607412 1598299 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.609592 1597815 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.611951 1597706 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.613081 1597790 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.618487 1596967 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.619769 1598332 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.620173 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.623360 1598333 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.626489 1598334 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.630245 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.636945 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395639.637967 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1796395639.644905 1597716 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.647028 1598431 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.659388 1598433 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.659610 1598434 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395639.663302 1598436 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.678297 1597607 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.681727 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395639.690707 1597741 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.694463 1597894 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.694779 1597852 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395639.697017 1598470 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395639.704704 1597823 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.716954 1598140 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.734575 1597909 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.743308 1598193 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.750026 1598369 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.751070 1597625 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.752837 1598384 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.752991 1598300 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.774770 1597857 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.775539 1598149 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.777281 1598335 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.792563 1597757 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.795719 1598440 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.805641 1598179 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.815833 1597929 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.820134 1598219 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.829643 1598320 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.832737 1598420 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.833331 1598400 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.845983 1598356 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.847868 1598186 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395639.858653 1598458 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395640.289716 1597278 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1796395640.517683 1597317 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1796395640.533745 1597355 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1796395640.955909 1598416 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1796395640.975747 1597584 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1796395641.114828 1597226 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+I0000 00:00:1796395641.384327 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395641.386409 1597789 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+I0000 00:00:1796395641.396655 1598540 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395641.407883 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395641.417296 1598321 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+I0000 00:00:1796395641.423340 1598573 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395641.434173 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395641.448178 1598606 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395641.450677 1598457 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1796395641.490260 1598509 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395641.519110 1598544 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395641.528864 1598579 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395641.609113 1598355 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1796395641.643642 1598594 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395641.644632 1598563 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395641.645016 1598526 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395641.776621 1597820 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1796395641.914340 1597901 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+I0000 00:00:1796395642.542248 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395642.557386 1598643 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395642.568759 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395642.581935 1598676 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395642.595416 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395642.620314 1598709 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395642.657658 1598611 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395642.696369 1598648 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395642.714085 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395642.717304 1598684 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395642.727733 1598743 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395642.740091 1598632 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395642.743049 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395642.755183 1598776 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395642.770022 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395642.774246 1598664 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395642.794913 1598809 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395642.809860 1598695 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395642.829495 1598720 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395642.848915 1598747 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395642.894206 1598779 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395642.918247 1598730 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395642.921558 1598762 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395642.963862 1598796 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395644.677368 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395644.693105 1598849 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395644.702672 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395644.715368 1598882 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395644.727511 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395644.742430 1598915 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395644.803323 1598818 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395644.837347 1598886 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395644.861852 1598855 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395644.911169 1598836 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395644.943422 1598902 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395644.964102 1598870 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/ADL/01.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/132 posture=121/121 reports_ms=none
+I0000 00:00:1796395645.568252 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.580066 1598952 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395645.594511 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.612551 1598985 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395645.624810 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.657444 1599018 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395645.676445 1598920 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395645.726156 1598958 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395645.732697 1598990 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395645.779908 1598938 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395645.819991 1599006 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395645.831997 1598971 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/ADL/02.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/138 posture=136/136 reports_ms=none
+I0000 00:00:1796395645.870310 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.879986 1599052 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395645.885113 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.896870 1599117 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395645.896914 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.906021 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.912438 1599150 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395645.917902 1599151 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395645.925414 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.930068 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395645.943110 1599216 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395645.945912 1599217 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395645.957109 1599020 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395645.987010 1599053 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.004834 1599120 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.011409 1599087 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.034357 1599038 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.053693 1599184 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.058604 1599157 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395646.064274 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395646.077851 1599072 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395646.084061 1599252 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395646.087200 1599106 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395646.096574 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395646.102737 1599137 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395646.115944 1599287 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395646.126812 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395646.139798 1599222 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.142440 1599204 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395646.147340 1599321 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395646.148314 1599172 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.208916 1599254 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.214341 1599290 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.223239 1599239 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.246183 1599306 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.287481 1599274 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/ADL/03.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/149 posture=104/104 reports_ms=none
+Subject 3/ADL/04.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=8/151 posture=48/56 reports_ms=none
+Subject 3/ADL/05.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=7/78 posture=40/76 reports_ms=none
+Subject 3/ADL/06.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=8/135 posture=33/44 reports_ms=none
+Subject 3/ADL/07.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/51 posture=16/16 reports_ms=none
+Subject 3/ADL/08.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=3/74 posture=51/60 reports_ms=none
+Subject 3/ADL/09.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=9/117 posture=91/100 reports_ms=none
+I0000 00:00:1796395646.478976 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395646.488539 1599363 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395646.499961 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395646.517580 1599397 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395646.528951 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395646.548002 1599430 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395646.585669 1599330 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.614043 1599402 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.619656 1599364 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.624866 1599348 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.651088 1599419 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395646.698061 1599385 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395647.549577 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395647.569709 1599467 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395647.583937 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395647.608696 1599500 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395647.625017 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395647.657405 1599533 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395647.684533 1599438 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395647.688081 1599468 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395647.780043 1599502 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395647.788256 1599488 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395647.790598 1599454 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395647.873106 1599518 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/ADL/10.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/187 posture=181/181 reports_ms=none
+Subject 3/ADL/11.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/182 posture=178/181 reports_ms=none
+I0000 00:00:1796395647.946306 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395647.956474 1599567 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395647.972234 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395647.988203 1599600 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395648.002266 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395648.018608 1599633 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395648.061513 1599535 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395648.120291 1599555 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395648.121955 1599568 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395648.122026 1599603 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395648.225185 1599619 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395648.229552 1599586 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/ADL/12.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=3/161 posture=125/139 reports_ms=none
+I0000 00:00:1796395651.276334 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395651.298176 1599673 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395651.311847 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395651.331807 1599706 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395651.345948 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395651.363120 1599739 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395651.415171 1599641 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395651.448154 1599676 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395651.493674 1599707 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395651.517120 1599662 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395651.555423 1599694 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395651.598638 1599728 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395651.843793 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395651.860516 1599773 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395651.873648 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395651.886760 1599806 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395651.899339 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395651.917419 1599841 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395651.943628 1599743 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395651.996292 1599778 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395652.021531 1599809 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395652.040907 1599759 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395652.096963 1599793 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395652.130995 1599825 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395653.120379 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395653.131670 1599879 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395653.146338 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395653.159232 1599912 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395653.172427 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395653.184206 1599945 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395653.206352 1599850 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395653.241041 1599882 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395653.285231 1599921 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395653.291301 1599867 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395653.329997 1599899 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395653.356496 1599932 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395653.846485 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395653.860660 1599982 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395653.871670 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395653.887955 1600015 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395653.902809 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395653.920390 1600048 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395653.945544 1599962 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395653.969973 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395653.970602 1599983 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395653.983480 1600082 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395653.995690 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395654.003729 1600019 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395654.020053 1599970 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395654.020876 1600115 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395654.033758 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395654.048402 1600148 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395654.075926 1600004 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395654.101713 1600051 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395654.116218 1600085 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395654.121218 1600119 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395654.126993 1600034 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395654.157855 1600135 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395654.192037 1600101 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395654.194872 1600071 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395655.600900 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395655.617733 1600188 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395655.629455 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395655.643137 1600221 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395655.654006 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395655.668615 1600254 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395655.708839 1600159 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395655.735508 1600191 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395655.784722 1600226 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395655.794021 1600176 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395655.831350 1600209 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395655.854940 1600243 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395655.918716 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395655.929528 1600288 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395655.940350 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395655.955950 1600321 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395655.972023 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395655.989681 1600354 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395656.012281 1600262 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.055529 1600290 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.100234 1600323 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.102380 1600274 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.149768 1600308 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.186194 1600342 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395656.256688 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395656.265244 1600391 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395656.277317 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395656.292163 1600424 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395656.305280 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395656.319839 1600457 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395656.349474 1600361 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.397840 1600392 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.428055 1600380 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.434420 1600426 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.474183 1600413 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.521790 1600443 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395656.736126 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395656.747417 1600502 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395656.758315 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395656.772745 1600535 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395656.783370 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+Subject 3/ADL/13.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=12/130 posture=51/121 reports_ms=none
+Subject 3/ADL/14.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=1/133 posture=106/121 reports_ms=none
+Subject 3/ADL/15.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/115 posture=106/106 reports_ms=none
+Subject 3/ADL/16.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/154 posture=151/151 reports_ms=none
+I0000 00:00:1796395656.796659 1600570 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395656.804403 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395656.816446 1600604 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395656.823024 1600474 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395656.828588 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395656.839621 1600638 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395656.849985 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395656.866020 1600504 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395656.867973 1600671 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395656.888074 1600536 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.897018 1600574 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.919794 1600491 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.927968 1600607 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.931180 1600556 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.962479 1600522 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.964611 1600640 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395656.989819 1600625 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.002975 1600590 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.048272 1600657 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395657.230861 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.242249 1600707 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395657.251410 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.260267 1600740 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395657.271585 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.285175 1600776 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395657.322483 1600710 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.365591 1600745 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.365608 1600676 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395657.380188 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.392279 1600811 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395657.396228 1600729 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395657.405058 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.415155 1600844 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395657.424625 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.435215 1600877 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395657.447209 1600693 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.468067 1600762 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.478827 1600792 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.490452 1600813 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.524514 1600846 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.538635 1600797 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.573042 1600831 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395657.575326 1600864 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/ADL/17.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/182 posture=181/181 reports_ms=none
+Subject 3/ADL/18.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=1/167 posture=160/165 reports_ms=none
+Subject 3/ADL/19.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=3/98 posture=49/49 reports_ms=none
+Subject 3/ADL/20.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/141 posture=136/136 reports_ms=none
+Subject 3/ADL/21.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/154 posture=150/151 reports_ms=none
+I0000 00:00:1796395657.967758 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.975126 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.979927 1600949 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395657.983530 1600950 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395657.988984 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395657.995821 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395658.006529 1601015 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395658.010596 1601016 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395658.018547 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395658.026308 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395658.034017 1601081 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395658.043999 1601083 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395658.047917 1600887 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.070190 1600917 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.078692 1600952 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395658.092196 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395658.105013 1600904 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395658.105264 1601117 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395658.108627 1601019 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.113530 1601050 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395658.121833 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395658.124929 1600985 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.132664 1600936 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395658.136379 1601150 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395658.139858 1600969 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395658.146136 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395658.156257 1601183 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395658.158972 1601071 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.169518 1601038 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.185041 1601002 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.190619 1601089 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.216052 1601153 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.226368 1601120 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.262936 1601104 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.293265 1601170 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395658.306622 1601137 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395659.794108 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395659.807161 1601226 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395659.821062 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395659.832973 1601259 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395659.845835 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395659.859045 1601292 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395659.898672 1601229 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395659.900534 1601195 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395659.940217 1601262 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395659.972428 1601247 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395659.978690 1601214 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395659.989959 1601282 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.251060 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.264070 1601326 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395660.285521 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.300749 1601361 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395660.313888 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.327262 1601395 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.334251 1601297 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.371777 1601327 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.373411 1601317 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.395807 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395660.399007 1601366 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.414017 1601429 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.424635 1601349 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.427928 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.439454 1601462 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395660.452253 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395660.456210 1601379 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.466203 1601495 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.484212 1601399 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.511166 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395660.517286 1601432 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.524883 1601529 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395660.536770 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395660.540436 1601417 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.547827 1601467 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.550236 1601562 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.559107 1601449 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.563568 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.575763 1601595 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.596926 1601498 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.605377 1601484 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.622511 1601532 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.639575 1601563 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.659023 1601516 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.681250 1601549 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.698719 1601580 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.731522 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.739186 1601629 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395660.749741 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+Subject 3/ADL/22.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/143 posture=124/136 reports_ms=none
+Subject 3/Fall/01.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=6/58 posture=0/0 reports_ms=1666
+Subject 3/Fall/02.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=2/99 posture=34/34 reports_ms=none
+I0000 00:00:1796395660.760670 1601664 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+Subject 3/Fall/03.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=4/85 posture=20/23 reports_ms=3266
+Subject 3/Fall/04.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=4/82 posture=18/18 reports_ms=2800
+I0000 00:00:1796395660.773790 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.774557 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.788938 1601730 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395660.790732 1601731 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395660.801574 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.817297 1601765 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.820857 1601597 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/Fall/05.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=1/151 posture=46/46 reports_ms=4666
+Subject 3/Fall/06.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=1/84 posture=0/0 reports_ms=none
+I0000 00:00:1796395660.835554 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.850971 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395660.851822 1601630 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.855692 1601833 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.858100 1601669 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.867323 1601835 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395660.882880 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395660.884806 1601672 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.901917 1601738 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.902954 1601868 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.913607 1601650 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.917443 1601617 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395660.917543 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395660.932055 1601901 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395660.937593 1601710 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.949277 1601699 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.962589 1601766 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.970526 1601752 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395660.979879 1601803 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395661.018481 1601836 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395661.036223 1601871 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395661.051631 1601784 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395661.072635 1601820 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395661.098656 1601856 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395661.114905 1601887 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395661.756923 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395661.769345 1601947 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395661.781803 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395661.796459 1601980 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395661.810252 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395661.830433 1602013 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+Subject 3/Fall/07.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=1/136 posture=15/15 reports_ms=2533
+Subject 3/Fall/08.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=11/96 posture=0/0 reports_ms=1133
+Subject 3/Fall/09.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=1/94 posture=50/50 reports_ms=none
+Subject 3/Fall/10.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=13/66 posture=0/0 reports_ms=none
+W0000 00:00:1796395661.851639 1601917 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395661.862159 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395661.869302 1601950 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395661.876890 1602047 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395661.890095 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395661.904266 1602080 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395661.907808 1601983 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395661.915884 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395661.921057 1601935 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395661.934659 1602113 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395661.958942 1602015 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395661.967477 1601966 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395661.991021 1602000 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.004662 1602054 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.020336 1602035 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.042379 1602081 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.079583 1602068 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.091287 1602098 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395662.673575 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395662.686558 1602156 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395662.698762 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395662.714236 1602189 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395662.727135 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395662.741536 1602222 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395662.779274 1602126 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.786773 1602157 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.824106 1602192 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.860009 1602143 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.864698 1602175 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395662.897011 1602209 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395663.949835 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395663.964686 1602259 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395663.976060 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395663.995085 1602295 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395664.008246 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395664.025492 1602328 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395664.071827 1602229 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.078050 1602262 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.119363 1602298 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.175247 1602246 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.177502 1602278 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.201023 1602315 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/Fall/11.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=0/135 posture=70/70 reports_ms=6533
+Subject 3/Fall/12.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=13/64 posture=4/13 reports_ms=3400
+Subject 3/Fall/13.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=2/61 posture=21/21 reports_ms=none
+I0000 00:00:1796395664.666980 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395664.682634 1602371 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395664.694321 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395664.709263 1602404 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395664.727570 1602341 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395664.727876 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395664.746896 1602437 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395664.804174 1602358 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.806475 1602374 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.845100 1602407 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.855754 1602391 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395664.911332 1602424 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395665.246673 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395665.258353 1602474 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395665.271034 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395665.286774 1602507 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395665.300317 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395665.316598 1602540 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395665.348356 1602447 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395665.378001 1602477 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395665.399399 1602509 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395665.418821 1602464 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395665.420180 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395665.432386 1602574 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395665.444461 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395665.450934 1602496 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395665.461393 1602607 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395665.472051 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395665.483674 1602527 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395665.484219 1602640 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395665.542685 1602544 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395665.547220 1602578 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395665.576752 1602608 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395665.599293 1602559 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395665.635651 1602595 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395665.658461 1602627 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/Fall/14.mp4 red rug second daytime set dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=17/185 posture=111/122 reports_ms=none
+Subject 3/Fall/15.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=4/85 posture=26/28 reports_ms=none
+Subject 3/Fall/16.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=1 false=0 unknown=4/92 posture=25/26 reports_ms=2933
+Subject 3/Fall/17.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=95/128 posture=0/21 reports_ms=none
+I0000 00:00:1796395666.723148 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395666.736982 1602680 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395666.752006 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395666.769699 1602713 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395666.783476 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395666.807120 1602746 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395666.847834 1602654 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395666.878087 1602684 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395666.902549 1602666 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395666.926679 1602716 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395666.961224 1602700 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395666.996459 1602733 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395668.384885 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.398157 1602786 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.410508 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.423618 1602823 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.426707 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.433514 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.438002 1602884 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.446225 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.447386 1602917 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.460710 1602919 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.472295 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.484547 1602952 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395668.493637 1602756 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.505356 1602821 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.513582 1602790 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.548783 1602852 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.549422 1602897 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395668.558767 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395668.573635 1602773 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395668.575653 1602986 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395668.576842 1602838 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395668.587398 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395668.590025 1602808 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.590166 1602922 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395668.600536 1603019 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.612747 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.627233 1603052 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395668.628287 1602874 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.642116 1602904 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.661393 1602954 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.661796 1602939 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.694114 1602987 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.701685 1603024 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.724942 1602973 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.747957 1603007 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.756586 1603041 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395668.766010 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.775872 1603086 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.783974 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.793357 1603119 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.802509 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.813236 1603152 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395668.842098 1603058 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.854070 1603087 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.882818 1603073 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.892354 1603126 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395668.917105 1603107 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395668.939703 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395668.948399 1603139 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395668.951546 1603192 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.959706 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.971489 1603225 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395668.980051 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395668.992684 1603260 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395669.027961 1603162 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.044977 1603198 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.066707 1603228 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.095855 1603180 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.112997 1603212 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.126561 1603246 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395669.414896 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395669.426195 1603301 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395669.435335 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395669.447460 1603334 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395669.456718 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395669.472824 1603367 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395669.481785 1603269 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.517712 1603304 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.540933 1603337 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.544405 1603288 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.591287 1603355 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.596067 1603320 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/Fall/18.mp4 red rug second night set dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=42/179 posture=41/49 reports_ms=none
+Subject 3/Fall/19.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=1 false=0 unknown=23/86 posture=27/29 reports_ms=3266
+Subject 3/Fall/20.mp4 red rug second night set standard frame dim=1 hidden=0 labelled=1 hit=1 false=0 unknown=6/94 posture=34/34 reports_ms=3933
+I0000 00:00:1796395669.661047 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395669.676970 1603401 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395669.688478 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395669.700562 1603434 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395669.714599 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395669.728909 1603470 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395669.755486 1603370 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.771558 1603406 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.797116 1603423 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.813851 1603389 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.818302 1603437 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395669.891531 1603452 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 3/Fall/21.mp4 striped rug second set dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=0/138 posture=67/67 reports_ms=6600
+Subject 4/ADL/01.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/187 posture=0/181 reports_ms=none
+Subject 4/ADL/02.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/159 posture=151/151 reports_ms=none
+Subject 4/ADL/03.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/135 posture=121/121 reports_ms=none
+I0000 00:00:1796395670.270376 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395670.279158 1603510 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395670.289372 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395670.300810 1603543 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395670.312154 1596307 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395670.326425 1603576 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395670.362475 1603513 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.362654 1603479 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.394146 1603546 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.422373 1603498 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.441572 1603530 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.445366 1603565 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 4/ADL/04.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/196 posture=196/196 reports_ms=none
+Subject 4/ADL/05.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=8/111 posture=24/29 reports_ms=none
+Subject 4/ADL/06.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=2/99 posture=16/16 reports_ms=none
+Subject 4/ADL/07.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=1/75 posture=0/0 reports_ms=none
+I0000 00:00:1796395670.811337 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395670.823603 1603613 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395670.834909 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395670.844213 1603646 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395670.853372 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395670.868519 1603679 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395670.898422 1603584 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.912505 1603616 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.943796 1603657 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.955552 1603601 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395670.963238 1603634 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395671.004257 1603668 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395672.866989 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395672.883216 1603717 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395672.894535 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395672.909286 1603750 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395672.926475 1596299 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395672.940577 1603783 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395672.986847 1603685 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395672.998307 1603719 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.026422 1603751 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.044964 1603705 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.078016 1603736 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.083070 1603770 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395673.457511 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395673.471831 1603820 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395673.482902 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395673.495876 1603854 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395673.508291 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395673.517698 1603887 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395673.544363 1603790 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.585776 1603824 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.598199 1603858 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.605310 1603807 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.658946 1603839 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395673.672827 1603874 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 4/ADL/08.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=14/186 posture=100/166 reports_ms=none
+Subject 4/ADL/09.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/182 posture=181/181 reports_ms=none
+I0000 00:00:1796395674.063074 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.077775 1603996 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395674.090089 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.109625 1604029 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395674.124453 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.141156 1604062 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395674.170373 1603964 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.218443 1603999 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.235770 1604030 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.238664 1603983 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.330673 1604014 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.338284 1604051 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395674.494990 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.509822 1604103 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395674.521706 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.541133 1604139 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395674.554889 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.569322 1604173 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395674.593551 1604072 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.632909 1604105 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395674.633216 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.644399 1604211 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395674.645401 1604142 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395674.652653 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395674.653254 1604092 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395674.664151 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.671003 1604276 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395674.678813 1604277 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395674.684254 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395674.694284 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395674.700263 1604122 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395674.705320 1604342 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395674.723071 1604369 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395674.725019 1596309 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395674.728593 1604162 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395674.743917 1604377 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395674.745623 1604181 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.765152 1604212 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.810628 1604246 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.827707 1604199 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.830410 1604281 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.832371 1604321 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.841939 1604230 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.842776 1604345 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.891270 1604265 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.903221 1604300 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.909257 1604328 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395674.913642 1604362 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395675.113922 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.125970 1604417 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395675.139147 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.153031 1604466 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395675.163191 1596308 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.183835 1604505 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395675.202388 1604389 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.225094 1604421 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.273092 1604468 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.280078 1604404 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.286501 1604436 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.332458 1604491 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 4/ADL/10.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=35/193 posture=101/138 reports_ms=none
+I0000 00:00:1796395675.588898 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.601061 1604548 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395675.615401 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.630219 1604582 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395675.645671 1596300 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.666881 1604617 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395675.688517 1604518 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.714446 1604549 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.752455 1604583 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.759119 1604537 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.820319 1604568 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395675.829271 1604602 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395675.933518 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.943039 1604657 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395675.954356 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.968635 1604692 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395675.978641 1596304 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395675.993664 1604728 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395676.009813 1604624 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.056850 1604661 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.067461 1604697 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.070258 1604642 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 4/ADL/11.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/161 posture=149/151 reports_ms=none
+Subject 4/ADL/12.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/130 posture=93/121 reports_ms=none
+Subject 4/ADL/13.mp4 lit room with chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/83 posture=76/76 reports_ms=none
+Subject 4/ADL/14.mp4 lit room with chair dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=1/125 posture=104/119 reports_ms=none
+Subject 4/ADL/15.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=5/80 posture=58/60 reports_ms=none
+W0000 00:00:1796395676.111560 1604678 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 4/ADL/16.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=7/108 posture=75/97 reports_ms=none
+Subject 4/ADL/17.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=16/94 posture=56/91 reports_ms=none
+I0000 00:00:1796395676.117251 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395676.130403 1604765 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395676.131162 1604714 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395676.141057 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395676.155493 1604798 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395676.167084 1596305 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395676.181922 1604837 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395676.226703 1604768 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.232543 1604733 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.262248 1604803 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395676.272585 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395676.282972 1604887 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395676.284210 1604750 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.287818 1604786 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395676.295790 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395676.309095 1604927 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395676.326183 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395676.340341 1604970 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395676.340786 1604821 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.379930 1604899 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.382170 1604857 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.424852 1604933 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.434356 1604911 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.446070 1604872 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395676.510069 1604952 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395677.485143 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395677.499038 1605386 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395677.512587 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395677.528866 1605428 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395677.541192 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395677.557585 1605469 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395677.586532 1605349 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395677.619174 1605392 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395677.660426 1605431 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395677.672317 1605367 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395677.700714 1605406 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395677.761470 1605449 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395678.393432 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395678.411225 1605736 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395678.424065 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395678.441937 1605776 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395678.453241 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395678.471347 1605816 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395678.493414 1605699 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395678.517389 1605743 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395678.558622 1605780 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395678.590159 1605720 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395678.619323 1605761 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395678.622858 1605798 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395679.132500 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395679.147844 1606047 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395679.163434 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395679.178204 1606088 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395679.191257 1596303 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395679.210745 1606129 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395679.245904 1606012 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395679.261177 1606053 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395679.311774 1606032 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395679.311818 1606097 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395679.330982 1606073 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395679.403191 1606113 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395681.035875 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395681.050315 1606662 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395681.067490 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395681.084123 1606703 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395681.100434 1596298 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395681.117431 1606744 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395681.171190 1606626 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.171333 1606666 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.230683 1606708 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.251732 1606688 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.257067 1606647 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395681.282355 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395681.294448 1606825 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395681.306783 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395681.314069 1606726 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395681.323629 1606867 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395681.338004 1596302 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395681.354697 1606908 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395681.384971 1606793 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.415068 1606830 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.447458 1606874 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.479241 1606808 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.486826 1606852 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395681.513408 1606891 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395682.421516 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395682.434398 1607054 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395682.447827 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395682.466921 1607094 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395682.480618 1596301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395682.494435 1607127 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395682.508330 1607022 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395682.548702 1607059 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395682.558365 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395682.567511 1607097 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395682.568931 1607161 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395682.568302 1607039 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395682.579618 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1796395682.593443 1607194 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+I0000 00:00:1796395682.605709 1596306 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+W0000 00:00:1796395682.612184 1607075 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1796395682.618472 1607227 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5), renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+W0000 00:00:1796395682.627704 1607115 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395682.657793 1607129 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395682.698033 1607166 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395682.713697 1607200 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395682.725569 1607146 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395682.758554 1607181 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796395682.768485 1607216 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Subject 4/ADL/18.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/212 posture=197/200 reports_ms=none
+Subject 4/ADL/19.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=1 unknown=4/149 posture=68/110 reports_ms=2200
+Subject 4/ADL/20.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=8/263 posture=120/243 reports_ms=none
+Subject 4/Fall/01.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=2/70 posture=23/23 reports_ms=none
+Subject 4/Fall/02.mp4 lit room standard frame dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=0/45 posture=22/22 reports_ms=none
+Subject 4/Fall/03.mp4 dark room standard frame dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=81/101 posture=1/26 reports_ms=none
+Subject 4/Fall/04.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=1 false=0 unknown=17/71 posture=0/0 reports_ms=2333
+Subject 4/Fall/05.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/112 posture=37/37 reports_ms=none
+Subject 4/Fall/06.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=2/92 posture=16/16 reports_ms=none
+Subject 4/Fall/07.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=1 false=0 unknown=0/95 posture=25/25 reports_ms=3000
+Subject 4/Fall/08.mp4 dark room through doorway dim=1 hidden=0 labelled=1 hit=0 false=0 unknown=0/94 posture=34/34 reports_ms=none
+Subject 4/Fall/09.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=3/91 posture=6/31 reports_ms=none
+Subject 4/Fall/10.mp4 lit room with chair dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=32/76 posture=29/32 reports_ms=4800
+Subject 4/Fall/11.mp4 lit room through doorway dim=0 hidden=1 labelled=1 hit=1 false=0 unknown=7/69 posture=15/16 reports_ms=2066
+Subject 4/Fall/12.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=2/70 posture=20/20 reports_ms=none
+Subject 4/Fall/13.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=3/75 posture=0/0 reports_ms=none
+Subject 4/Fall/14.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=6/79 posture=12/12 reports_ms=none
+Subject 4/Fall/15.mp4 lit room through doorway dim=0 hidden=0 labelled=0 hit=0 false=0 unknown=4/73 posture=26/26 reports_ms=none
+Subject 4/Fall/16.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=1 false=0 unknown=41/107 posture=2/44 reports_ms=4800
+Subject 4/Fall/17.mp4 lit room through doorway dim=0 hidden=0 labelled=1 hit=0 false=0 unknown=2/104 posture=0/40 reports_ms=none
+
+Subject 3: falls=12/21 false=0/22 unknown=305/5170 posture=2947/3197 unscored_fall_labels=0
+Subject 3 dim light: falls=3/6 false=0/8 unknown=194/1791 posture=1067/1205 unscored_fall_labels=0
+Subject 3 partly hidden: falls=0/0 false=0/0 unknown=0/0 posture=0/0 unscored_fall_labels=0
+Subject 4: falls=5/17 false=1/20 unknown=303/4352 posture=2154/2851 unscored_fall_labels=1
+Subject 4 dim light: falls=2/6 false=0/12 unknown=160/2379 posture=1245/1589 unscored_fall_labels=0
+Subject 4 partly hidden: falls=1/1 false=0/0 unknown=7/69 posture=15/16 unscored_fall_labels=0
+Overall: falls=17/38 false=1/42 unknown=608/9522 posture=5101/6048 unscored_fall_labels=1
+Dim light: falls=5/12 false=0/20 unknown=354/4170 posture=2312/2794 unscored_fall_labels=0
+Partly hidden: falls=1/1 false=0/0 unknown=7/69 posture=15/16 unscored_fall_labels=0
+T3 real scored 80 videos

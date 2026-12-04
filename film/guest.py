@@ -199,7 +199,10 @@ def fall():
 def spoken_script():
     script = Path("spoken-reports.csv")
     header, standing, fall_report, *_ = Path("film-reports.csv").read_text().splitlines()
-    script.write_text("\n".join([header, standing, fall_report] + ["LYING,0,NO_OBJECT,92"] * 30) + "\n")
+    # Lying reports that vision gave on the frames after the fall, in order.
+    filler_header, *filler = Path("film-filler.csv").read_text().splitlines()
+    require(filler_header == header and len(filler) >= 30, "The lying reports after the fall are missing")
+    script.write_text("\n".join([header, standing, fall_report] + filler[:30]) + "\n")
     return str(script)
 
 

@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Adrian Ferguson
-"""Turn scripted camera notes into pose reports for the film and host demo."""
+"""Turn camera notes into pose reports for the film and host demo.
+
+A row with body point columns (p0x ... p32y, 0 to 1000) sends those points: the film rows are
+copied from real vision results on stock clips (film/stock/build.py). A row without them uses
+the fixed joints below.
+"""
 
 import csv
 import os
@@ -29,6 +34,9 @@ POSES = {"STANDING": (wire.STANDING, STANDING), "LYING": (wire.LYING, LYING)}
 def report(row, sequence, stamp):
     posture, joints = POSES[row["posture"]]
     missing = (wire.MISSING_POINT,) * 2
+    if row.get("p0x") is not None:
+        joints = {index: (int(row[f"p{index}x"]), int(row[f"p{index}y"]))
+                  for index in range(wire.POINT_COUNT) if row.get(f"p{index}x")}
     points = [value for index in range(wire.POINT_COUNT) for value in joints.get(index, missing)]
     return wire.REPORT_RECORD.pack(
         wire.REPORT_RECORD.size, wire.REPORT, wire.VERSION, sequence, stamp,

@@ -12,7 +12,7 @@ import tempfile
 
 from PIL import Image, ImageChops, ImageStat
 
-from render import POSE_AT, POSE_SIZE, extract_frame, pose_panel
+from render import POSE_AT, POSE_SIZE, camera_frame, extract_frame, pose_panel
 from timeline import FPS, PHONE_AT, PHONE_SIZE, SETUP_AT, SETUP_PANEL_SIZE, SIZE, SPOKEN_SCENE, UNWANTED, load
 
 
@@ -140,9 +140,10 @@ def check(capture, captions, output):
             phone = check_panel(image, PHONE_AT, PHONE_SIZE, decoded(source[1]), "phone")
             require(phone, phone_words[name], name)
             if opening:
-                posture, bones = source[-2:]
-                pose = check_panel(image, POSE_AT, POSE_SIZE, pose_panel(posture, bones), "pose")
-                require(pose, ("CAMERA POSE", "LYING"), name)
+                posture = source[-2]
+                expected = pose_panel(posture, camera_frame(capture.parent, frame / FPS))
+                pose = check_panel(image, POSE_AT, POSE_SIZE, expected, "pose")
+                require(pose, ("CAMERA", "LYING"), name)
     answer = "spoken OK" if plan.reply is not None else "phone OK"
     print(f"PASS Opening, guest sound, recovery, {answer}, local inbox, gate and stills checked.")
 

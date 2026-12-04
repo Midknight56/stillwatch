@@ -84,6 +84,9 @@ class FilmTest(unittest.TestCase):
         for index, label in enumerate(("Home setup", "Room zones", "Contacts", "Quiet hours", "Answer wait")):
             draw.text((30, 20 + 80 * index), label, font=face, fill="black")
         image.save(self.work / "setup.png")
+        (self.work / "camera").mkdir()
+        for index in range(200):
+            Image.new("RGB", (300, 300), (40 + index % 50, 90, 70)).save(self.work / "camera" / f"{index:04d}.png")
         self.gate = self.work / "gate"
         self.gate.mkdir()
         for report in (ROOT / "evidence").glob("gate-*.md"):

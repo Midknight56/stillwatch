@@ -16,6 +16,21 @@ from timeline import FPS, PHONE_AT, SETUP_AT, SETUP_PANEL_SIZE, SIZE, load
 
 POSE_AT = (24, 346)
 POSE_SIZE = (777, 300)
+CAMERA_SIDE = 300
+# One place for the film's look: a warm family home. The guest terminal stays black.
+THEME = {
+    "page": "#faf6f0", "panel": "#ffffff", "text": "#2b2622", "muted": "#6a5d52",
+    "edge": "#e6dccf", "accent": "#b8502a", "sage": "#4c7a5a", "warm": "#d9653b",
+    "terminal": "#0b0b0b", "terminal_text": "#f6f2eb",
+}
+
+
+def camera_frame(take, second):
+    """The camera view for this film time: a real stock video frame with vision's result on it."""
+    frames = sorted((take / "camera").glob("[0-9][0-9][0-9][0-9].png"))
+    if not frames:
+        raise ValueError("Make the camera frames first: film/stock/build.py camera")
+    return frames[min(len(frames) - 1, max(0, round(second * FPS)))]
 
 
 @lru_cache
@@ -52,8 +67,9 @@ class Terminal:
 
 
 class Playback:
-    def __init__(self, plan):
+    def __init__(self, plan, take):
         self.plan = plan
+        self.take = take
         self.terminal = Terminal()
         self.text_index = 0
         self.phone_index = -1
@@ -66,52 +82,56 @@ class Playback:
             self.text_index += 1
         while self.phone_index + 1 < len(phone) and phone[self.phone_index + 1][0] <= second:
             self.phone_index += 1
-        key = self.text_index, self.phone_index, caption, opening
+        camera = camera_frame(self.take, second) if opening else None
+        key = self.text_index, self.phone_index, caption, opening, camera
         if self.cached is None or self.cached[0] != key:
-            self.cached = key, live_frame(self.terminal, phone[self.phone_index], caption, opening)
+            self.cached = key, live_frame(self.terminal, phone[self.phone_index], caption, camera)
         return self.cached[1]
 
 
 def base(caption):
-    image = Image.new("RGB", SIZE, "#101c22")
+    image = Image.new("RGB", SIZE, THEME["page"])
     draw = ImageDraw.Draw(image)
-    face = font("Sans", 23)
+    face = font("Serif", 23)
     if draw.textlength(caption, font=face) > 1200:
         raise ValueError("Caption does not fit on one line")
-    draw.text((640, 675), caption, anchor="mm", font=face, fill="#f7f4ed")
+    draw.line((24, 656, SIZE[0] - 24, 656), fill=THEME["edge"], width=2)
+    draw.text((640, 686), caption, anchor="mm", font=face, fill=THEME["text"])
     return image, draw
 
 
-def pose_panel(posture, bones):
-    panel = Image.new("RGB", POSE_SIZE, "#182c32")
+def pose_panel(posture, camera):
+    panel = Image.new("RGB", POSE_SIZE, THEME["panel"])
     draw = ImageDraw.Draw(panel)
-    draw.text((26, 27), "Camera pose", font=font("Sans-Bold", 26), fill="#a8efcb")
-    draw.text((26, 65), posture, font=font("Sans", 22), fill="#f7f4ed")
-    draw.text((26, 245), "Scripted input", font=font("Sans", 16), fill="#a8efcb")
-    for value in range(0, 11):
-        mark = value * 26
-        draw.line((490 + mark, 20, 490 + mark, 280), fill="#305052")
-        draw.line((490, 20 + mark, 750, 20 + mark), fill="#305052")
-    for x1, y1, x2, y2 in bones:
-        draw.line((490 + x1 * .26, 20 + y1 * .26, 490 + x2 * .26, 20 + y2 * .26),
-                  fill="#a8efcb", width=5)
+    with Image.open(camera) as view:
+        panel.paste(view.convert("RGB").resize((CAMERA_SIDE, CAMERA_SIDE)), (0, 0))
+    draw.rectangle((0, 0, POSE_SIZE[0] - 1, POSE_SIZE[1] - 1), outline=THEME["edge"], width=2)
+    left = CAMERA_SIDE + 32
+    draw.rectangle((left, 30, left + 6, 64), fill=THEME["warm"])
+    draw.text((left + 18, 28), "Camera", font=font("Sans-Bold", 30), fill=THEME["text"])
+    draw.text((left, 74), "Pose report sent to the guard", font=font("Sans", 18), fill=THEME["muted"])
+    draw.text((left, 104), posture, font=font("Serif-Bold", 46), fill=THEME["text"])
+    draw.text((left, 206), "Real video. The body points and result", font=font("Sans", 17), fill=THEME["muted"])
+    draw.text((left, 230), "on it come from Stillwatch vision.", font=font("Sans", 17), fill=THEME["muted"])
     return panel
 
 
-def live_frame(terminal, frame, caption, opening):
+def live_frame(terminal, frame, caption, camera):
     image, draw = base(caption)
-    draw.text((26, 16), "Stillwatch", font=font("Sans-Bold", 24), fill="#a8efcb")
-    draw.text((824, 20), "Family page", font=font("Sans-Bold", 20), fill="#a8efcb")
-    draw.rectangle((24, 56, 800, 645), fill="#081216")
-    _, phone, _, _, _, posture, bones = frame
+    opening = camera is not None
+    draw.text((26, 14), "Stillwatch", font=font("Serif-Bold", 26), fill=THEME["accent"])
+    draw.text((824, 20), "Family page", font=font("Serif-Bold", 20), fill=THEME["sage"])
+    draw.rounded_rectangle((24, 56, 800, 645), 10, fill=THEME["terminal"])
+    _, phone, _, _, _, posture, _ = frame
     lines = list(terminal.lines)[-11:] if opening else terminal.lines
     for index, line in enumerate(lines):
         draw.text((37, 69 + 25 * index), "".join(line),
-                  font=font("SansMono", 18), fill="#f7f4ed")
+                  font=font("SansMono", 18), fill=THEME["terminal_text"])
     with Image.open(phone) as page:
         image.paste(page.convert("RGB"), PHONE_AT)
+    draw.rectangle((PHONE_AT[0] - 1, PHONE_AT[1] - 1, PHONE_AT[0] + 430, PHONE_AT[1] + 590), outline=THEME["edge"])
     if opening:
-        image.paste(pose_panel(posture, bones), POSE_AT)
+        image.paste(pose_panel(posture, camera), POSE_AT)
     return image.tobytes()
 
 
@@ -124,16 +144,16 @@ def setup_frame(page, caption):
 
 def gate_frame(rows, caption):
     image, draw = base(caption)
-    draw.text((65, 56), "Stillwatch release checks", font=font("Sans-Bold", 44), fill="#a8efcb")
+    draw.text((65, 56), "Stillwatch release checks", font=font("Serif-Bold", 44), fill=THEME["accent"])
     for x, name in ((85, "Check"), (515, "Result"), (1065, "Saved report")):
-        draw.text((x, 152), name, font=font("Sans-Bold", 21), fill="#a8efcb")
+        draw.text((x, 152), name, font=font("Sans-Bold", 21), fill=THEME["sage"])
     for index, row in enumerate(rows):
         y = 194 + index * 75
-        draw.rectangle((65, y, 1215, y + 63), fill="#1c3037")
+        draw.rounded_rectangle((65, y, 1215, y + 63), 14, fill=THEME["panel"], outline=THEME["edge"], width=2)
         for x, value in zip((85, 515, 1065), row):
-            draw.text((x, y + 20), value, font=font("Sans", 21), fill="#f7f4ed")
+            draw.text((x, y + 20), value, font=font("Sans", 21), fill=THEME["text"])
     # The times are Stillwatch on emulated machines, never a timing of the system itself.
-    draw.text((85, 580), "Measured on QEMU test machines on a shared test PC.", font=font("Sans", 20), fill="#c9d6d2")
+    draw.text((85, 580), "Measured on QEMU test machines on a shared test PC.", font=font("Sans", 20), fill=THEME["muted"])
     return image.tobytes()
 
 
@@ -145,8 +165,8 @@ def extract_frame(movie, frame, destination):
     )
 
 
-def encode(movie, track, plan):
-    playback = Playback(plan)
+def encode(movie, track, plan, take):
+    playback = Playback(plan, take)
     captions = plan.captions
     card = gate_frame(plan.gate, captions[-1].text)
     setup = setup_frame(plan.setup, captions[-2].text)
@@ -183,7 +203,7 @@ def render(capture, caption_path, output):
         work = Path(temporary)
         movie = work / "stillwatch.mp4"
         track = work / "aligned.wav"
-        encode(movie, track, plan)
+        encode(movie, track, plan, capture.parent)
         track.unlink()
         for name, frame in plan.stills.items():
             extract_frame(movie, frame, work / f"{name}.png")
