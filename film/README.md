@@ -1,17 +1,17 @@
 # Stillwatch film
 
-[Watch the film](../evidence/film/stillwatch.mp4). It runs for 69 seconds. It shows a live Stillwatch run with scripted pose input, the family page and the local setup page. Alex is the family member. Sam is the emergency contact.
+[Watch the film](../evidence/film/stillwatch.mp4). It runs for 69 seconds. It shows a live Stillwatch run with pose reports from real video, the family page and the local setup page. Alex is the family member. Sam is the emergency contact.
 
 | Film time | What you see and hear |
 | --- | --- |
-| 00:00 to 00:10 | The camera pose changes from standing to lying. The check starts and the family page shows the same incident. Stillwatch asks if the person is OK while the check is active. |
+| 00:00 to 00:10 | The camera view shows real stock video: a person standing, then a different person falling from a sofa. The pose report changes from standing to lying. The check starts and the family page shows the same incident. Stillwatch asks if the person is OK while the check is active. |
 | 00:10 to 00:18 | Vision stops. The demo kills the guard. The launch monitor restarts it. The guard reloads its journal, the file that saves the check. The same incident keeps its saved wait and alerts on time. The terminal shows the local receipt. The family page keeps the same incident badge and shows the alert. |
 | 00:18 to 00:32 | Alex taps I'm OK on the family page during the next check. The page confirms the tap and the guard closes the incident. |
 | 00:32 to 00:56 | Nobody answers the last check. The local inbox receives an email for Sam. The phone shows the emergency contact alert. |
 | 00:56 to 01:01 | The local setup page shows contacts, room zones, quiet hours and waits. |
 | 01:01 to 01:09 | The final card shows the saved T6 and T8 results and their report dates. |
 
-The camera supplies scripted input. The pose panel draws the same points that reach the live family page. The phone, terminal and question run on the same clock. The question comes from the guest sound card. The inbox stays local.
+The camera view is free stock video ([licences](stock/LICENCES.md)). Stillwatch vision ran on each clip on the PC with the same code as the guest, and the body points and result drawn on the video are its real output for that frame ([results](stock/reports/)). The guest does not run vision in the film: the fixture sends the saved reports for the standing frame, the fall frame and 30 lying frames after it (`film-reports.csv`, `film-filler.csv`, made by `stock/build.py`). The phone shows the pose drawing only, for privacy. The phone, terminal and question run on the same clock. The question comes from the guest sound card. The inbox stays local.
 
 The last card uses the [release test](../evidence/gate-20261203-163441.md), the same one the README quotes. The six stills are in [evidence/film](../evidence/film/). The [T6 stock result](../tests/target/t6-after-stock.txt) records 600 incidents with family alerts and preserved deadlines.
 

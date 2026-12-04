@@ -136,7 +136,7 @@ The full release test includes T6 on the secure image. The gate collects the bas
 
 In the simulator, T3 scored evening cup use at 21 of 33 frames. All cup use scored 53 of 66. Standing scored 1,131 of 1,324. We used 40 tuning clips and scored 20 held out clips from the same simulator. [T3 scores](src/vision/tests/t3-d3-try-2.txt)
 
-On 160 public clips ([GMDCSA24](https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos), MIT licence) the current simple vision found 7 of 79 falls with 0 false alarms; it misses falls in dim light ([scores](evidence/1-real-clips.md)). The vision part is replaceable; the guard, delivery and recovery claims do not depend on it.
+Real clips are much harder than the simulator. On 160 public clips ([GMDCSA24](https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos), MIT licence) we tuned vision on two people and kept two people held out. On the held out clips, vision found 1 of 38 falls before tuning and 17 of 38 after, with 1 false alarm in 42 daily activity clips. Posture was right on 5,101 of 6,048 labelled frames, up from 1,636. It still misses more than half of real falls, most of all in dim light ([held out scores](src/vision/tests/real-heldout.md), [tuning](src/vision/tests/real-tuning.md)). The vision part is replaceable; the guard, delivery and recovery claims do not depend on it.
 
 The simulated sofa case scored `unknown=120/120`. The sofa hides both hips and the legs, which the standing check needs. We plan to test whether visible upper body points across several frames can recover the standing pose without adding false alarms. [T3 scores](src/vision/tests/t3-d3-try-2.txt), [sofa labels](clips/sofa_occlusion.labels.json)
 

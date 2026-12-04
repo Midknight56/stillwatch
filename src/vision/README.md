@@ -14,7 +14,7 @@ Use `tests/room.json` as a setup example. Set `background` to a picture of the e
 
 Put an `objects` point at the center of each object at rest. Use an `object_surfaces` point on a clear nearby patch of the same support surface. For a cup, vision learns the resting position by matching its shape and contrast near the point. It looks for a missing cup and a nearby hand or face.
 
-Vision checks hip height and leg bend near seats. It compares the body outline with the pose for a person stretched across the sofa or lying face down. A floor event needs a drop from a recent upright or seated pose and a short stretch of steady floor contact. It sends one event and can report another after the person gets up. If the first pose is unclear, the model tries the crop with room clutter masked out. If the pose stays unclear, the report says UNKNOWN. Scripted playback takes a CSV path.
+Vision checks hip height and leg bend near seats. It compares the body outline with the pose for a person stretched across the sofa or lying face down. A floor event needs a drop from a recent upright or seated pose and a short stretch of steady floor contact. It sends one event and can report another after the person gets up. A second rule reads the whole picture: a fast drop of the hips from an upright torso to a flat torso, held for half a second, is a fall unless the body rests in a bed or sofa zone. Either rule can report a fall; one fall gives one report. Held out scores on real clips are in `tests/real-heldout.md`. If the first pose is unclear, the model tries the crop with room clutter masked out. If the pose stays unclear, the report says UNKNOWN. Scripted playback takes a CSV path.
 
 ## T3 and tuning
 
