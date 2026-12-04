@@ -3,9 +3,9 @@
 """Detect a body in the crop and classify the observation in room coordinates."""
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from io import BytesIO
-from math import dist, isfinite
+from math import atan2, degrees, dist, isfinite
 
 import mediapipe as mp
 import numpy as np
@@ -289,19 +289,85 @@ class FloorFall:
         return False
 
 
+class MotionFall:
+    """Report a fast drop from upright to flat, seen in body points over the whole picture.
+
+    Tuned only on GMDCSA24 Subjects 1 and 2 (src/vision/tests/real-split.md). The values
+    sit in the middle of a flat area of the tuning grid (tests/real-tuning.md).
+    """
+
+    UPRIGHT_DEGREES = 35
+    FLAT_DEGREES = 60
+    DROP_TORSOS = 0.3
+    WINDOW_MS = 2000
+    HOLD_MS = 500
+    REARM_MS = 1000
+
+    def __init__(self, size):
+        self.size = np.array(size, dtype=float)
+        self.upright = deque()
+        self.flat_since = None
+        self.armed = True
+        self.upright_since = None
+
+    def update(self, points, stamp):
+        hips = point_center(points, HIPS)
+        shoulders = point_center(points, SHOULDERS)
+        if hips is None or shoulders is None:
+            return False
+        hips = hips * self.size
+        shoulders = shoulders * self.size
+        torso = shoulders - hips
+        angle = degrees(atan2(abs(torso[0]), -torso[1]))
+        length = float(np.linalg.norm(torso))
+        if angle < self.UPRIGHT_DEGREES:
+            self.upright.append((stamp, hips[1], length))
+            if self.upright_since is None:
+                self.upright_since = stamp
+            if stamp - self.upright_since >= self.REARM_MS:
+                self.armed = True
+            self.flat_since = None
+            return False
+        self.upright_since = None
+        while self.upright and stamp - self.upright[0][0] > self.WINDOW_MS + self.HOLD_MS:
+            self.upright.popleft()
+        if angle <= self.FLAT_DEGREES:
+            self.flat_since = None
+            return False
+        if not self.armed:
+            return False
+        start = stamp if self.flat_since is None else self.flat_since
+        if not any(start - when <= self.WINDOW_MS and hips[1] - height >= self.DROP_TORSOS * size
+                   for when, height, size in self.upright):
+            return False
+        self.flat_since = start
+        if stamp - start < self.HOLD_MS:
+            return False
+        self.armed = False
+        self.flat_since = None
+        return True
+
+
+def has_torso(points):
+    return all(points[i] is not None for i in SHOULDERS + HIPS)
+
+
 class PoseVision:
     def __init__(self, config):
         self.room = Room(config)
         self.falls = FloorFall()
+        self.motion = MotionFall(self.room.size)
 
     def __enter__(self):
         self.pose = mp.solutions.pose.Pose(model_complexity=1)
         self.foreground_pose = mp.solutions.pose.Pose(model_complexity=1, static_image_mode=True)
+        self.whole_pose = mp.solutions.pose.Pose(model_complexity=1)
         return self
 
     def __exit__(self, *exc):
         self.pose.close()
         self.foreground_pose.close()
+        self.whole_pose.close()
 
     def unknown(self, stamp, points=None):
         self.falls.update(sw.UNKNOWN, None, None, stamp)
@@ -311,6 +377,30 @@ class PoseVision:
         frame = read_rgb(jpeg, size) if size == self.room.size else None
         if frame is None:
             return self.unknown(stamp)
+        # The whole picture is checked on every frame, so the tracker keeps the body
+        # even when the room difference finds no box.
+        whole = self.whole_points(frame)
+        result = self.observe_room(frame, size, stamp)
+        points, landmarks = (result.points, None) if has_torso(result.points) else whole
+        if not self.motion.update(points, stamp) or result.fall:
+            return result
+        if result.posture != sw.UNKNOWN:
+            return replace(result, fall=True)
+        if landmarks is None:
+            return result
+        confidence = round(100 * min(landmarks[i].visibility for i in SHOULDERS + HIPS))
+        return Observation(sw.LYING, True, sw.NO_OBJECT, max(MIN_CONFIDENCE, confidence), points)
+
+    def whole_points(self, frame):
+        result = self.whole_pose.process(frame)
+        if result.pose_landmarks is None or len(result.pose_landmarks.landmark) != sw.POINT_COUNT:
+            return (None,) * sw.POINT_COUNT, None
+        landmarks = result.pose_landmarks.landmark
+        points = tuple((point.x, point.y) if point.visibility >= MIN_VISIBILITY
+                       and 0 <= point.x <= 1 and 0 <= point.y <= 1 else None for point in landmarks)
+        return points, landmarks
+
+    def observe_room(self, frame, size, stamp):
         box = background_box(frame, self.room.background)
         if box is None or box[2] > max(size) * 0.75:
             return self.unknown(stamp)

@@ -1,0 +1,15 @@
+{
+  "note": "Labelled by eye from one frame per second on 4 December 2026, before any stock clip was scored. Times are seconds from the clip start. These clips are held out: no rule, threshold or weight is picked from them.",
+  "clips": [
+    {"id": "mixkit-23814", "kind": "Fall", "fall": [14, 17], "scene": "A man walks toward the camera across snow and falls face down. Outdoors, still camera."},
+    {"id": "pexels-3700267", "kind": "Fall", "fall": [6, 9], "scene": "A man climbs over a sofa, falls onto the floor and lies on a rug. Indoors, the camera moves a little."},
+    {"id": "pexels-6892453", "kind": "ADL", "scene": "A woman sits on a sofa, then lies down on it. Indoors, still camera."},
+    {"id": "pexels-6975016", "kind": "ADL", "scene": "An older woman stands and stretches on a mat. Indoors, still camera."},
+    {"id": "pexels-5708836", "kind": "ADL", "scene": "An older man walks in and sits down at a table. Indoors, still camera."},
+    {"id": "pexels-6817202", "kind": "ADL", "scene": "An older woman stands at a drawer and reads a book. Indoors, still camera."},
+    {"id": "pexels-7522221", "kind": "ADL", "scene": "An older man sits in a chair while a helper stands beside him. Indoors, still camera."},
+    {"id": "pexels-7694274", "kind": "ADL", "scene": "A man with a cane walks across a room and sits on a sofa. Indoors, still camera."},
+    {"id": "pexels-6627880", "kind": "Floor", "scene": "A person lies on the floor for the whole clip. No fall is seen."},
+    {"id": "pexels-6024735", "kind": "Floor", "scene": "A woman lies on the floor for the whole clip, 3 seconds. No fall is seen."}
+  ]
+}
