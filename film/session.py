@@ -170,7 +170,8 @@ def record_setup(browser, url, output):
             .masthead { margin: 0 0 12px; }
             #setup-fields { display: grid; grid-template-columns: 0.8fr 1fr; gap: 14px; }
             #setup-fields > .history { margin: 0; }
-            .setup-panel { gap: 6px; }
+            .setup-panel { gap: 4px; }
+            .setup-panel label { font-size: 15px; gap: 2px; }
             #room-diagram { width: 270px; }
             .settings-note { grid-column: 1 / -1; margin: 0; }
             input, select, button { min-height: 34px; }
