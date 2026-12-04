@@ -347,9 +347,12 @@ class MotionFall:
         self.flat_since = start
         if stamp - start < self.HOLD_MS:
             return False
+        self.disarm()
+        return True
+
+    def disarm(self):
         self.armed = False
         self.flat_since = None
-        return True
 
 
 def whole_posture(points, size):
@@ -417,6 +420,15 @@ class PoseVision:
         confidence = (round(100 * min(whole_landmarks[i].visibility for i in SHOULDERS + HIPS))
                       if whole_landmarks is not None and has_torso(whole[0]) else 0)
         moved = self.motion.update(points, stamp)
+        if result.fall:
+            # One fall gives one report, whichever rule saw it first.
+            self.motion.disarm()
+        elif moved and self.on_support(points):
+            moved = False
+        elif moved:
+            self.falls.reported = True
+            self.falls.upright.clear()
+            self.falls.settled = None
         if result.posture == sw.UNKNOWN and confidence >= MIN_CONFIDENCE:
             posture = whole_posture(points, self.room.size)
             if posture != sw.UNKNOWN:
@@ -428,6 +440,12 @@ class PoseVision:
         if landmarks is None:
             return result
         return Observation(sw.LYING, True, sw.NO_OBJECT, max(MIN_CONFIDENCE, confidence), points)
+
+    def on_support(self, points):
+        hips = point_center(points, HIPS)
+        shoulders = point_center(points, SHOULDERS)
+        center = tuple((hips + shoulders) * 0.5)
+        return self.room.lying_zone(center, tuple(hips), tuple(shoulders)) in ("BED", "SOFA")
 
     def whole_points(self, frame):
         result = self.whole_pose.process(frame)

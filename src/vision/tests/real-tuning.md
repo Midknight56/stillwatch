@@ -11,7 +11,7 @@ Vision now also runs the pose model on the whole picture on every frame. The bod
 3. the hips dropped by at least 0.3 torso lengths since that upright frame, and
 4. it stays flat for 0.5 seconds.
 
-It reports once and arms again after 1 second upright. A torso more than 135 degrees from vertical (shoulders far below the hips) is a bad body fit and is skipped; this came from a false alarm in tuning clip Subject 2 ADL 16. The older floor fall rule still runs beside it.
+It reports once and arms again after 1 second upright. A torso more than 135 degrees from vertical (shoulders far below the hips) is a bad body fit and is skipped; this came from a false alarm in tuning clip Subject 2 ADL 16. The older floor fall rule still runs beside it. One fall gives one report: when either rule reports, the other waits until the person is up again. The motion rule does not report when the body rests in a bed or sofa zone of the room setup.
 
 ## Posture when the room rules give none (`whole_posture`)
 
@@ -26,8 +26,10 @@ A grid over 216 settings ran on points saved from the tuning clips: upright 25, 
 | | Falls found | False alarms |
 | --- | --- | --- |
 | Before | 6 of 41 | 0 of 39 |
-| After | 35 of 41 | 0 of 39 |
+| Round 1 | 35 of 41 | 0 of 39 |
+| Round 2 | 35 of 41 | 0 of 39 |
+| Round 3 | 34 of 41 | 0 of 39 |
 
 Posture on labelled tuning frames: 1,821 of 5,616 right before, 4,630 of 5,616 after.
 
-Full output: `real-tuning-after.txt`. Round 1 (commit b01975c) added the motion rule only; the held out set was scored once after it. Round 2 added the posture fallback and the bad fit skip, again tuned only on Subjects 1 and 2, and the held out set was scored once more after that commit. Both held out results are in `real-heldout.md`.
+Full output: `real-tuning-after.txt`. Round 1 (commit b01975c) added the motion rule only; the held out set was scored once after it. Round 2 added the posture fallback and the bad fit skip, again tuned only on Subjects 1 and 2, and the held out set was scored once more after that commit. Round 3 came from the scripted T3 clips, run on the host with the T3 guest scorer: round 2 reported some falls twice and reported a fall on the evening sofa clip (5 false alarms, `t3-host-before.txt` is the old code and passes with 0). Round 3 gives one report per fall and skips bed and sofa zones; the scripted clips pass again with 6 of 6 falls and 0 false alarms (`t3-host-after.txt`). The held out set was scored once more after the round 3 commit. All held out results are in `real-heldout.md`.
