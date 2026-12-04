@@ -298,6 +298,7 @@ class MotionFall:
 
     UPRIGHT_DEGREES = 35
     FLAT_DEGREES = 60
+    UPSIDE_DOWN_DEGREES = 135
     DROP_TORSOS = 0.3
     WINDOW_MS = 2000
     HOLD_MS = 500
@@ -320,6 +321,9 @@ class MotionFall:
         torso = shoulders - hips
         angle = degrees(atan2(abs(torso[0]), -torso[1]))
         length = float(np.linalg.norm(torso))
+        if angle > self.UPSIDE_DOWN_DEGREES:
+            # Shoulders far below the hips is a bad body fit, not a person on the floor.
+            return False
         if angle < self.UPRIGHT_DEGREES:
             self.upright.append((stamp, hips[1], length))
             if self.upright_since is None:
@@ -346,6 +350,30 @@ class MotionFall:
         self.armed = False
         self.flat_since = None
         return True
+
+
+def whole_posture(points, size):
+    """Posture from body points alone, used when the room rules give none.
+
+    Tuned only on GMDCSA24 Subjects 1 and 2 posture labels (tests/real-tuning.md).
+    """
+    hips = point_center(points, HIPS)
+    shoulders = point_center(points, SHOULDERS)
+    if hips is None or shoulders is None:
+        return sw.UNKNOWN
+    scale = np.array(size, dtype=float)
+    torso = (shoulders - hips) * scale
+    angle = degrees(atan2(abs(torso[0]), -torso[1]))
+    if angle > 60:
+        return sw.LYING
+    if angle >= 45:
+        return sw.UNKNOWN
+    thighs = [(np.array(points[knee]) - np.array(points[hip])) * scale
+              for hip, knee, _ in LEGS if points[hip] is not None and points[knee] is not None]
+    if not thighs:
+        return sw.UNKNOWN
+    bend = min(degrees(atan2(abs(x), y)) for x, y in thighs)
+    return sw.STANDING if bend < 25 else sw.SITTING
 
 
 def has_torso(points):
@@ -382,13 +410,23 @@ class PoseVision:
         whole = self.whole_points(frame)
         result = self.observe_room(frame, size, stamp)
         points, landmarks = (result.points, None) if has_torso(result.points) else whole
-        if not self.motion.update(points, stamp) or result.fall:
+        if landmarks is not None and has_torso(points):
+            # Send the body points the whole picture found, so the family page can draw them.
+            result = replace(result, points=points)
+        whole_landmarks = whole[1]
+        confidence = (round(100 * min(whole_landmarks[i].visibility for i in SHOULDERS + HIPS))
+                      if whole_landmarks is not None and has_torso(whole[0]) else 0)
+        moved = self.motion.update(points, stamp)
+        if result.posture == sw.UNKNOWN and confidence >= MIN_CONFIDENCE:
+            posture = whole_posture(points, self.room.size)
+            if posture != sw.UNKNOWN:
+                result = replace(result, posture=posture, confidence=confidence)
+        if not moved or result.fall:
             return result
         if result.posture != sw.UNKNOWN:
-            return replace(result, fall=True)
+            return replace(result, posture=sw.LYING, fall=True)
         if landmarks is None:
             return result
-        confidence = round(100 * min(landmarks[i].visibility for i in SHOULDERS + HIPS))
         return Observation(sw.LYING, True, sw.NO_OBJECT, max(MIN_CONFIDENCE, confidence), points)
 
     def whole_points(self, frame):

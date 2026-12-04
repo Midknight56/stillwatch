@@ -11,7 +11,11 @@ Vision now also runs the pose model on the whole picture on every frame. The bod
 3. the hips dropped by at least 0.3 torso lengths since that upright frame, and
 4. it stays flat for 0.5 seconds.
 
-It reports once and arms again after 1 second upright. The older floor fall rule still runs beside it.
+It reports once and arms again after 1 second upright. A torso more than 135 degrees from vertical (shoulders far below the hips) is a bad body fit and is skipped; this came from a false alarm in tuning clip Subject 2 ADL 16. The older floor fall rule still runs beside it.
+
+## Posture when the room rules give none (`whole_posture`)
+
+When the room rules report no posture and the whole picture finds the torso with at least 60% confidence, posture comes from the body points: lying when the torso is over 60 degrees from vertical; when it is under 45 degrees, standing if a thigh is within 25 degrees of straight down, otherwise sitting. A grid over upright 30 to 50, flat 55 to 65 and thigh 20 to 55 degrees ran on the tuning labels. Sharper thigh values (20) scored a little higher but sat at the grid edge, so 25 was kept.
 
 ## How the values were picked
 
@@ -24,4 +28,6 @@ A grid over 216 settings ran on points saved from the tuning clips: upright 25, 
 | Before | 6 of 41 | 0 of 39 |
 | After | 35 of 41 | 0 of 39 |
 
-Full output: `real-tuning-after.txt`. The held out set was scored once, after this file and the code were committed.
+Posture on labelled tuning frames: 1,821 of 5,616 right before, 4,630 of 5,616 after.
+
+Full output: `real-tuning-after.txt`. Round 1 (commit b01975c) added the motion rule only; the held out set was scored once after it. Round 2 added the posture fallback and the bad fit skip, again tuned only on Subjects 1 and 2, and the held out set was scored once more after that commit. Both held out results are in `real-heldout.md`.
