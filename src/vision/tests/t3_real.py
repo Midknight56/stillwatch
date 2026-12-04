@@ -251,6 +251,7 @@ def main():
     parser.add_argument("dataset", type=Path)
     parser.add_argument("results", type=Path, help="path for the per clip CSV")
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--subjects", default="", help="comma list of subject numbers, such as 3,4")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs needs a positive integer")
@@ -259,6 +260,14 @@ def main():
     calibrations = json.loads(calibration_text)
     clips = read_clips(args.dataset)
     assignments = room_assignments(calibrations, clips)
+    if args.subjects:
+        # Score one fixed set from real-split.md, such as the held out subjects.
+        chosen = {f"Subject {number.strip()}" for number in args.subjects.split(",")}
+        clips = [clip for clip in clips if clip.subject in chosen]
+        calibrations = {room: config for room, config in calibrations.items()
+                        if f"Subject {config['subject']}" in chosen}
+        if not clips:
+            parser.error("--subjects matched no clips")
 
     print("T3 real clips")
     print("Source: GMDCSA24, MIT licence")
