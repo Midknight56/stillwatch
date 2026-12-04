@@ -24,21 +24,22 @@
       <h2 class="eyebrow" id="live-heading">Home status</h2>
       <p class="phase" id="phase" aria-live="polite">Waiting for status</p>
       <p class="incident" id="incident" hidden></p>
-      <div class="facts">
-        <div><p class="eyebrow">Last posture</p><p id="posture">No pose yet</p></div>
-        <div id="object-details" hidden><p class="eyebrow">Object</p><p id="object"></p></div>
+      <div class="seen">
+        <div>
+          <div class="facts">
+            <div><p class="eyebrow">Last posture</p><p id="posture">No pose yet</p></div>
+            <div id="object-details" hidden><p class="eyebrow">Object</p><p id="object"></p></div>
+          </div>
+          <p id="fall" hidden>Possible fall in the last pose.</p>
+        </div>
+        <figure class="camera" aria-labelledby="camera-heading">
+          <img id="picture" class="picture" alt="Latest camera picture with the body points vision found" hidden>
+          <p id="no-picture" class="no-picture">No camera picture yet.</p>
+          <figcaption id="camera-heading">Camera, with the body points vision found</figcaption>
+        </figure>
       </div>
-      <p id="fall" hidden>Possible fall in the last pose.</p>
       <button id="ok" class="primary" type="button" hidden>I'm OK</button>
       <p class="feedback" id="answer-result" role="status"></p>
-    </section>
-    <section class="card camera" aria-labelledby="camera-heading">
-      <h2 class="eyebrow" id="camera-heading">Camera</h2>
-      <figure>
-        <img id="picture" class="picture" alt="Latest camera picture with the body points vision found" hidden>
-        <p id="no-picture" class="no-picture">No camera picture yet.</p>
-        <figcaption>The latest camera picture. The lines show the body points vision found.</figcaption>
-      </figure>
     </section>
     <section class="card ledger" aria-labelledby="day-heading">
       <div class="section-heading">

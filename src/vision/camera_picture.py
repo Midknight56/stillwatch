@@ -6,22 +6,36 @@ import os
 
 from PIL import Image, ImageDraw
 
-LONG_SIDE = 480
+SIDE = 360
+MARGIN = 1.4
 QUALITY = 80
 BONES = ((11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23), (12, 24), (23, 24),
          (23, 25), (25, 27), (24, 26), (26, 28), (27, 31), (28, 32), (0, 11), (0, 12))
 LINE, EDGE, DOT = "#4c7a5a", "#ffffff", "#d9653b"
 
 
+def body_square(points, width, height):
+    """A square of the frame around the body points, so a small phone shows the person."""
+    shown = [(x * width, y * height) for x, y in (point for point in points if point)]
+    short = min(width, height)
+    if not shown:
+        return ((width - short) // 2, (height - short) // 2, short)
+    xs, ys = [x for x, _ in shown], [y for _, y in shown]
+    side = round(min(short, max(short / 4, MARGIN * max(max(xs) - min(xs), max(ys) - min(ys)))))
+    left = round(min(max(0, (min(xs) + max(xs)) / 2 - side / 2), width - side))
+    top = round(min(max(0, (min(ys) + max(ys)) / 2 - side / 2), height - side))
+    return left, top, side
+
+
 def picture(image, points):
-    """Return JPEG bytes: the frame scaled to LONG_SIDE with points (0 to 1) drawn on it."""
+    """Return JPEG bytes: a square around the body, SIDE pixels wide, with points (0 to 1) drawn."""
     image = image.convert("RGB")
-    scale = LONG_SIDE / max(image.size)
-    if scale < 1:
-        image = image.resize((round(image.width * scale), round(image.height * scale)),
-                             Image.Resampling.BILINEAR)
     width, height = image.size
-    where = [None if point is None else (point[0] * width, point[1] * height) for point in points]
+    left, top, side = body_square(points, width, height)
+    image = image.crop((left, top, left + side, top + side)).resize((SIDE, SIDE), Image.Resampling.BILINEAR)
+    scale = SIDE / side
+    where = [None if point is None else ((point[0] * width - left) * scale, (point[1] * height - top) * scale)
+             for point in points]
     draw = ImageDraw.Draw(image)
     for a, b in BONES:
         if where[a] and where[b]:

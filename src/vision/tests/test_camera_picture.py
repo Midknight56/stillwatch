@@ -7,20 +7,28 @@ import unittest
 
 from PIL import Image
 
-from camera_picture import BONES, LONG_SIDE, picture, store
+from camera_picture import BONES, SIDE, body_square, picture, store
 
 
 class CameraPictureTest(unittest.TestCase):
-    def test_scales_the_frame_and_draws_the_points(self):
+    def test_crops_a_square_around_the_body_and_draws_the_points(self):
         points = [None] * 33
-        points[11], points[12] = (0.25, 0.5), (0.75, 0.5)
+        points[11], points[12] = (0.70, 0.40), (0.80, 0.40)
+        points[27] = (0.75, 0.80)
+        left, top, side = body_square(points, 1920, 1080)
+        self.assertTrue(left <= 0.70 * 1920 and 0.80 * 1920 <= left + side)
+        self.assertTrue(top <= 0.40 * 1080 and 0.80 * 1080 <= top + side)
+        self.assertLess(side, 1080)
         data = picture(Image.new("RGB", (1920, 1080), "black"), points)
         image = Image.open(BytesIO(data))
-        self.assertEqual((image.format, max(image.size)), ("JPEG", LONG_SIDE))
+        self.assertEqual((image.format, image.size), ("JPEG", (SIDE, SIDE)))
         self.assertIn((11, 12), BONES)
-        middle = image.getpixel((image.width // 2, image.height // 2))
-        self.assertGreater(middle[1], 60)  # the shoulder line crosses the middle
-        self.assertLess(max(image.getpixel((5, 5))), 30)  # the rest of the frame is untouched
+        shoulder = ((0.75 * 1920 - left) * SIDE / side, (0.40 * 1080 - top) * SIDE / side)
+        self.assertGreater(image.getpixel(tuple(map(round, shoulder)))[1], 60)
+        self.assertLess(max(image.getpixel((3, SIDE - 3))), 30)
+
+    def test_no_points_gives_the_middle_of_the_frame(self):
+        self.assertEqual(body_square([None] * 33, 1920, 1080), (420, 0, 1080))
 
     def test_store_replaces_the_whole_file(self):
         with tempfile.TemporaryDirectory() as folder:
