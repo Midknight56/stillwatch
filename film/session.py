@@ -167,6 +167,7 @@ def record_setup(browser, url, output):
         page.add_style_tag(content="""
             :root { font-size: 14px; }
             .shell { width: 100%; padding: 12px 24px; }
+            .masthead { margin: 0 0 12px; }
             #setup-fields { display: grid; grid-template-columns: 0.8fr 1fr; gap: 14px; }
             #setup-fields > .history { margin: 0; }
             .setup-panel { gap: 6px; }
