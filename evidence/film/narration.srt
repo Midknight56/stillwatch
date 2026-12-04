@@ -1,0 +1,63 @@
+1
+00:00:00,000 --> 00:00:05,100
+A fall at home. The camera sees it, and Stillwatch starts a check.
+
+2
+00:00:05,100 --> 00:00:07,250
+Stillwatch asks: "Are you okay, or do you need help?"
+
+3
+00:00:07,250 --> 00:00:10,000
+If nobody answers in time, the family gets an alert.
+
+4
+00:00:10,000 --> 00:00:12,350
+Now we kill the guard on purpose.
+
+5
+00:00:12,350 --> 00:00:18,000
+The launch monitor restarts it. The same check still alerts on time.
+
+6
+00:00:18,000 --> 00:00:21,450
+On the next check, the alert reaches the family phone.
+
+7
+00:00:21,450 --> 00:00:24,850
+They tap OK. The guard closes the incident.
+
+8
+00:00:24,850 --> 00:00:32,000
+The phone confirms their OK was received.
+
+9
+00:00:32,000 --> 00:00:35,350
+On the last check, nobody answers.
+
+10
+00:00:35,350 --> 00:00:40,350
+Stillwatch waits the full answer time, then emails the chosen contact.
+
+11
+00:00:40,350 --> 00:00:48,500
+No video leaves the home. The family sees one picture with the body points.
+
+12
+00:00:48,500 --> 00:00:51,050
+Here the email lands in a local inbox.
+
+13
+00:00:51,050 --> 00:00:56,000
+Every step is saved to a journal, so a restart does not lose the alert.
+
+14
+00:00:56,000 --> 00:01:01,000
+At home, set contacts, room zones, quiet hours and wait times.
+
+15
+00:01:01,000 --> 00:01:05,000
+Every release passes these checks on QEMU test machines.
+
+16
+00:01:05,000 --> 00:01:09,000
+The dates mark the saved results.

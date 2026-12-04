@@ -67,6 +67,7 @@ fi
 mkdir "$take/gate"
 cp evidence/gate-*.md "$take/gate/"
 cp evidence/film/captions.srt "$take/captions.srt"
+cp evidence/film/narration.srt "$take/narration.srt"
 if [[ -n "$reply" ]]; then
     [[ -f "$reply" && -r "$reply" ]] || { echo 'Set SW_FILM_REPLY to a readable WAV file'; exit 2; }
     ffmpeg -nostdin -v error -i "$reply" -map 0:a:0 -ac 1 -ar 16000 -c:a pcm_s16le "$work/spoken-reply.wav"

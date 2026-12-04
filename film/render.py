@@ -5,13 +5,14 @@
 from collections import deque
 from functools import lru_cache
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from timeline import FPS, OUTPUT_SIZE, PHONE_AT, SETUP_AT, SETUP_PANEL_SIZE, SIZE, load
+from timeline import FPS, OUTPUT_SIZE, PHONE_AT, SETUP_AT, SETUP_PANEL_SIZE, SIZE, load, milliseconds
 
 
 POSE_AT = (24, 346)
@@ -165,11 +166,37 @@ def extract_frame(movie, frame, destination):
     )
 
 
+def read_narration(path, captions):
+    """Spoken lines for the text bar (take/narration.srt), one per numbered block.
+
+    Each line shows from its start until the next line starts. The lines must cover the film,
+    and none may cross a scene edge, so the bar always speaks about the scene on screen.
+    """
+    lines = []
+    for block in path.read_text(encoding="utf-8").replace("\r\n", "\n").strip().split("\n\n"):
+        rows = block.split("\n")
+        match = re.fullmatch(r"(\d+):(\d+):(\d+),(\d+) --> (\d+):(\d+):(\d+),(\d+)", rows[1] if len(rows) == 3 else "")
+        if not match:
+            raise ValueError("Use one line per numbered narration block")
+        start, end = milliseconds(match.groups()[:4]), milliseconds(match.groups()[4:])
+        if start != (lines[-1][1] if lines else 0) or end <= start:
+            raise ValueError("Narration lines must cover the film in order")
+        lines.append((start, end, rows[2]))
+    edges = {caption.end for caption in captions}
+    if lines[-1][1] != captions[-1].end or not edges <= {end for _, end, _ in lines}:
+        raise ValueError("Narration lines must end on every scene edge")
+    return lines
+
+
 def encode(movie, track, plan, take):
     playback = Playback(plan, take)
     captions = plan.captions
+    narration_path = take / "narration.srt"
+    narration = read_narration(narration_path, captions) if narration_path.is_file() else None
     card = gate_frame(plan.gate, captions[-1].text)
     setup = setup_frame(plan.setup, captions[-2].text)
+    cards = {}
+    line_index = 0
     plan.question.place(track, plan.question_at, captions[-1].end / 1000, plan.reply, plan.reply_at)
     caption_index = 0
     with subprocess.Popen(
@@ -185,13 +212,17 @@ def encode(movie, track, plan, take):
                 millis = frame * 1000 // FPS
                 if millis >= captions[caption_index].end:
                     caption_index += 1
+                text = captions[caption_index].text
+                if narration:
+                    while millis >= narration[line_index][1]:
+                        line_index += 1
+                    text = narration[line_index][2]
                 if caption_index == len(captions) - 1:
-                    pixels = card
+                    pixels = cards.get(text) or cards.setdefault(text, gate_frame(plan.gate, text)) if narration else card
                 elif caption_index == len(captions) - 2:
-                    pixels = setup
+                    pixels = cards.get(text) or cards.setdefault(text, setup_frame(plan.setup, text)) if narration else setup
                 else:
-                    pixels = playback.video_frame(millis / 1000, captions[caption_index].text,
-                                                  opening=caption_index == 0)
+                    pixels = playback.video_frame(millis / 1000, text, opening=caption_index == 0)
                 stream.write(pixels)
         if encoder.wait():
             raise ValueError("Video encoding did not finish")

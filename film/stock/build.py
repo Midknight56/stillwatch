@@ -3,7 +3,7 @@
 """Build the film's pose reports and camera frames from real vision results on stock clips.
 
 Inputs: the clip folders (one per clip id, each with clip.mp4) and the per frame report files
-that src/vision/tests/t3_stock.py wrote for them. Nothing here changes a result: every posture,
+that src/vision/tests/t3_stock.py (or film/stock/film_clip.py, for the film clip) wrote for them. Nothing here changes a result: every posture,
 fall flag, confidence and body point is copied from those files.
 
   python3 film/stock/build.py reports CLIPS REPORTS     writes film/film-reports.csv, film/film-filler.csv
@@ -24,8 +24,10 @@ sys.path.insert(0, str(FILM))
 from render import THEME  # noqa: E402  one place for the film colours
 sys.path.insert(0, str(FILM.parent / "src/vision"))
 from camera_picture import picture  # noqa: E402  the same picture vision makes
-STANDING_CLIP = "pexels-6975016"
-FALL_CLIP = "pexels-3700267"
+# One real fall clip from the GMDCSA24 dataset (MIT licence): the same person walks, then falls.
+STANDING_CLIP = "gmdcsa24-s2-fall17"
+FALL_CLIP = "gmdcsa24-s2-fall17"
+STANDING_FROM_MS = 800
 STANDING_AT = 2.0
 FALL_AT = 5.0
 SWITCH_AT = 3.5
@@ -58,7 +60,7 @@ def report_row(row, clip, fall=None):
 
 def pick(reports):
     standing = rows(reports, STANDING_CLIP)
-    calm = [row for row in standing if row["posture"] == "standing" and row["ms"] >= 2500
+    calm = [row for row in standing if row["posture"] == "standing" and row["ms"] >= STANDING_FROM_MS
             and int(row["confidence"]) >= 90 and sum(p is not None for p in points(row)) >= 20]
     if not calm:
         raise ValueError("No clear standing report in the standing clip")
@@ -97,7 +99,7 @@ def write_reports(clips, reports):
             with_picture(clips, report_row(fall, FALL_CLIP), fall, FALL_CLIP)] * 2
     step = max(1, len(lying) // 30)
     filler = [with_picture(clips, report_row(row, FALL_CLIP), row, FALL_CLIP)
-              for row in lying[::step]][:30]
+              for row in lying[::step][:30]]
     if len(filler) < 30:
         raise ValueError("Not enough lying reports after the fall")
     for name, table in (("film-reports.csv", main), ("film-filler.csv", filler)):
@@ -171,6 +173,9 @@ def draw_result(image, row, box):
 def write_camera(clips, reports, out):
     standing, fall, _ = pick(reports)
     out.mkdir(parents=True, exist_ok=False)
+    if STANDING_CLIP == FALL_CLIP:
+        print(f"Camera frames: {one_clip(clips, reports, out, fall)} in {out}")
+        return
     plan = ((STANDING_CLIP, standing["ms"] / 1000 - STANDING_AT, 0, SWITCH_AT, standing["ms"]),
             (FALL_CLIP, fall["ms"] / 1000 - FALL_AT, SWITCH_AT, OPENING_END, fall["ms"]))
     index = 0
@@ -190,6 +195,28 @@ def write_camera(clips, reports, out):
             image.save(out / f"{index:04d}.png")
             index += 1
     print(f"Camera frames: {index} in {out}")
+
+
+def one_clip(clips, reports, out, fall):
+    """One clip for the whole opening, played straight through on the film clock.
+
+    The fall report lands at FALL_AT as before. Before the clip starts the first frame holds,
+    and after it ends the last frame holds (the person lies still on the floor).
+    """
+    video = clips / FALL_CLIP / "clip.mp4"
+    table = rows(reports, FALL_CLIP)
+    box = crop_box(video, table, 0, table[-1]["ms"] / 1000)
+    images = frames(video, 0, 10_000, box)
+    offset = fall["ms"] / 1000 - FALL_AT
+    count = round(OPENING_END * FPS)
+    for index in range(count):
+        at = min(max(0, round((index / FPS + offset) * FPS)), len(images) - 1)
+        ms = at / FPS * 1000
+        row = max((r for r in table if r["ms"] <= ms), key=lambda r: r["ms"])
+        image = images[at].copy()
+        draw_result(image, row, box)
+        image.save(out / f"{index:04d}.png")
+    return count
 
 
 if __name__ == "__main__":

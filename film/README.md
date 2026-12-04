@@ -11,7 +11,7 @@
 | 00:56 to 01:01 | The local setup page shows contacts, room zones, quiet hours and waits. |
 | 01:01 to 01:09 | The final card shows the saved T6 and T8 results and their report dates. |
 
-The camera view is free stock video ([licences](stock/LICENCES.md)). Stillwatch vision ran on each clip on the PC with the same code as the guest, and the body points and result drawn on the video are its real output for that frame ([results](stock/reports/)). The guest does not run vision in the film: the fixture sends the saved reports for the standing frame, the fall frame and 30 lying frames after it (`film-reports.csv`, `film-filler.csv`, made by `stock/build.py`). The phone shows the camera picture for each report: the same stock frame with the same body points (`pictures/`), put in place by the fixture just before its report, as vision does live. The phone, terminal and question run on the same clock. The question comes from the guest sound card. The inbox stays local.
+The camera view is one clip from GMDCSA24, a public fall dataset under the MIT licence: a man walks, trips and falls forward ([licences](stock/LICENCES.md)). Stillwatch vision ran on the clip on the PC with the same code as the guest, and the body points and result drawn on the video are its real output for that frame ([results](stock/reports/)). The guest does not run vision in the film: the fixture sends the saved reports for the standing frame, the fall frame and 30 lying frames after it (`film-reports.csv`, `film-filler.csv`, made by `stock/build.py`). The phone shows the camera picture for each report: the same clip frame with the same body points (`pictures/`), put in place by the fixture just before its report, as vision does live. The phone, terminal and question run on the same clock. The question comes from the guest sound card. The inbox stays local.
 
 The last card uses the [release test](../evidence/gate-20261203-163441.md), the same one the README quotes. The six stills are in [evidence/film](../evidence/film/). The [T6 stock result](../tests/target/t6-after-stock.txt) records 600 incidents with family alerts and preserved deadlines.
 
@@ -27,6 +27,8 @@ wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh check take01'
 ```
 
 Use a free machine name and a new take name each time. Set `SW_TEST_CHROME` in WSL if the browser is outside the usual path. The recorder checks for a free browser slot. It closes its guest and saves the card's sound file.
+
+The text bar shows the spoken lines in [narration.srt](../evidence/film/narration.srt). Each line stays until the next one starts, and no line crosses a scene edge. The narrator voice is mixed in after the check, in the quiet gaps around the device question.
 
 Each take goes under `D:/Projects/qnx-entries/_data/stillwatch/film/`. The take keeps the original captures, captions, gate reports, movie and stills. The check compares the movie sound and panels with their sources. It reads the words in key frames and checks each still against the movie.
 

@@ -134,6 +134,27 @@ class FilmTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("differs from the film", result.stderr)
 
+    def write_narration(self, ends):
+        stamp = lambda ms: f"00:{ms // 60000:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+        starts = [0] + ends[:-1]
+        (self.work / "narration.srt").write_text("\n\n".join(
+            f"{i}\n{stamp(a)} --> {stamp(b)}\nSpoken line {i}." for i, (a, b) in enumerate(zip(starts, ends), 1)),
+            encoding="utf-8")
+
+    def test_narration_lines_show_in_the_text_bar(self):
+        from timeline import read_captions
+
+        edges = [caption.end for caption in read_captions(self.captions)]
+        self.write_narration(sorted(set(edges + [4000, 25000, 44000])))
+        result = self.render()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.run_step("check", self.terminal, self.captions, self.output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.write_narration([4000] + [edge + 500 for edge in edges[:-1]] + [edges[-1]])
+        result = self.render()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("scene edge", result.stderr)
+
     def test_rejects_a_phone_alert_after_recovery(self):
         self.frames[4][0] = 18.1
         self.assert_rejected("phone alert in the recovery scene")

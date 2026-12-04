@@ -2,7 +2,7 @@
 
 A home fall check and family alert for QNX 8.0 ([versions](evidence/sources.md)).
 
-Watch the film: [69 seconds of a live run](evidence/film/stillwatch.mp4), with the [scene guide](film/README.md), [captions](evidence/film/captions.srt) and [six stills](evidence/film/).
+Watch the film: [69 seconds of a live run](evidence/film/stillwatch.mp4), with the [scene guide](film/README.md), [spoken lines](evidence/film/narration.srt) and [six stills](evidence/film/).
 
 ## Judging criteria at a glance
 
@@ -43,7 +43,7 @@ make demo
 
 Open the printed family page address when it appears. Watch the camera picture and pose go from standing to lying as the check starts. Tap **I'm OK** during the check, or wait for the family alert and then the emergency contact alert. Press Ctrl+C to stop. Run the command again for a fresh check.
 
-The host demo uses the portable guard and the real family page with saved pose reports and camera pictures from real stock video. It needs no guest, webcam, sound or external mail service.
+The host demo uses the portable guard and the real family page with saved pose reports and camera pictures from a real fall video. It needs no guest, webcam, sound or external mail service.
 
 ## Run it
 

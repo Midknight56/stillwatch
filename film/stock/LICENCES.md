@@ -4,17 +4,12 @@ Every clip below was downloaded free on 4 December 2026. Each one sits in its ow
 `D:\Projects\qnx-entries\_data\stillwatch\stock\` and is only read as video data. No clip was bought.
 The film and the app carry no credit line.
 
-## Clips the film shows (Pexels licence)
-
-| Clip | Use | Video page | File | Size (bytes) |
-| --- | --- | --- | --- | --- |
-| pexels-6975016 | Film camera view (standing) and held out score | https://www.pexels.com/video/elderly-woman-exercising-at-home-6975016/ | https://videos.pexels.com/video-files/6975016/6975016-uhd_4096_2160_25fps.mp4 | 36036768 |
-| pexels-3700267 | Film camera view (fall) and held out score | https://www.pexels.com/video/funny-video-of-a-man-falling-from-a-sofa-3700267/ | https://videos.pexels.com/video-files/3700267/3700267-uhd_2160_3840_30fps.mp4 | 61988285 |
-
 ## Clips used only for the held out score (Pexels licence)
 
 | Clip | Video page | File | Size (bytes) |
 | --- | --- | --- | --- |
+| pexels-6975016 | https://www.pexels.com/video/elderly-woman-exercising-at-home-6975016/ | https://videos.pexels.com/video-files/6975016/6975016-uhd_4096_2160_25fps.mp4 | 36036768 |
+| pexels-3700267 | https://www.pexels.com/video/funny-video-of-a-man-falling-from-a-sofa-3700267/ | https://videos.pexels.com/video-files/3700267/3700267-uhd_2160_3840_30fps.mp4 | 61988285 |
 | pexels-6892453 | https://www.pexels.com/video/woman-lying-down-on-the-sofa-6892453/ | https://videos.pexels.com/video-files/6892453/6892453-hd_1920_1080_25fps.mp4 | 9233930 |
 | pexels-5708836 | https://www.pexels.com/video/elderly-person-sitting-down-on-a-chair-5708836/ | https://videos.pexels.com/video-files/5708836/5708836-uhd_3840_2160_25fps.mp4 | 21648760 |
 | pexels-6817202 | https://www.pexels.com/video/elderly-woman-opening-a-drawer-6817202/ | https://videos.pexels.com/video-files/6817202/6817202-hd_1920_1080_25fps.mp4 | 16265525 |
@@ -30,11 +25,14 @@ scored, then deleted: its page marks it with the Mixkit Stock Video Restricted L
 the Mixkit Stock Video Restricted License can be used in personal projects only." Its results are not reported and the
 file is gone.
 
-## Dataset used only for scoring (MIT licence)
+## Dataset: scoring and the film camera view (MIT licence)
 
 GMDCSA24, https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos, 160 clips, about 2.1 GB.
-Its MIT licence asks that the copyright notice goes with every copy. The film and the app show none of its frames,
-so it is used only to tune and score vision. Its licence text, as shipped in the dataset:
+It tunes and scores vision. Since 4 December 2026 one of its clips is also the film's camera view:
+`Subject 2/Fall/17.mp4` (a man walks, trips and falls forward), saved for the film as
+`D:\Projects\qnx-entries\_data\stillwatch\stock\gmdcsa24-s2-fall17\clip.mp4`. Frames of that clip are in
+`film/pictures/`. Its MIT licence asks that the copyright notice goes with every copy, so the notice below is in this
+file and in `film/pictures/GMDCSA24-LICENSE.txt`. Its licence text, as shipped in the dataset:
 
 ```
 MIT License
