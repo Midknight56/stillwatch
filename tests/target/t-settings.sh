@@ -52,7 +52,7 @@ done
 "$root/tools/qvm" put "$machine" "$work/sw-guard" "$work/sw-notify" src/common/sw_msgs.py \
     src/web/web_setup.py src/voice/sw-voice src/notify/tests/smtp.py \
     tests/target/t-settings-guest.py tests/target/t-settings-player.sh sw-settings/
-"$root/tools/qvm" put "$machine" src/voice/audio/question[1-4].wav sw-settings/audio/
+"$root/tools/qvm" put "$machine" src/voice/audio/{,recorded-}question[1-4].wav sw-settings/audio/
 QVM_TIMEOUT=175 "$root/tools/qvm" sudo "$machine" 'umask 077 && cd sw-settings &&
     chmod 700 sw-guard sw-notify t-settings-player.sh &&
     python3 -Bu t-settings-guest.py'

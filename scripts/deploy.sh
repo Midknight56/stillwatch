@@ -25,7 +25,7 @@ trap 'exit 130' INT TERM
 
 files=(build/qnx-x86_64/sw-{camera,guard,notify,local,web}
        launcher/{parts.conf,release.conf,start.sh} src/common/sw_msgs.py src/vision/*.py
-       src/voice/sw-voice src/voice/audio/question[1-4].wav
+       src/voice/sw-voice src/voice/audio/{,recorded-}question[1-4].wav
        src/web/*.{py,html,js,css} tests/target/t0-{reports.csv,guest.sh})
 if [[ -f "$room" ]]; then
     python3 -B - "$room" "$work" <<'PY'
@@ -57,7 +57,7 @@ stage=$remote
     chmod 755 sw-camera sw-guard sw-notify sw-local sw-web sw-voice start.sh
     chmod 644 sw_msgs.py web_*.py *.html *.js *.css
     mkdir -m 755 audio
-    mv question[1-4].wav audio/
+    mv question[1-4].wav recorded-question[1-4].wav audio/
     chmod 644 audio/*.wav
     if test -f room-local.json; then chmod 600 room-local.json room-reference; fi
     trap - EXIT"

@@ -1,0 +1,3 @@
+ERROR: test_recorded_voice_plays_before_speech_device_and_machine_voice (__main__.IncidentTest.test_recorded_voice_plays_before_speech_device_and_machine_voice)
+Ran 9 tests in 0.258s
+FAILED (errors=1)

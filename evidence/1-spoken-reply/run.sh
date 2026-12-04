@@ -78,7 +78,7 @@ QVM_TIMEOUT=30 "$qvm" sudo "$machine" 'io-snd -c /tmp/io_snd_virtio.conf </dev/n
 "$qvm" put "$machine" "$work"/{sw-guard,sw-local,spoken-reply.wav,ggml-tiny.en.bin} \
     film/{guest.py,fixture.py,player.sh} "$proof/guest-proof.py" src/common/sw_msgs.py src/voice/sw-voice \
     src/web/*.{py,html,js,css} /tmp/stillwatch-film/
-"$qvm" put "$machine" src/voice/audio/question[1-4].wav /tmp/stillwatch-film/audio/
+"$qvm" put "$machine" src/voice/audio/{,recorded-}question[1-4].wav /tmp/stillwatch-film/audio/
 "$qvm" ssh "$machine" 'cd /tmp/stillwatch-film && chmod 700 sw-guard sw-local player.sh'
 QVM_TIMEOUT=200 "$qvm" sudo "$machine" 'cd /tmp/stillwatch-film && python3 -Bu guest-proof.py' >"$work/probe.log" 2>&1 &
 remote=$!

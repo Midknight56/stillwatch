@@ -81,7 +81,7 @@ QVM_TIMEOUT=30 "$root/tools/qvm" sudo "$machine" 'io-snd -c /tmp/io_snd_virtio.c
 "$root/tools/qvm" ssh "$machine" 'mkdir -m 700 sw-t4 && mkdir sw-t4/audio sw-t4/clips'
 "$root/tools/qvm" put "$machine" "$work/sw-voice" "$work/device" "$suite/guest.py" \
     "$work/ggml-tiny.en.bin" src/common/sw_msgs.py "$c4/sentences.csv" sw-t4/
-"$root/tools/qvm" put "$machine" "$voice"/audio/question[1-4].wav sw-t4/audio/
+"$root/tools/qvm" put "$machine" "$voice"/audio/{,recorded-}question[1-4].wav sw-t4/audio/
 "$root/tools/qvm" put "$machine" "$work"/{f,h}[0-9][0-9].wav "$work"/{n,s}0[12].wav sw-t4/clips/
 "$root/tools/qvm" ssh "$machine" 'chmod 700 sw-t4/sw-voice sw-t4/device'
 stage='voice replies and recording'
@@ -99,6 +99,7 @@ boot --keep
 "$root/tools/qvm" ssh "$machine" 'cd sw-t4 && whisper-cli -m ggml-tiny.en.bin -f question-check.wav -t 4 -l en -ng -otxt -of question-check >/dev/null 2>&1'
 "$root/tools/qvm" get "$machine" sw-t4/question-check.txt "$work/"
 python3 -B "$suite/check_capture.py" "$work/question-check.txt"
+python3 -B "$suite/check_voice.py" "$work/question-check.wav" "$voice/audio"
 "$root/tools/qvm" down "$machine"
 guest_started=0
 if systemctl is-active --quiet "qvm-$machine"; then exit 1; fi

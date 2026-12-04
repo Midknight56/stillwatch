@@ -122,8 +122,16 @@ def play_question(player, clip, deadline):
     return True
 
 
+def question_clips(audio, question):
+    """The recorded human voice first. The older machine voice is only a fallback."""
+    recorded = audio / f"recorded-question{question + 1}.wav"
+    fallback = audio / f"question{question + 1}.wav"
+    return (recorded if recorded.is_file() else None), fallback
+
+
 def ask(question, audio, speech_path, player, deadline, *, quiet=False):
-    clip = audio / f"question{question + 1}.wav"
+    recorded, fallback = question_clips(audio, question)
+    clip = recorded or fallback
     if quiet:
         # The text device accepts a sentence only. Play a quieter local clip.
         try:
@@ -134,9 +142,11 @@ def ask(question, audio, speech_path, player, deadline, *, quiet=False):
                     return
         except (OSError, ValueError, EOFError, wave.Error, struct.error):
             print("Voice could not prepare the quiet question", file=sys.stderr)
+    if recorded is not None and play_question(player, recorded, deadline):
+        return
     if speech_path is not None and send_sentence(speech_path, QUESTIONS[question]):
         return
-    play_question(player, clip, deadline)
+    play_question(player, fallback, deadline)
 
 
 def recorded_reply(path, model, recognizer, threads, deadline):

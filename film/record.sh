@@ -104,7 +104,7 @@ cp film/guest.sh "$work/demo.sh"
     film/{guest.py,fixture.py,player.sh,film-reports.csv} src/common/sw_msgs.py src/voice/sw-voice \
     src/web/*.{py,html,js,css} src/notify/tests/smtp.py tests/target/t6-relay.py \
     /tmp/stillwatch-film/
-"$qvm" put "$machine" src/voice/audio/question[1-4].wav /tmp/stillwatch-film/audio/
+"$qvm" put "$machine" src/voice/audio/{,recorded-}question[1-4].wav /tmp/stillwatch-film/audio/
 if [[ -n "$reply" ]]; then
     QVM_TIMEOUT=240 "$qvm" sudo "$machine" 'apk add whisper.cpp' >"$take/voice-setup.log" 2>&1
     "$qvm" put "$machine" "$work/spoken-reply.wav" "$work/ggml-tiny.en.bin" /tmp/stillwatch-film/

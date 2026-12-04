@@ -6,7 +6,7 @@ Copy `sw-voice`, `sw_msgs.py` from `src/common/` and the `audio/` folder to `/tm
 bash src/voice/fetch-model.sh /tmp/ggml-tiny.en.bin
 ```
 
-Launch `/tmp/stillwatch/sw-voice` after the guard exposes `/dev/stillwatch`. By default, voice tries `/dev/speech/alert` and reads its receipt. When the device cannot accept a question, voice plays one of the four files in `audio/` with `aplay`. Set `--speech files` to always play a file. Use `--speech-device` to select another device path.
+Launch `/tmp/stillwatch/sw-voice` after the guard exposes `/dev/stillwatch`. Voice plays the recorded question `audio/recorded-question<N>.wav` with `aplay`. The four recordings are a calm human voice made with a speech service. If a recording is missing or cannot play, voice tries `/dev/speech/alert` and reads its receipt. When the device cannot accept a question, voice plays the older machine voice file `audio/question<N>.wav`. Set `--speech files` to skip the speech device. Use `--speech-device` to select another device path.
 
 Quiet hours lower the question volume and never stop or delay a fall question or an alert.
 
@@ -20,4 +20,4 @@ Run T4 in WSL. It reuses the C4 recording recipe, including the Windows voices, 
 bash tests/target/t4-voice.sh
 ```
 
-The four local files were built with eSpeak NG. To rebuild them in WSL with eSpeak NG and SoX, run `python3 -B src/voice/make-audio.py`.
+T4 also checks that the capture matches the four recordings, in order (`tests/check_voice.py`); the older machine voice fails that check. The four fallback files were built with eSpeak NG. To rebuild them in WSL with eSpeak NG and SoX, run `python3 -B src/voice/make-audio.py`.

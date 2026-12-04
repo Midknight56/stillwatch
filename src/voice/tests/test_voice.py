@@ -113,5 +113,68 @@ class IncidentTest(unittest.TestCase):
         self.assertEqual(sent, [("/dev/test-speech", voice["QUESTIONS"][0])])
 
 
+    def test_recorded_voice_plays_before_speech_device_and_machine_voice(self):
+        voice = runpy.run_path(str(VOICE / "sw-voice"))
+        ask = voice["ask"]
+        sent = []
+        played = []
+
+        def send(path, sentence):
+            sent.append(sentence)
+            return True
+
+        def player(argv, *, timeout, check):
+            played.append(Path(argv[-1]))
+
+        for question in range(len(voice["QUESTIONS"])):
+            with self.subTest(question=question + 1),                  patch.dict(ask.__globals__, {"time_left": lambda deadline: 5, "send_sentence": send}),                  patch.object(subprocess, "run", side_effect=player):
+                ask(question, VOICE / "audio", "/dev/test-speech", "test-player", 5000)
+            self.assertEqual(played[-1], VOICE / "audio" / f"recorded-question{question + 1}.wav")
+        self.assertEqual(sent, [])
+
+    def test_machine_voice_is_only_the_fallback_for_a_missing_recording(self):
+        voice = runpy.run_path(str(VOICE / "sw-voice"))
+        ask = voice["ask"]
+        played = []
+        with tempfile.TemporaryDirectory() as folder:
+            audio = Path(folder)
+            (audio / "question1.wav").write_bytes((VOICE / "audio" / "question1.wav").read_bytes())
+            with patch.dict(ask.__globals__, {"time_left": lambda deadline: 5}),                  patch.object(subprocess, "run", side_effect=lambda argv, **kw: played.append(Path(argv[-1]))):
+                ask(0, audio, None, "test-player", 5000)
+            self.assertEqual(played, [audio / "question1.wav"])
+
+    def test_recordings_fit_the_local_player(self):
+        import wave
+        voice = runpy.run_path(str(VOICE / "sw-voice"))
+        for question in range(len(voice["QUESTIONS"])):
+            path = VOICE / "audio" / f"recorded-question{question + 1}.wav"
+            with self.subTest(path=path.name), wave.open(str(path), "rb") as clip:
+                self.assertEqual((clip.getframerate(), clip.getnchannels(), clip.getsampwidth()), (48000, 2, 2))
+                self.assertLess(clip.getnframes() / clip.getframerate(), voice["LOCAL_PLAY_LIMIT"] - 1)
+
+
+    def test_capture_check_tells_the_recorded_voice_from_the_machine_voice(self):
+        import wave
+        sys.path.insert(0, str(VOICE / "tests"))
+        import check_voice
+
+        def capture(prefix, target):
+            with wave.open(str(target), "wb") as out:
+                out.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+                for question in range(1, 5):
+                    with wave.open(str(VOICE / "audio" / f"{prefix}question{question}.wav"), "rb") as clip:
+                        out.writeframes(clip.readframes(clip.getnframes()))
+                    out.writeframes(bytes(4 * 48000))
+
+        with tempfile.TemporaryDirectory() as folder:
+            recorded, machine = Path(folder) / "recorded.wav", Path(folder) / "machine.wav"
+            capture("recorded-", recorded)
+            capture("", machine)
+            self.assertTrue(all(score > 0.95 for score in
+                                check_voice.check(recorded, VOICE / "audio")))
+            with self.assertRaisesRegex(ValueError, "does not match the recorded voice"):
+                check_voice.check(machine, VOICE / "audio")
+
+
 if __name__ == "__main__":
     unittest.main()

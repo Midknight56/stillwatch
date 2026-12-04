@@ -12,7 +12,7 @@ mkdir /tmp/stillwatch
 cd /tmp/stillwatch
 cp "$stage"/* .
 mkdir audio t6-hooks
-mv question*.wav audio/
+mv question*.wav recorded-question*.wav audio/
 chmod 755 audio t6-hooks
 chmod 644 audio/*.wav room-local.json t6-privacy.py
 mv t6-site.py t6-hooks/sitecustomize.py

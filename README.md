@@ -16,7 +16,7 @@ Watch the film: [69 seconds of a live run](evidence/film/stillwatch.mp4), with t
 
 ## In short
 
-Stillwatch helps an older person living alone and their family. A fall can leave the person unable to reach their phone. On QNX 8.0, Stillwatch looks for a fall, asks if the person is OK and can send a family alert. It sent all 600 alerts in the stock image restart test ([T6 stock](tests/target/t6-after-stock.txt), [versions](evidence/sources.md)).
+Stillwatch helps an older person living alone and their family. A fall can leave the person unable to reach their phone. On QNX 8.0, Stillwatch looks for a fall, asks if the person is OK and can send a family alert. It sent all 600 alerts in the stock image restart test ([T6 stock](tests/target/t6-after-stock.txt), [versions](evidence/sources.md)). The question the person hears is a recorded voice, made with a speech service, and played on the QNX guest.
 
 ## Why QNX 8.0
 
